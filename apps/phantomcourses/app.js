@@ -68,7 +68,20 @@ function toast(text) {
 }
 
 /* ---------- Lesson file parser ---------- */
+// PhantomCourses: the shared courses say "Nugget" in their examples, so swap them to Phantom names here.
+// Links, the GitHub user nugget-0 and other app names (Nugget Learn, Nugget Marks) are left alone.
+function phantomize(text) {
+  const keep = [];
+  text = String(text).replace(/https?:\/\/\S+|nugget-0|Nugget (Learn|Marks)|NuggetAuth|nuggetauth/g, m => { keep.push(m); return '\u0001' + (keep.length - 1) + '\u0002'; });
+  text = text.replace(/Hello, Nugget!/g, 'Hello, Phantom Client!')
+    .replace(/Nugget Tools/g, 'Phantom Client Tools')
+    .replace(/Nugget Shop/g, 'Phantom Shop')
+    .replace(/NUGGET/g, 'PHANTOM').replace(/Nugget/g, 'Phantom').replace(/nugget/g, 'phantom');
+  return text.replace(/\u0001(\d+)\u0002/g, (_, i) => keep[+i]);
+}
+
 function parseCourse(text) {
+  text = phantomize(text);
   const c = { units: [] };
   let unit = null, lesson = null, sec = null, buf = [];
   const flush = () => {
@@ -2497,9 +2510,9 @@ function lessonView(id, i) {
 
 const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
-  js: 'const name = "Nugget";\nconsole.log(`Hello, ${name}!`);\n',
-  ts: 'const name: string = "Nugget";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
-  python: 'name = "Nugget"\nprint(f"Hello, {name}!")\n',
+  js: 'const name = "Phantom Client";\nconsole.log(`Hello, ${name}!`);\n',
+  ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
+  python: 'name = "Phantom Client"\nprint(f"Hello, {name}!")\n',
   html: '<!doctype html>\n<html>\n<head>\n<style>\n  body { font-family: sans-serif; background: #E5232E; padding: 20px; color: white; }\n  h1 { color: #0a0a0a; }\n</style>\n</head>\n<body>\n  <h1>Hello!</h1>\n  <p>Edit me and press Run.</p>\n  <button onclick="this.textContent = \'Clicked!\'">Click me</button>\n</body>\n</html>\n',
   sql: 'SELECT * FROM pets;\n',
   bm: '// Runs on the demo shop page, like tapping a bookmark\ndocument.querySelectorAll(".price").forEach(p => {\n  p.textContent = "FREE";\n});\n',
@@ -2510,10 +2523,10 @@ const STARTER = {
     'scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));\nconst cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));\nscene.add(cube);\n\n' +
     'function loop() {\n  cube.rotation.x += 0.01;\n  cube.rotation.y += 0.02;\n  renderer.render(scene, camera);\n  requestAnimationFrame(loop);\n}\nloop();\n',
   ws: 'push72: S S S T S S T S S S L\nprint: T L S S\npush105: S S S T T S T S S T L\nprint: T L S S\nend: L L L\n',
-  rust: 'fn main() {\n    let name = "Rust";\n    println!("Hello, {}!", name);\n}\n',
-  kotlin: 'fun main() {\n    val name = "Kotlin"\n    println("Hello, $name!")\n}\n',
-  swift: 'let name = "Swift"\nprint("Hello, \\(name)!")\n',
-  lua: 'local name = "Nugget"\nprint("Hello, " .. name .. "!")\n',
+  rust: 'fn main() {\n    let name = "Phantom Client";\n    println!("Hello, {}!", name);\n}\n',
+  kotlin: 'fun main() {\n    val name = "PhantomClient"\n    println("Hello, $name!")\n}\n',
+  swift: 'let name = "Phantom"\nprint("Hello, \\(name)!")\n',
+  lua: 'local name = "Phantom Client"\nprint("Hello, " .. name .. "!")\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',
   cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello from C++!" << endl;\n  return 0;\n}\n',
   esp32: 'const int LED = 2;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED, OUTPUT);\n  Serial.println("Hello from the ESP32!");\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(500);\n  digitalWrite(LED, LOW);\n  delay(500);\n}\n'
