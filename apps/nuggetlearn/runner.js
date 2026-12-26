@@ -296,7 +296,15 @@
       case 'lua': return runLua(code, stdin);
       case 'ps': return runPS(code, stdin);
       case 'ws': await load('whitespace.js'); return G.WS.run(code, stdin, TIME);
-      case 'rust': case 'kotlin': case 'swift': {
+      case 'matlab': case 'julia': {
+      await load('langs2.js');
+      var c2 = G.Langs2.compile(job.lang, code);
+      if (c2.err) return { out: '', err: c2.err };
+      var res2 = await runJS(c2.js, stdin);
+      res2.err = G.Langs2.fixError(job.lang, res2.err);
+      return res2;
+    }
+    case 'rust': case 'kotlin': case 'swift': {
         // Learning versions: translated to JavaScript (see langs.js), then run like JavaScript.
         await load('langs.js');
         var c = G.Langs.compile(job.lang, code);

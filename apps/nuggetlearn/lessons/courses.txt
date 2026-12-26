@@ -18,6 +18,8 @@ cpp
 rust
 kotlin
 swift
+matlab
+julia
 whitespace
 esp32
 puzzles

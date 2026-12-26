@@ -5,6 +5,7 @@ runner.js
 phantomscript.js
 whitespace.js
 langs.js
+langs2.js
 psgame.js
 esp32.js
 lessons/courses.txt
@@ -12,6 +13,8 @@ lessons/phantomscript.txt
 lessons/rust.txt
 lessons/kotlin.txt
 lessons/swift.txt
+lessons/matlab.txt
+lessons/julia.txt
 lessons/whitespace.txt
 lessons/psgames.txt
 lessons/three.txt

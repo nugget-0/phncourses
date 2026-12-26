@@ -183,7 +183,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -282,6 +282,8 @@ KW.psg = KW.ps;
 KW.rust = 'fn let mut if else while for in loop break continue return match true false struct impl use pub as const String Vec i32 i64 u32 u64 usize f32 f64 bool str char self Self';
 KW.kotlin = 'fun val var if else when while for in do return break continue true false null is as until downTo step repeat Int Long Double Float Boolean String Char Unit';
 KW.swift = 'func let var if else switch case default while repeat for in return break continue true false nil guard where Int Double Float Bool String Character';
+KW.matlab = 'if elseif else end for while break continue return function switch case otherwise true false disp fprintf input zeros ones length numel sum max min mod num2str';
+KW.julia = 'if elseif else end for in while break continue return function begin let local global const true false nothing println print readline parse Int Float64 String Bool push! length';
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -349,6 +351,8 @@ function insertText(ta, text) {
 }
 HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
+HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
+HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
 HL.three = HL.js;
 /* ---------- Autocomplete (suggestion list) ---------- */
 // "name()" = function (cursor goes inside the brackets). Words from KW are added as keywords automatically.
@@ -389,6 +393,8 @@ AC_MEMBERS.ts = AC_MEMBERS.js;
 AC_WORDS.rust = 'fn main() let mut println!() print!() format!() vec![] String::from() String::new() Vec::new() if else while loop break continue for in match return .len() .push() .iter() .sum::<i32>() .to_uppercase() .to_string() .trim() .parse() .unwrap() .contains() i32 f64 usize bool';
 AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutableListOf() if else when while for in until downTo step repeat() return .size .add() .forEach .map .filter .sum() .uppercase() .toInt() .toDouble() .joinToString() Int Double String Boolean';
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
+AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
+AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
 AC_WORDS.psg = AC_WORDS.ps + ' frame() tap() key() sprite() background() box() circle() line() write() keyDown() distance() gameOver() cube() block() ball() ground() camera() lookAt() ' +
   'width height touching touchX touchY time delta';
 AC_WORDS.three = AC_WORDS.js + ' THREE.Scene() THREE.PerspectiveCamera() THREE.WebGLRenderer() THREE.Mesh() THREE.BoxGeometry() THREE.SphereGeometry() THREE.PlaneGeometry() ' +
@@ -619,6 +625,8 @@ SYMS.ts = ['(', ')', '{', '}', ':', '[', ']', ';', '"', "'", '`', '=', '<', '>',
 SYMS.psg = SYMS.ps;
 SYMS.rust = ['(', ')', '{', '}', '[', ']', ';', '"', '!', '=', '+', '-', '*', '/', '<', '>', '&', '|', ':', '.', ',', '..', '=>', '{}', '_'];
 SYMS.kotlin = ['(', ')', '{', '}', '[', ']', '"', '$', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '..', '->', '&&', '||'];
+SYMS.matlab = ['(', ')', '[', ']', "'", ';', '=', '+', '-', '*', '/', '^', '.*', '.^', ':', ',', '<', '>', '~=', '==', '%', '@', '{', '}'];
+SYMS.julia = ['(', ')', '[', ']', '"', '$', '=', '+', '-', '*', '/', '^', '÷', '%', ':', ',', '<', '>', '!', '==', '->', '.', '#', '?'];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -1327,7 +1335,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', java: 'Java', gradle: 'Gradle', yaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', java: 'Java', gradle: 'Gradle', yaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2529,7 +2537,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2547,6 +2555,8 @@ const STARTER = {
   rust: 'fn main() {\n    let name = "Phantom Client";\n    println!("Hello, {}!", name);\n}\n',
   kotlin: 'fun main() {\n    val name = "PhantomClient"\n    println("Hello, $name!")\n}\n',
   swift: 'let name = "Phantom"\nprint("Hello, \\(name)!")\n',
+  matlab: 'name = \'Phantom Client\';\nfprintf(\'Hello, %s!\\n\', name)\n\nscores = [70 85 92];\ndisp(mean(scores))\n',
+  julia: 'name = "Phantom Client"\nprintln("Hello, $name!")\n\nscores = [70, 85, 92]\nprintln(sum(scores) / length(scores))\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',
   cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello from C++!" << endl;\n  return 0;\n}\n',

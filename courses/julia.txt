@@ -1,0 +1,325 @@
+@@course
+id: julia
+name: Julia
+lang: julia
+icon: ⁂
+color: #9558B2
+blurb: Fast, friendly code for science, data and AI.
+about: **Julia** is a newer language made for **science, data and AI**. It reads almost like Python but runs much faster. Like maths books, Julia counts from **1**. This app runs a **learning version** of Julia: variables, maths, text with $, if, loops, arrays, functions, map and filter, and Dicts work like the real thing. Packages and structs need real Julia.
+
+@@unit Basics
+@@review
+What does 7 / 2 give in Julia?
+* 3.5
+- 3
+- 4
+
+How do you put a variable inside text in Julia?
+* "Hi $name"
+- "Hi {name}"
+- "Hi " + name
+
+How do you join two pieces of text?
+* "a" * "b"
+- "a" + "b"
+- "a" & "b"
+
+
+@@lesson Hello, Julia
+`println` shows something and starts a new line. `print` doesn't start a new line. Comments start with `#`.
+@@ex
+# My first Julia program
+println("Hello, Julia!")
+print("Fast ")
+println("and friendly")
+@@task
+Print `Hello, Julia!` and then `I am learning Julia`.
+@@sol
+println("Hello, Julia!")
+println("I am learning Julia")
+@@code
+println ;; Use println( ).
+
+@@lesson Variables and $
+Make a variable with `=`. To put a value inside text, write `$name`, or `$( )` for anything more.
+
+Join text with `*` (not `+`!): `"Phantom" * "Code"`.
+@@ex
+name = "Ava"
+level = 3
+println("$name is on level $level")
+println("Next level: $(level + 1)")
+println("Phantom" * "Code")
+@@task
+Make `hero = "Kai"` and `coins = 10`. Add 15 to coins with `+=`, then print `Kai has 25 coins` using `$`.
+@@sol
+hero = "Kai"
+coins = 10
+coins += 15
+println("$hero has $coins coins")
+@@code
+\+= ;; Add 15 with +=
+\$ ;; Use $ to put the values in the text.
+
+@@lesson Numbers
+Julia has `Int` (whole numbers) and `Float64` (decimals). `typeof(x)` tells you which.
+- `/` always gives a decimal: `6 / 2` is `3.0`
+- `÷` divides and drops the remainder: `7 ÷ 2` is `3` (or use `div(7, 2)`)
+- `%` is the remainder, and `^` is a power
+@@ex
+println(7 / 2)
+println(6 / 2)
+println(7 ÷ 2)
+println(7 % 2)
+println(2^10)
+println(typeof(5), " and ", typeof(5.0))
+@@task
+Print `20 / 8`, then `20 ÷ 8`, then `20 % 8` (one per line).
+@@sol
+println(20 / 8)
+println(20 ÷ 8)
+println(20 % 8)
+
+@@lesson Reading input
+`readline()` reads one line of input as text. Turn it into a number with `parse(Int, text)`.
+@@ex
+name = readline()
+age = parse(Int, readline())
+println("$name will be $(age + 1) next year")
+@@stdin
+Zed
+12
+@@task
+Read two numbers (one per line) and print `Sum: 12`.
+@@stdin
+7
+5
+@@sol
+a = parse(Int, readline())
+b = parse(Int, readline())
+println("Sum: $(a + b)")
+@@code
+parse ;; Turn the text into numbers with parse(Int, ...).
+
+@@unit Decisions and loops
+@@review
+How does an if block finish in Julia?
+* end
+- }
+- fi
+
+What numbers does `for i in 1:4` give?
+* 1, 2, 3, 4
+- 1, 2, 3
+- 0, 1, 2, 3
+
+What does `10:-2:6` give?
+* 10, 8, 6
+- 6, 8, 10
+- 10, 6
+
+
+@@lesson If and else
+`if`, `elseif` and `else` pick what to do. The block finishes with `end`.
+
+For a quick choice there's the **ternary**: `x > 0 ? "yes" : "no"`.
+@@ex
+temp = 22
+if temp > 30
+    println("Hot")
+elseif temp > 15
+    println("Nice")
+else
+    println("Cold")
+end
+println(temp % 2 == 0 ? "even" : "odd")
+@@task
+Set `score = 72`. Print `pass` if it's at least 50, otherwise `fail`.
+@@sol
+score = 72
+if score >= 50
+    println("pass")
+else
+    println("fail")
+end
+@@code
+\bif\b ;; Use if.
+
+@@lesson For loops and ranges
+`for i in 1:5` runs once for each number. `a:step:b` jumps: `10:-1:1` counts down.
+
+You can loop over arrays and text too.
+@@ex
+for i in 1:3
+    println("Round $i")
+end
+for i in 10:-5:0
+    println(i)
+end
+for c in "hey"
+    println(c)
+end
+@@task
+Print the 6 times table from `6 x 1 = 6` to `6 x 10 = 60`.
+@@sol
+for i in 1:10
+    println("6 x $i = $(6 * i)")
+end
+@@code
+\bfor\b ;; Use a for loop.
+
+@@lesson While loops
+`while` repeats while something is true. `break` stops the loop early.
+@@ex
+fuel = 3
+while fuel > 0
+    println("Fuel: $fuel")
+    fuel -= 1
+end
+println("Empty!")
+@@task
+Start `money` at `1` and keep doubling it while it's below `500`. Then print it.
+@@sol
+money = 1
+while money < 500
+    money *= 2
+end
+println(money)
+@@code
+\bwhile\b ;; Use while.
+
+@@unit Arrays and functions
+@@review
+What is the first item of a in Julia?
+* a[1]
+- a[0]
+- a(1)
+
+What does push!(a, 5) do?
+* Adds 5 to the end of a
+- Removes 5 from a
+- Makes a new array
+
+What does [x^2 for x in 1:3] make?
+* [1, 4, 9]
+- [1, 2, 3]
+- 14
+
+
+@@lesson Arrays
+An array is a list in `[ ]`.
+- `a[1]` is the **first** item, `a[end]` is the last
+- `push!(a, x)` adds to the end (the `!` means it changes `a`)
+- `length(a)`, `sum(a)`, `maximum(a)` and `minimum(a)` work on the whole array
+@@ex
+pets = ["cat", "dog"]
+push!(pets, "bat")
+println(pets)
+println(pets[1], " and ", pets[end])
+println(length(pets), " pets")
+@@task
+Make `scores = [40, 75, 90]`. Push `60` onto it, then print the array and its `maximum`.
+@@sol
+scores = [40, 75, 90]
+push!(scores, 60)
+println(scores)
+println(maximum(scores))
+@@code
+push! ;; Add 60 with push!
+
+@@lesson Functions
+Make a function with `function name(inputs) ... end`. Julia gives back the **last value** automatically (or use `return`).
+
+Short functions fit on one line: `double(x) = x * 2`
+@@ex
+function area(w, h)
+    w * h
+end
+
+double(x) = x * 2
+
+println(area(3, 4))
+println(double(21))
+@@task
+Write `function greet(name)` that gives back `"Hi, " * name * "!"`. Print `greet("Ava")`. Then write a one-line `square(x) = x^2` and print `square(9)`.
+@@sol
+function greet(name)
+    return "Hi, " * name * "!"
+end
+
+square(x) = x^2
+
+println(greet("Ava"))
+println(square(9))
+@@code
+function\s+greet ;; Write function greet(name).
+square\s*\(\s*x\s*\)\s*= ;; Write square on one line.
+
+@@lesson Map, filter and comprehensions
+- `x -> x * 2` is a little function with no name
+- `map(f, a)` does it to every item
+- `filter(f, a)` keeps only some
+- `[x^2 for x in 1:5]` builds an array from a loop (a **comprehension**)
+- `a .* 2` (with a dot) does it to every item too
+@@ex
+nums = [3, 8, 12, 5]
+println(map(x -> x * 10, nums))
+println(filter(x -> x > 4, nums))
+println([x^2 for x in 1:5])
+println(nums .+ 1)
+@@task
+`nums = [1, 2, 3, 4, 5, 6]`. Print only the even numbers (with filter), then every number squared (with a comprehension).
+@@sol
+nums = [1, 2, 3, 4, 5, 6]
+println(filter(x -> x % 2 == 0, nums))
+println([x^2 for x in nums])
+@@code
+filter ;; Use filter for the even numbers.
+\bfor\b ;; Use a comprehension [... for x in nums] for the squares.
+
+@@lesson Dicts
+A **Dict** stores values by name: `Dict("apple" => 3, "pear" => 5)`.
+- `d["apple"]` gets a value, `d["kiwi"] = 2` adds one
+- `haskey(d, "kiwi")` checks if it's there
+- `for (k, v) in d` loops over every pair
+@@ex
+stock = Dict("apple" => 3, "pear" => 5)
+stock["kiwi"] = 2
+println(stock["pear"])
+println(haskey(stock, "plum"))
+for (fruit, n) in stock
+    println("$fruit: $n")
+end
+@@task
+Make `ages = Dict("Ava" => 12, "Kai" => 14)`. Add `"Zed" => 11`, then print each like `Ava is 12`.
+@@sol
+ages = Dict("Ava" => 12, "Kai" => 14)
+ages["Zed"] = 11
+for (name, age) in ages
+    println("$name is $age")
+end
+@@code
+Dict ;; Make a Dict.
+
+@@lesson Project: shopping cart
+Put it together: an array, a loop, a function, if and `$`.
+@@task
+`prices = [4, 12, 25, 7]`. Write `label(p)` that gives `"cheap"` under 10, `"ok"` under 20, otherwise `"pricey"`. Print each like `4 is cheap`, then `Total: 48`.
+@@sol
+function label(p)
+    if p < 10
+        "cheap"
+    elseif p < 20
+        "ok"
+    else
+        "pricey"
+    end
+end
+
+prices = [4, 12, 25, 7]
+for p in prices
+    println("$p is $(label(p))")
+end
+println("Total: $(sum(prices))")
+@@code
+function\s+label|label\s*\(\s*p\s*\)\s*= ;; Write the label function.
