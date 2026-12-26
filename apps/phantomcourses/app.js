@@ -72,11 +72,31 @@ function toast(text) {
 // Links, the GitHub user nugget-0 and other app names (Nugget Learn, Nugget Marks) are left alone.
 function phantomize(text) {
   const keep = [];
-  text = String(text).replace(/https?:\/\/\S+|nugget-0|Nugget (Learn|Marks)|NuggetAuth|nuggetauth/g, m => { keep.push(m); return '\u0001' + (keep.length - 1) + '\u0002'; });
-  text = text.replace(/Hello, Nugget!/g, 'Hello, Phantom Client!')
-    .replace(/Nugget Tools/g, 'Phantom Client Tools')
-    .replace(/Nugget Shop/g, 'Phantom Shop')
-    .replace(/NUGGET/g, 'PHANTOM').replace(/Nugget/g, 'Phantom').replace(/nugget/g, 'phantom');
+  text = String(text).replace(/https?:\/\/\S+|nugget-0|Nugget (Learn|Marks|Toolbox)|NuggetAuth|nuggetauth/g, m => { keep.push(m); return '\u0001' + (keep.length - 1) + '\u0002'; });
+  // Whole phrases first, so the sentences still make sense
+  const PHRASES = [
+    ['Hello, Nugget!', 'Phantom Client'],
+    ['Nugget Tools', 'Phantom Client Tools'],
+    ['Nugget Shop', 'Phantom Store'],
+    ['The best nuggets in town. Fresh every day!', 'Themes and add-ons for Phantom Client. New ones every week!'],
+    ['Golden Nugget', 'Ghost Theme'],
+    ['Spicy Nugget', 'Neon Theme'],
+    ['Nugget Café', 'Phantom Café'],
+    ['Nugget Games', 'Phantom Games'],
+    ['&copy; 2026 Nugget', '&copy; 2026 PhantomCode'],
+    // Game Dev: you catch a falling ghost orb
+    ['Catch the Nugget', 'Catch the Ghost Orb'],
+    ['resetNugget', 'resetOrb'],
+    ['more nuggets', 'more orbs'],
+    ['the nugget', 'the orb'], ['The nugget', 'The orb'],
+    ['a nugget', 'an orb'],
+    ['yellow `nugget` square', 'yellow `orb` square'],
+    ['nugget.', 'orb.'], ['nugget,', 'orb,'], ['(nugget', '(orb'], ['const nugget', 'const orb'],
+    // "gg" is in nugget but not phantom, so ask about "tom" instead
+    ['"gg"', '"tom"'], ['`gg`', '`tom`'],
+  ];
+  for (const [from, to] of PHRASES) text = text.split(from).join(to);
+  text = text.replace(/NUGGET/g, 'PHANTOM').replace(/Nugget/g, 'Phantom').replace(/nugget/g, 'phantom');
   return text.replace(/\u0001(\d+)\u0002/g, (_, i) => keep[+i]);
 }
 
@@ -163,8 +183,9 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
-  .filter(c => c && c.id && c.all.length);
+  .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
   const key = new Request(location.origin + '/__phncourses.json');
   try {
@@ -2510,9 +2531,9 @@ function lessonView(id, i) {
 
 const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
-  js: 'const name = "Phantom Client";\nconsole.log(`Hello, ${name}!`);\n',
+  js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
-  python: 'name = "Phantom Client"\nprint(f"Hello, {name}!")\n',
+  python: 'name = "Phantom Client"\nprint(name)\n',
   html: '<!doctype html>\n<html>\n<head>\n<style>\n  body { font-family: sans-serif; background: #E5232E; padding: 20px; color: white; }\n  h1 { color: #0a0a0a; }\n</style>\n</head>\n<body>\n  <h1>Hello!</h1>\n  <p>Edit me and press Run.</p>\n  <button onclick="this.textContent = \'Clicked!\'">Click me</button>\n</body>\n</html>\n',
   sql: 'SELECT * FROM pets;\n',
   bm: '// Runs on the demo shop page, like tapping a bookmark\ndocument.querySelectorAll(".price").forEach(p => {\n  p.textContent = "FREE";\n});\n',
@@ -2526,7 +2547,7 @@ const STARTER = {
   rust: 'fn main() {\n    let name = "Phantom Client";\n    println!("Hello, {}!", name);\n}\n',
   kotlin: 'fun main() {\n    val name = "PhantomClient"\n    println("Hello, $name!")\n}\n',
   swift: 'let name = "Phantom"\nprint("Hello, \\(name)!")\n',
-  lua: 'local name = "Phantom Client"\nprint("Hello, " .. name .. "!")\n',
+  lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',
   cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello from C++!" << endl;\n  return 0;\n}\n',
   esp32: 'const int LED = 2;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED, OUTPUT);\n  Serial.println("Hello from the ESP32!");\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(500);\n  digitalWrite(LED, LOW);\n  delay(500);\n}\n'
