@@ -1,0 +1,393 @@
+@@course
+id: scratch
+name: Scratch blocks
+lang: scratch
+icon: 🧩
+color: #FFAB19
+blurb: Drag and drop blocks to code, no typing needed.
+about: **Scratch** is coding with blocks: you drag them, snap them together, and a sprite on the stage does what they say. It's how millions of people start coding, and every idea here (loops, if, variables) works the same way in "real" languages later. Pick a colour at the top of the editor to see its blocks, then **drag a block down** under **when ⚑ clicked**. Drag a block back up to the top to delete it. The blocks look and work like Scratch's, with our own sprite.
+
+@@unit Getting started
+@@review
+Where do your blocks go so they run?
+* Under "when ⚑ clicked"
+- Anywhere on the page
+- Inside the stage
+
+How do you delete a block?
+* Drag it back up to the blocks at the top
+- Tap it twice
+- You can't
+
+Which colour are the Motion blocks?
+* Blue
+- Purple
+- Orange
+
+
+@@lesson Your first blocks
+Every program starts with **when ⚑ clicked**. Blocks you snap under it run from top to bottom when you press **▶ Run**.
+
+The purple **Looks** blocks make the sprite talk:
+```
+whenflag
+say "Hello!"
+```
+**How to drag:** tap **Looks** at the top of the editor, then press on the **say** block and **drag it down** under "when ⚑ clicked". Tap the white box to change the words.
+@@ex
+whenflag
+say "Hello!"
+@@task
+Make the sprite say `Hello, Scratch!`
+@@sol
+whenflag
+say "Hello, Scratch!"
+@@code
+\n\s*say\b ;; Drag a say block under when ⚑ clicked.
+
+@@lesson Moving around
+The stage is a grid: **x** goes left and right (from -240 to 240), **y** goes down and up (from -180 to 180). The middle is x: 0, y: 0.
+
+The blue **Motion** blocks move the sprite:
+- **move (10) steps** walks the way it's pointing
+- **turn ↻ (15) degrees** turns it
+- **x position** is a round block that holds where it is. Drop it into a say block's white box!
+@@ex
+whenflag
+move 100
+turnr 90
+move 50
+say (ypos)
+@@task
+Move the sprite `120` steps, then make it say its **x position**.
+@@sol
+whenflag
+move 120
+say (xpos)
+@@code
+\n\s*move\b ;; Use a move block.
+xpos ;; Drop "x position" into the say block.
+
+@@lesson Go to and glide
+- **go to x: ( ) y: ( )** jumps straight to a spot
+- **glide (1) secs to x: ( ) y: ( )** slides there smoothly
+
+Watch the stage when you press Run!
+@@ex
+whenflag
+goto -200 -100
+glide 2 200 100
+say "Made it!"
+@@task
+Go to x: `0` y: `0`, glide for `1` second to x: `-100` y: `80`, then say the **y position**.
+@@sol
+whenflag
+goto 0 0
+glide 1 -100 80
+say (ypos)
+@@code
+glide ;; Use a glide block.
+
+@@lesson Looks
+- **say ( ) for (2) seconds** talks, then stops
+- **think ( )** shows a thought bubble
+- **set size to (100) %** makes the sprite bigger or smaller
+- **size** is a round block holding its size
+@@ex
+whenflag
+think "Hmm..."
+wait 1
+setsize 200
+sayfor "I'm huge!" 2
+setsize 100
+@@task
+Set the size to `150` %, then make the sprite say its **size**.
+@@sol
+whenflag
+setsize 150
+say (size)
+@@code
+setsize ;; Use "set size to".
+
+@@unit Control
+@@review
+What does "repeat (10)" do?
+* Runs the blocks inside it 10 times
+- Waits 10 seconds
+- Moves 10 steps
+
+When does "repeat until" stop?
+* When its condition becomes true
+- After 10 times
+- Never
+
+What shape are true/false blocks like "( ) > ( )"?
+* Pointy at both ends
+- Round
+- Square
+
+
+@@lesson Repeat
+The orange **Control** blocks change the order things run. **repeat (10)** is a C-shaped block: the blocks **inside its mouth** run again and again.
+
+Drop blocks into the gap inside the C!
+@@ex
+whenflag
+repeat 6
+  move 60
+  turnr 60
+end
+say "A hexagon!"
+@@task
+Draw a square: **repeat 4** times, **move 80** steps and **turn ↻ 90** degrees. After the loop, say `Square!`
+@@sol
+whenflag
+repeat 4
+  move 80
+  turnr 90
+end
+say "Square!"
+@@code
+\n\s*repeat\s+4 ;; Use repeat 4.
+\n\s+move ;; Put the move block inside the repeat.
+
+@@lesson Wait
+**wait (1) seconds** pauses before the next block. Without waits, things happen too fast to see.
+@@ex
+whenflag
+say "Ready..."
+wait 1
+say "Set..."
+wait 1
+say "GO!"
+@@task
+Count down: say `3`, wait 1 second, say `2`, wait 1, say `1`, wait 1, then say `Blast off!`
+@@sol
+whenflag
+say 3
+wait 1
+say 2
+wait 1
+say 1
+wait 1
+say "Blast off!"
+@@code
+wait ;; Use wait blocks between the numbers.
+
+@@lesson If and else
+**if < > then** runs its blocks only when the pointy condition is true. **if else** has a second mouth for when it's false.
+
+Conditions are the pointy green blocks, like **( ) > ( )**. Drag one into the pointy hole.
+@@ex
+whenflag
+goto 50 0
+if (gt (xpos) 0)
+  say "I'm on the right"
+else
+  say "I'm on the left"
+end
+@@task
+Go to x: `-70` y: `0`. Then use **if else**: if **x position > 0** say `Right side`, otherwise say `Left side`.
+@@sol
+whenflag
+goto -70 0
+if (gt (xpos) 0)
+  say "Right side"
+else
+  say "Left side"
+end
+@@code
+\n\s*else ;; Use an if else block.
+
+@@lesson Repeat until
+**repeat until < >** keeps going **until** the condition is true. Great when you don't know how many times it'll take.
+@@ex
+whenflag
+goto -200 0
+until (gt (xpos) 150)
+  changex 20
+end
+say "Stopped!"
+@@task
+Start at x: `0` y: `0`. **Repeat until** x position > `200`: **change x by 30**. Then say the **x position**.
+@@sol
+whenflag
+goto 0 0
+until (gt (xpos) 200)
+  changex 30
+end
+say (xpos)
+@@code
+until ;; Use repeat until.
+
+@@unit Variables and operators
+@@review
+What is a variable?
+* A box with a name that holds a value
+- A kind of sprite
+- A colour
+
+What does "join (apple) (pie)" give?
+* applepie
+- apple pie
+- apple
+
+Where does "answer" come from?
+* The ask block
+- The say block
+- The timer
+
+
+@@lesson Variables
+A **variable** remembers a value. In **Variables**, type a name and tap **Make**, then use:
+- **set [score] to (0)**
+- **change [score] by (1)**
+- the round **score** block, which holds its value
+@@ex
+whenflag
+set score 0
+repeat 3
+  change score 10
+end
+say (var score)
+@@task
+Set `coins` to `0`, then **change coins by 5** three times (one after another, or with a repeat). Say **coins**.
+@@sol
+whenflag
+set coins 0
+repeat 3
+  change coins 5
+end
+say (var coins)
+@@code
+\n\s*set\s+"?coins ;; Make a variable called coins and set it to 0.
+
+@@lesson Maths
+The green **Operators** blocks do maths: **+ - * /**, **pick random**, **round**, and **mod** (the remainder).
+
+You can put blocks inside blocks: **( (3) * (4) ) + (7)**.
+@@ex
+whenflag
+say (add 7 (mul 3 4))
+wait 1
+say (random 1 6)
+@@task
+Say `12 * 12`, wait 1 second, then say **round (10 / 3)**.
+@@sol
+whenflag
+say (mul 12 12)
+wait 1
+say (round (div 10 3))
+@@code
+mul ;; Use the * block.
+round ;; Use the round block.
+
+@@lesson Joining text
+**join (apple) (banana)** sticks two things together into one piece of text. Use it to put a variable inside a sentence. (Add a space at the end of the first part!)
+@@ex
+whenflag
+set score 42
+say (join "Score: " (var score))
+@@task
+Set `lives` to `3`, then say `Lives left: 3` using **join**.
+@@sol
+whenflag
+set lives 3
+say (join "Lives left: " (var lives))
+@@code
+join ;; Use a join block.
+
+@@lesson Counting with a variable
+A repeat plus a variable that goes up by 1 each time is a **counter**. It's how you make times tables!
+@@ex
+whenflag
+set n 1
+repeat 3
+  sayfor (var n) 1
+  change n 1
+end
+@@task
+Say the 7 times table from `7` to `35`: set **n** to `1`, then **repeat 5**: say **n * 7**, wait 1 second, and change **n** by `1`.
+@@sol
+whenflag
+set n 1
+repeat 5
+  say (mul (var n) 7)
+  wait 1
+  change n 1
+end
+@@code
+\n\s*repeat\s+5 ;; Use repeat 5.
+change\s+"?n ;; Change n by 1 inside the loop.
+
+@@lesson Ask and answer
+The light blue **Sensing** block **ask ( ) and wait** asks a question. Whatever is typed goes into the round **answer** block.
+
+Here, answers come from the **Input** box under the editor (one per line).
+@@ex
+whenflag
+ask "What's your name?"
+say (join "Hi " (answer))
+@@stdin
+Ava
+@@task
+Ask `What's your favourite food?` then say the answer joined after `Yum, ` (like `Yum, pizza`).
+@@stdin
+pizza
+@@sol
+whenflag
+ask "What's your favourite food?"
+say (join "Yum, " (answer))
+@@code
+\n\s*ask ;; Use the ask block.
+answer ;; Use the answer block.
+
+@@lesson Lists
+A **list** holds lots of values in order. In **Lists**, make one (like `snacks`), then:
+- **add (thing) to [snacks]**
+- **item (1) of [snacks]** gets one item (counting from 1)
+- **length of [snacks]** is how many there are
+@@ex
+whenflag
+clearlist snacks
+addlist "chips" snacks
+addlist "apple" snacks
+addlist "cake" snacks
+say (item 2 snacks)
+wait 1
+say (listlen snacks)
+@@task
+Clear the list `team`, add `Ava`, `Kai` and `Zed`, then say **item 3 of team**, wait 1 second, and say the **length of team**.
+@@sol
+whenflag
+clearlist team
+addlist "Ava" team
+addlist "Kai" team
+addlist "Zed" team
+say (item 3 team)
+wait 1
+say (listlen team)
+@@code
+addlist ;; Use "add ( ) to [team]".
+
+@@lesson Project: guess my number
+Put it all together! Nest an **if else** inside another one's **else** to check three things.
+@@task
+**Ask** `Guess my number!`. If the answer **= 7**, say `You got it!`. Otherwise, if the answer **> 7** say `Too high!`, else say `Too low!`
+@@stdin
+5
+@@sol
+whenflag
+ask "Guess my number!"
+if (eq (answer) 7)
+  say "You got it!"
+else
+  if (gt (answer) 7)
+    say "Too high!"
+  else
+    say "Too low!"
+  end
+end
+@@code
+\n\s*ask ;; Ask the question first.
+\n\s*else ;; Use if else blocks.

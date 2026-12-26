@@ -183,7 +183,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -316,6 +316,7 @@ function wsShow(code) {
     p === 'L' ? '<span class="wsL">L</span>' : p === '\t' ? '<span class="wsT">→</span>' : p === '\n' ? '\n' : p ? '<span class="c">' + esc(p) + '</span>' : '').join('');
 }
 function highlight(code, lang) {
+  if (lang === 'scratch' && window.Scratch) return Scratch.html(code);
   if (lang === 'ws') return wsShow(code);
   const h = HL[lang];
   if (!h) return esc(code);
@@ -555,6 +556,7 @@ function autocomplete(wrap, ta, lang) {
 }
 
 function editor(lang, value, onChange) {
+  if (lang === 'scratch' && window.Scratch) return Scratch.editor(value, onChange);
   const el = document.createElement('div');
   el.className = 'ed' + (lang === 'ws' ? ' ws' : '');
   const pre = document.createElement('pre');
@@ -630,6 +632,7 @@ SYMS.julia = ['(', ')', '[', ']', '"', '$', '=', '+', '-', '*', '/', '^', '÷', 
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
+  if (lang === 'scratch') { box.style.display = 'none'; return; }
   const keys = lang === 'ws' ? [['S  Space', 'S'], ['T  Tab', 'T'], ['L  Enter', 'L'], ['↵', '\n'], ['◀', 'left'], ['▶', 'right']] :
     [['⇥', 'tab'], ['◀', 'left'], ['▶', 'right']].concat((SYMS[lang] || SYMS.js).map(s => [s, s]));
   keys.forEach(([label, act]) => {
@@ -913,6 +916,7 @@ async function runAndShow(c, code, stdin, box, l) {
   box.innerHTML = '<div class="out mut">' + loadMsg(c.lang, 'Running…') + '</div>';
   const r = await Runner.run({ lang: c.lang, code, stdin, setup: c.setup || '' });
   box.innerHTML = outHtml(r, c.lang);
+  if (c.lang === 'scratch' && window.Scratch) Scratch.stage(box, r);
   return r;
 }
 
@@ -1023,6 +1027,7 @@ async function check(c, l, code, stdin, box) {
   box.innerHTML = '<div class="out mut">' + loadMsg(c.lang, 'Checking…') + '</div>';
   const r = await Runner.run(job);
   box.innerHTML = outHtml(r, c.lang);
+  if (c.lang === 'scratch' && window.Scratch) Scratch.stage(box, r);
   if (r.err) return { ok: false, msg: 'Your code has an error. Read the red message, fix it and try again.' };
   if (l.fn) {
     let v;
@@ -1335,7 +1340,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', java: 'Java', gradle: 'Gradle', yaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', java: 'Java', gradle: 'Gradle', yaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2537,7 +2542,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2557,6 +2562,7 @@ const STARTER = {
   swift: 'let name = "Phantom"\nprint("Hello, \\(name)!")\n',
   matlab: 'name = \'Phantom Client\';\nfprintf(\'Hello, %s!\\n\', name)\n\nscores = [70 85 92];\ndisp(mean(scores))\n',
   julia: 'name = "Phantom Client"\nprintln("Hello, $name!")\n\nscores = [70, 85, 92]\nprintln(sum(scores) / length(scores))\n',
+  scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',
   cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello from C++!" << endl;\n  return 0;\n}\n',

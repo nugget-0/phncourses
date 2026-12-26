@@ -296,7 +296,11 @@
       case 'lua': return runLua(code, stdin);
       case 'ps': return runPS(code, stdin);
       case 'ws': await load('whitespace.js'); return G.WS.run(code, stdin, TIME);
-      case 'matlab': case 'julia': {
+      case 'scratch': {
+      await load('scratch.js');
+      return G.Scratch.run(code, stdin);
+    }
+    case 'matlab': case 'julia': {
       await load('langs2.js');
       var c2 = G.Langs2.compile(job.lang, code);
       if (c2.err) return { out: '', err: c2.err };
@@ -327,7 +331,7 @@
     G.onmessage = async function (e) {
       var job = e.data, r;
       try { r = await run(job); } catch (x) { r = { out: '', err: errText(x) }; }
-      post({ id: job.id, out: r.out, err: r.err, rows: r.rows || null });
+      post({ id: job.id, out: r.out, err: r.err, rows: r.rows || null, frames: r.frames || null });
     };
     post({ type: 'alive' });
   }

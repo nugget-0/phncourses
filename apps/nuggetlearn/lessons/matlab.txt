@@ -52,7 +52,7 @@ apples = 5;
 pears = 7;
 total = apples + pears
 @@code
-total\s*=\s*apples\s*\+\s*pears\s*$ ;; Leave the ; off the total line so it shows.
+total\s*=\s*apples\s*\+\s*pears[ \t]*(%.*)?(\n|$) ;; Leave the ; off the total line so it shows.
 
 @@lesson Maths
 - `+ - * /` work as you'd expect, and `7 / 2` is `3.5`
