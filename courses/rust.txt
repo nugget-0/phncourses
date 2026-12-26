@@ -1,0 +1,460 @@
+@@course
+id: rust
+name: Rust
+lang: rust
+icon: 🦀
+color: #DEA584
+blurb: The fast, safe language behind game engines, browsers and tools.
+about: **Rust** is super fast like C++, but it stops whole kinds of bugs before your program even runs. It's used in Firefox, Discord and Windows, and it's been voted the most loved language for years. This app runs a **learning version** of Rust: the beginner parts (variables, maths, if, loops, match, functions, Vec and text) work like real Rust. Big things like structs and the borrow checker come later in real Rust.
+
+@@unit Basics
+@@review
+Where does every Rust program start?
+* fn main()
+- start()
+- The first line of the file
+
+What does `let x = 5;` mean in Rust?
+* x is 5 and can't be changed
+- x is 5 and can be changed later
+- x is a function
+
+How do you make a variable you can change?
+* let mut x = 5;
+- var x = 5;
+- let x = 5 changeable;
+
+What is 7 / 2 in Rust when both are whole numbers?
+* 3
+- 3.5
+- 4
+
+
+@@lesson Hello, Rust
+Every Rust program starts in a function called `main`. Its code goes between `{ }`.
+
+`println!` shows a line of text. The `!` means it's a **macro**, a special kind of function. Lines end with `;`.
+@@ex
+fn main() {
+    println!("Hello, Rust!");
+    println!("Rust is fast 🦀");
+}
+@@task
+Print `Hello, Rust!` and then `I am learning Rust`.
+@@sol
+fn main() {
+    println!("Hello, Rust!");
+    println!("I am learning Rust");
+}
+@@code
+fn\s+main ;; Put your code inside fn main() { }
+println! ;; Print with println!
+
+@@lesson Variables and {}
+`let` makes a variable. To put a value inside text, write `{}` where it goes, then the value after a comma:
+
+`println!("{} is {}", name, age);`
+
+You can also put the name right inside: `println!("{name}")`.
+@@ex
+fn main() {
+    let name = "Ferris";
+    let age = 7;
+    println!("{} is {} years old", name, age);
+    println!("Hi {name}!");
+}
+@@task
+Make `game` set to `"Rocket Run"` and `players` set to `4`. Print `Rocket Run has 4 players` using `{}`.
+@@sol
+fn main() {
+    let game = "Rocket Run";
+    let players = 4;
+    println!("{} has {} players", game, players);
+}
+@@code
+\{\} ;; Use {} to put the values in the text.
+
+@@lesson Changing variables: mut
+In Rust, variables **can't change** unless you say so. This stops lots of bugs! Add `mut` (short for mutable) to make one you can change:
+
+`let mut score = 0;`
+
+Try removing `mut` from the example and running it. Rust stops you!
+@@ex
+fn main() {
+    let mut score = 0;
+    score += 10;
+    score = score * 2;
+    println!("Score: {}", score);
+}
+@@task
+`lives` starts at 3. Take away 1 twice, then print `Lives: 1`.
+@@start
+fn main() {
+    let lives = 3;
+    // take away 1 twice here
+    println!("Lives: {}", lives);
+}
+@@sol
+fn main() {
+    let mut lives = 3;
+    lives -= 1;
+    lives -= 1;
+    println!("Lives: {}", lives);
+}
+@@code
+let\s+mut\s+lives ;; lives has to be mut to change it.
+
+@@lesson Numbers
+Rust has whole numbers like `i32` and decimal numbers like `f64`.
+- dividing two whole numbers gives a **whole number**: `7 / 2` is `3` (the rest is thrown away)
+- `%` gives the remainder: `7 % 2` is `1`
+- use decimals to get decimals: `7.0 / 2.0` is `3.5`
+
+You can say the type yourself: `let x: f64 = 2.5;`
+@@ex
+fn main() {
+    println!("{}", 7 / 2);
+    println!("{}", 7 % 2);
+    println!("{}", 7.0 / 2.0);
+    let price: f64 = 2.5;
+    println!("{}", price * 4.0);
+}
+@@task
+Print `17 / 5`, then `17 % 5`, then `17.0 / 5.0` (one per line).
+@@sol
+fn main() {
+    println!("{}", 17 / 5);
+    println!("{}", 17 % 5);
+    println!("{}", 17.0 / 5.0);
+}
+
+@@lesson Shadowing
+You can make a **new** variable with the same name using `let` again. This is called **shadowing**. The new one can use the old one's value:
+@@ex
+fn main() {
+    let x = 5;
+    let x = x * 2;
+    let x = x + 1;
+    println!("{}", x);
+}
+@@task
+Start with `let coins = 10;`. Shadow it twice: first double it, then add 5. Print it (it should be `25`).
+@@sol
+fn main() {
+    let coins = 10;
+    let coins = coins * 2;
+    let coins = coins + 5;
+    println!("{}", coins);
+}
+@@code
+let\s+coins\s*=\s*coins ;; Shadow it with let coins = coins …
+
+@@unit Making decisions and loops
+@@review
+In Rust, does an if condition need ( ) around it?
+* No, just if x > 3 { }
+- Yes, always
+- Only for numbers
+
+What does `1..5` give in a for loop?
+* 1, 2, 3, 4
+- 1, 2, 3, 4, 5
+- 0, 1, 2, 3, 4
+
+What does `_ =>` mean in a match?
+* Anything else
+- Nothing
+- An error
+
+How do you leave a `loop`?
+* break
+- stop
+- exit
+
+
+@@lesson If and else
+`if` needs no brackets in Rust, but it always needs `{ }`.
+@@ex
+fn main() {
+    let temp = 31;
+    if temp > 30 {
+        println!("Hot!");
+    } else if temp > 15 {
+        println!("Nice");
+    } else {
+        println!("Cold");
+    }
+}
+@@task
+Set `hp` to `12`. If it's below 20 print `Low health`, otherwise print `Fine`.
+@@sol
+fn main() {
+    let hp = 12;
+    if hp < 20 {
+        println!("Low health");
+    } else {
+        println!("Fine");
+    }
+}
+@@code
+\bif\b ;; Use if.
+
+@@lesson If gives a value
+In Rust, `if` can **give back a value**, so you can put it straight into a variable. (No `;` inside the `{ }` for the values.)
+@@ex
+fn main() {
+    let n = 7;
+    let kind = if n % 2 == 0 { "even" } else { "odd" };
+    println!("{} is {}", n, kind);
+}
+@@task
+Set `score` to `85`. Make `medal` be `"gold"` if score is at least 80, otherwise `"silver"`, using one `let` with `if`. Print `Medal: gold`.
+@@sol
+fn main() {
+    let score = 85;
+    let medal = if score >= 80 { "gold" } else { "silver" };
+    println!("Medal: {}", medal);
+}
+@@code
+let\s+medal\s*=\s*if ;; Write let medal = if …
+
+@@lesson For loops and ranges
+`for i in 1..5` counts 1, 2, 3, 4 (the end is left out). Use `1..=5` to include the 5. `(1..=5).rev()` counts backwards.
+@@ex
+fn main() {
+    for i in 1..=3 {
+        println!("Round {}", i);
+    }
+    for i in (1..=3).rev() {
+        println!("{}...", i);
+    }
+}
+@@task
+Print the 4 times table from `4 x 1 = 4` to `4 x 10 = 40`.
+@@sol
+fn main() {
+    for i in 1..=10 {
+        println!("4 x {} = {}", i, 4 * i);
+    }
+}
+@@code
+for\s+\w+\s+in ;; Use a for loop.
+
+@@lesson While and loop
+- `while` repeats while something is true
+- `loop` repeats **forever**, until you `break` out of it
+@@ex
+fn main() {
+    let mut fuel = 3;
+    while fuel > 0 {
+        println!("Fuel: {}", fuel);
+        fuel -= 1;
+    }
+    let mut n = 1;
+    loop {
+        n *= 2;
+        if n > 50 {
+            break;
+        }
+    }
+    println!("{}", n);
+}
+@@task
+Start `money` at `1` and keep doubling it with `loop` until it's more than `1000`. Then print it.
+@@sol
+fn main() {
+    let mut money = 1;
+    loop {
+        money *= 2;
+        if money > 1000 {
+            break;
+        }
+    }
+    println!("{}", money);
+}
+@@code
+\bloop\b ;; Use loop.
+\bbreak\b ;; Leave the loop with break.
+
+@@lesson Match
+`match` checks a value against patterns and runs the first one that fits. It's like a super-powered `if`.
+- `1 => …` one value
+- `2 | 3 => …` either one
+- `4..=9 => …` a range
+- `_ => …` anything else (Rust makes you cover every case!)
+@@ex
+fn main() {
+    let dice = 6;
+    match dice {
+        1 => println!("Ouch"),
+        2 | 3 => println!("Meh"),
+        4..=5 => println!("Good"),
+        _ => println!("Six!"),
+    }
+}
+@@task
+Set `day` to `3`. Use `match` to print `Mon` for 1, `Tue` for 2, `Wed` for 3, and `Later` for anything else.
+@@sol
+fn main() {
+    let day = 3;
+    match day {
+        1 => println!("Mon"),
+        2 => println!("Tue"),
+        3 => println!("Wed"),
+        _ => println!("Later"),
+    }
+}
+@@code
+\bmatch\b ;; Use match.
+
+@@unit Functions, Vec and text
+@@review
+What does `-> i32` after a function mean?
+* It gives back a whole number
+- It takes a whole number
+- It prints a number
+
+In Rust, the last line of a function without a `;` is…
+* given back (returned)
+- ignored
+- an error
+
+How do you add to a Vec?
+* v.push(4)
+- v.add(4)
+- v + 4
+
+
+@@lesson Functions
+Make a function with `fn`. Inputs need a type: `a: i32`. `-> i32` says what it gives back.
+
+The **last line without a `;`** is given back automatically. You can also write `return`.
+@@ex
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+fn main() {
+    println!("{}", add(2, 3));
+    println!("{}", add(10, 20));
+}
+@@task
+Make `area(w: i32, h: i32) -> i32` that gives back `w * h`. Print `area(3, 4)` and `area(7, 5)`.
+@@sol
+fn area(w: i32, h: i32) -> i32 {
+    w * h
+}
+
+fn main() {
+    println!("{}", area(3, 4));
+    println!("{}", area(7, 5));
+}
+@@code
+fn\s+area ;; Make a function called area.
+
+@@lesson Vec: lists
+A `Vec` is a list that can grow. Make one with `vec![…]`.
+- `v.push(x)` adds to the end (the Vec must be `mut`)
+- `v.len()` is how many
+- `v[0]` is the first one (counting from 0)
+- `{:?}` prints the whole list
+- `v.iter().sum::<i32>()` adds them all up
+@@ex
+fn main() {
+    let mut scores = vec![10, 30, 20];
+    scores.push(40);
+    println!("{:?}", scores);
+    println!("{} scores, first is {}", scores.len(), scores[0]);
+    println!("Total: {}", scores.iter().sum::<i32>());
+}
+@@task
+Make a `mut` Vec `coins` with `5, 10, 15`. Push `20`. Then loop over it and print each one on its own line.
+@@sol
+fn main() {
+    let mut coins = vec![5, 10, 15];
+    coins.push(20);
+    for c in &coins {
+        println!("{}", c);
+    }
+}
+@@code
+\.push\( ;; Add 20 with push.
+\bfor\b ;; Loop over the Vec with for.
+
+@@lesson Text: String
+Rust has two kinds of text: `"hi"` (a fixed text, `&str`) and `String` (text you can grow).
+- `String::from("hi")` makes a String
+- `s.push_str(" there")` adds to the end (needs `mut`)
+- `s.len()` counts the letters, `s.to_uppercase()` makes CAPITALS
+@@ex
+fn main() {
+    let mut msg = String::from("Hello");
+    msg.push_str(", Rust");
+    println!("{}", msg);
+    println!("{} letters", msg.len());
+    println!("{}", msg.to_uppercase());
+}
+@@task
+Make a `mut` String `name` from `"ferris"`. Add `" the crab"` with `push_str`, then print it in CAPITALS.
+@@sol
+fn main() {
+    let mut name = String::from("ferris");
+    name.push_str(" the crab");
+    println!("{}", name.to_uppercase());
+}
+@@code
+push_str ;; Add the text with push_str.
+
+@@lesson Reading input
+Reading a line in Rust takes a few steps:
+1. make an empty `String`
+2. `std::io::stdin().read_line(&mut text)` fills it
+3. `.trim()` removes the Enter at the end, and `.parse()` turns it into a number
+
+`.unwrap()` means "I'm sure this works" (if it doesn't, the program stops with an error).
+@@ex
+fn main() {
+    let mut text = String::new();
+    std::io::stdin().read_line(&mut text).unwrap();
+    let n: i32 = text.trim().parse().unwrap();
+    println!("Double: {}", n * 2);
+}
+@@task
+Read a number and print its square, like `Square: 49`.
+@@stdin
+7
+@@sol
+fn main() {
+    let mut text = String::new();
+    std::io::stdin().read_line(&mut text).unwrap();
+    let n: i32 = text.trim().parse().unwrap();
+    println!("Square: {}", n * n);
+}
+@@code
+read_line ;; Read the line with read_line.
+
+@@lesson Project: FizzBuzz
+Count from 1 to 15. Print `FizzBuzz` for numbers that divide by 3 **and** 5, `Fizz` for 3, `Buzz` for 5, otherwise the number.
+@@task
+Make FizzBuzz in Rust. Try making a function `fizz(n: i32) -> String` that gives back the text, and print it in a loop.
+@@sol
+fn fizz(n: i32) -> String {
+    if n % 15 == 0 {
+        String::from("FizzBuzz")
+    } else if n % 3 == 0 {
+        String::from("Fizz")
+    } else if n % 5 == 0 {
+        String::from("Buzz")
+    } else {
+        n.to_string()
+    }
+}
+
+fn main() {
+    for i in 1..=15 {
+        println!("{}", fizz(i));
+    }
+}
+@@code
+% ;; Use % to check if a number divides.
