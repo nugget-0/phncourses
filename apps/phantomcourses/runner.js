@@ -296,6 +296,15 @@
       case 'lua': return runLua(code, stdin);
       case 'ps': return runPS(code, stdin);
       case 'ws': await load('whitespace.js'); return G.WS.run(code, stdin, TIME);
+      case 'rust': case 'kotlin': case 'swift': {
+        // Learning versions: translated to JavaScript (see langs.js), then run like JavaScript.
+        await load('langs.js');
+        var c = G.Langs.compile(job.lang, code);
+        if (c.err) return { out: '', err: c.err };
+        var res = await runJS(c.js, stdin);
+        res.err = G.Langs.fixError(job.lang, res.err);
+        return res;
+      }
       case 'c': case 'cpp': return runCpp(code, stdin);
       case 'esp32': return runESP(code, stdin);
       case 'sql': return runSQL(code, job.setup || '');

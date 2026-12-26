@@ -1,0 +1,357 @@
+@@course
+id: swift
+name: Swift
+lang: swift
+icon: 🐦
+color: #F05138
+blurb: Apple's language for iPhone, iPad and Mac apps.
+about: **Swift** is the language Apple made for **iPhone, iPad, Mac and Apple Watch apps**. It's quick to write and hard to break. This app runs a **learning version** of Swift: the beginner parts (let and var, text, if, switch, loops, functions, arrays, closures and optionals with ??) work like real Swift. Structs and classes come later in real Swift.
+
+@@unit Basics
+@@review
+What's the difference between let and var in Swift?
+* let can't change, var can
+- var can't change, let can
+- They're the same
+
+How do you put a variable inside text in Swift?
+* "Hi \(name)"
+- "Hi $name"
+- "Hi {name}"
+
+What is 7 / 2 in Swift when both are Int?
+* 3
+- 3.5
+- 4
+
+
+@@lesson Hello, Swift
+Swift code just runs from the top: no `main` needed! `print` shows a line.
+@@ex
+print("Hello, Swift!")
+print("Made by Apple 🍎")
+@@task
+Print `Hello, Swift!` and then `I am learning Swift`.
+@@sol
+print("Hello, Swift!")
+print("I am learning Swift")
+@@code
+print\( ;; Use print( ).
+
+@@lesson let, var and \( )
+- `let` makes a constant that **can't change**
+- `var` makes a variable that **can**
+
+To put a value inside text, write `\(name)`. Anything can go in the brackets: `"\(a + b)"`.
+@@ex
+let name = "Ava"
+var level = 1
+level += 1
+print("\(name) is on level \(level)")
+print("Next level: \(level + 1)")
+@@task
+Make `let hero = "Kai"` and `var gems = 10`. Add 15 to `gems`, then print `Kai has 25 gems` using `\( )`.
+@@sol
+let hero = "Kai"
+var gems = 10
+gems += 15
+print("\(hero) has \(gems) gems")
+@@code
+var\s+gems ;; gems needs var so it can change.
+\\\( ;; Use \( ) to put the values in the text.
+
+@@lesson Numbers
+Swift has `Int` (whole numbers) and `Double` (decimals).
+- `Int / Int` gives an Int: `7 / 2` is `3`
+- `%` is the remainder: `7 % 2` is `1`
+- decimals give decimals: `7.0 / 2.0` is `3.5`
+
+You can write the type: `let price: Double = 2.5`
+@@ex
+print(7 / 2)
+print(7 % 2)
+print(7.0 / 2.0)
+let price: Double = 2.5
+print(price * 3)
+@@task
+Print `20 / 6`, then `20 % 6`, then `20.0 / 8.0` (one per line).
+@@sol
+print(20 / 6)
+print(20 % 6)
+print(20.0 / 8.0)
+
+@@lesson Optionals
+Sometimes there might be **no value**. Swift calls that `nil`, and a value that might be nil is an **optional**.
+
+`Int("42")` turns text into a number, but `Int("hi")` can't, so it gives `nil`. Use `??` to give a backup value:
+
+`let n = Int(text) ?? 0`
+@@ex
+let good = Int("42") ?? 0
+let bad = Int("pizza") ?? 0
+print(good, bad)
+@@task
+Turn `"7"` and `"seven"` into numbers with `Int(…) ?? 0`, then print their sum (`7`).
+@@sol
+let a = Int("7") ?? 0
+let b = Int("seven") ?? 0
+print(a + b)
+@@code
+\?\? ;; Use ?? for the backup value.
+
+@@lesson Reading input
+`readLine()` reads one line. It's an optional (there might be no line), so add `!` when you're sure there is one. Turn it into a number with `Int(…)!`.
+@@ex
+let name = readLine()!
+let age = Int(readLine()!)!
+print("\(name) will be \(age + 1) next year")
+@@stdin
+Zed
+12
+@@task
+Read two numbers (one per line) and print `Sum: 12`.
+@@stdin
+7
+5
+@@sol
+let a = Int(readLine()!)!
+let b = Int(readLine()!)!
+print("Sum: \(a + b)")
+@@code
+readLine ;; Read the lines with readLine().
+
+@@unit Decisions and loops
+@@review
+What does `1...4` give in a for loop?
+* 1, 2, 3, 4
+- 1, 2, 3
+- 0, 1, 2, 3
+
+What does `0..<4` give?
+* 0, 1, 2, 3
+- 0, 1, 2, 3, 4
+- 1, 2, 3, 4
+
+What must every switch in Swift have when the cases don't cover everything?
+* default
+- else
+- break
+
+
+@@lesson If and else
+`if` needs no brackets in Swift, but it always needs `{ }`.
+@@ex
+let temp = 22
+if temp > 30 {
+    print("Hot")
+} else if temp > 15 {
+    print("Nice")
+} else {
+    print("Cold")
+}
+@@task
+Set `battery` to `14`. If it's below 20 print `Charge me!`, otherwise print `All good`.
+@@sol
+let battery = 14
+if battery < 20 {
+    print("Charge me!")
+} else {
+    print("All good")
+}
+@@code
+\bif\b ;; Use if.
+
+@@lesson Switch
+`switch` picks from lots of choices:
+- `case 1:` one value
+- `case 2, 3:` either one
+- `case 4...6:` a range
+- `default:` anything else
+@@ex
+let dice = 5
+switch dice {
+case 1:
+    print("Ouch")
+case 2, 3:
+    print("Meh")
+case 4...5:
+    print("Good")
+default:
+    print("Six!")
+}
+@@task
+Set `score` to `85`. Use `switch` to print `A` for 90...100, `B` for 80...89, `C` for 70...79 and `D` for anything else.
+@@sol
+let score = 85
+switch score {
+case 90...100:
+    print("A")
+case 80...89:
+    print("B")
+case 70...79:
+    print("C")
+default:
+    print("D")
+}
+@@code
+\bswitch\b ;; Use switch.
+
+@@lesson For loops and ranges
+- `1...5` is 1 to 5 (both ends)
+- `0..<5` is 0 to 4
+- `stride(from: 0, to: 10, by: 2)` jumps by 2
+@@ex
+for i in 1...3 {
+    print("Round \(i)")
+}
+for i in stride(from: 10, to: 0, by: -5) {
+    print(i)
+}
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 10 = 70`.
+@@sol
+for i in 1...10 {
+    print("7 x \(i) = \(7 * i)")
+}
+@@code
+for\s+\w+\s+in ;; Use a for loop.
+
+@@lesson While and repeat
+- `while` checks first, then repeats
+- `repeat { } while …` runs at least once, then checks
+@@ex
+var fuel = 3
+while fuel > 0 {
+    print("Fuel: \(fuel)")
+    fuel -= 1
+}
+var tries = 0
+repeat {
+    tries += 1
+} while tries < 5
+print("Tries: \(tries)")
+@@task
+Start `money` at `1` and keep doubling it while it's below `500`. Then print it.
+@@sol
+var money = 1
+while money < 500 {
+    money *= 2
+}
+print(money)
+@@code
+\bwhile\b ;; Use while.
+
+@@unit Functions and arrays
+@@review
+How do you call `func greet(person: String)`?
+* greet(person: "Ana")
+- greet("Ana")
+- greet person "Ana"
+
+What does `_` before an input name do?
+* Lets you call it without the label
+- Makes it optional
+- Hides the function
+
+What does `[1, 2, 3].map { $0 * 2 }` give?
+* [2, 4, 6]
+- [1, 2, 3]
+- 12
+
+
+@@lesson Functions
+Make a function with `func`. Each input has a **label** you use when calling it. `-> Int` says what it gives back.
+
+Put `_` before an input to call it without the label.
+@@ex
+func greet(person: String) -> String {
+    return "Hello, \(person)!"
+}
+
+func add(_ a: Int, _ b: Int) -> Int {
+    return a + b
+}
+
+print(greet(person: "Ana"))
+print(add(2, 3))
+@@task
+Make `func area(width: Int, height: Int) -> Int`. Print `area(width: 3, height: 4)` and `area(width: 7, height: 5)`.
+@@sol
+func area(width: Int, height: Int) -> Int {
+    return width * height
+}
+
+print(area(width: 3, height: 4))
+print(area(width: 7, height: 5))
+@@code
+func\s+area ;; Make a function called area.
+
+@@lesson Arrays
+An **array** is a list. Make it with `[ ]`.
+- `append(x)` adds to the end (the array must be `var`)
+- `count` is how many, `[0]` is the first
+- `isEmpty` is true when there's nothing in it
+@@ex
+var pets = ["cat", "dog"]
+pets.append("bat")
+print(pets)
+print("\(pets.count) pets, first is \(pets[0])")
+for p in pets {
+    print("I love my \(p)")
+}
+@@task
+Make `var scores = [40, 75, 90]`. Append `60`. Then print the array and how many scores there are.
+@@sol
+var scores = [40, 75, 90]
+scores.append(60)
+print(scores)
+print(scores.count)
+@@code
+append ;; Add 60 with append.
+
+@@lesson Closures
+A **closure** is a little function in `{ }`. Arrays have tools that take one:
+- `map { $0 * 2 }` makes a new array (`$0` is the item)
+- `filter { $0 > 10 }` keeps only some
+- `reduce(0, +)` adds them all up
+- `sorted()` puts them in order
+@@ex
+let nums = [3, 8, 12, 5]
+print(nums.map { $0 * 10 })
+print(nums.filter { $0 > 4 })
+print(nums.reduce(0, +))
+print(nums.sorted())
+@@task
+`nums` is `[1, 2, 3, 4, 5, 6]`. Print an array of only the even numbers, then an array of every number squared.
+@@sol
+let nums = [1, 2, 3, 4, 5, 6]
+print(nums.filter { $0 % 2 == 0 })
+print(nums.map { $0 * $0 })
+@@code
+filter ;; Use filter for the even numbers.
+\.map ;; Use map for the squares.
+
+@@lesson Project: high scores
+Put it together: an array, a function, a loop and `switch`.
+@@task
+`scores` is `[95, 72, 88, 40]`. Make `func medal(_ s: Int) -> String` that gives `"gold"` for 90...100, `"silver"` for 70...89 and `"none"` otherwise (use `switch`). Print each like `95: gold`, then print `Best: 95` using `max()!`.
+@@sol
+func medal(_ s: Int) -> String {
+    switch s {
+    case 90...100:
+        return "gold"
+    case 70...89:
+        return "silver"
+    default:
+        return "none"
+    }
+}
+
+let scores = [95, 72, 88, 40]
+for s in scores {
+    print("\(s): \(medal(s))")
+}
+print("Best: \(scores.max()!)")
+@@code
+func\s+medal ;; Make a function called medal.
+\bswitch\b ;; Use switch inside it.

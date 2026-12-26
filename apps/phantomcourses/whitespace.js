@@ -70,7 +70,10 @@
     limit = limit || 6000;
     var out = '';
     try {
-      var P = parse(String(code || '')), prog = P.prog, labels = P.labels;
+      code = String(code || '');
+      // In the app, Whitespace can be written with the letters S, T and L: they become real Space, Tab and Enter here.
+      if (/[STL]/.test(code)) code = code.replace(/[ \t\n\r]/g, '').replace(/[STL]/g, function (ch) { return ch === 'S' ? ' ' : ch === 'T' ? '\t' : '\n'; });
+      var P = parse(code), prog = P.prog, labels = P.labels;
       var stack = [], heap = {}, calls = [], ip = 0, steps = 0, t0 = Date.now();
       var input = String(stdin || '').replace(/\r/g, ''), ipos = 0;
       var fail = function (ins, msg) { throw new WSErr('Instruction ' + ins.n + ' (' + NAMES[ins.op] + '): ' + msg); };

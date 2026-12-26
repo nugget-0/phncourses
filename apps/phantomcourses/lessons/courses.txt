@@ -15,6 +15,9 @@ sql
 lua
 c
 cpp
+rust
+kotlin
+swift
 whitespace
 esp32
 puzzles

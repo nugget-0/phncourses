@@ -121,7 +121,6 @@ function parseCourse(text) {
     });
     if (l.quiz != null) l.quiz = parseQuiz(l.quiz);
     const lang = l.lang || c.lang;
-    if (lang === 'ws') ['ex', 'start', 'sol'].forEach(k => { if (l[k] != null) l[k] = wsFromNotation(l[k]); });
     if (l.check != null) {
       try {
         l.fn = WEB[lang] ? new AsyncFunction('doc', 'win', 'code', l.check) : new Function('out', 'code', 'stdin', 'doc', l.check);
@@ -246,6 +245,9 @@ KW.gradle = 'plugins id apply android namespace compileSdk defaultConfig applica
 KW.bm = KW.js;
 KW.ts = KW.js + ' interface type enum implements number string boolean any unknown never readonly private public protected as keyof declare abstract';
 KW.psg = KW.ps;
+KW.rust = 'fn let mut if else while for in loop break continue return match true false struct impl use pub as const String Vec i32 i64 u32 u64 usize f32 f64 bool str char self Self';
+KW.kotlin = 'fun val var if else when while for in do return break continue true false null is as until downTo step repeat Int Long Double Float Boolean String Char Unit';
+KW.swift = 'func let var if else switch case default while repeat for in return break continue true false nil guard where Int Double Float Bool String Character';
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -274,8 +276,8 @@ function wsFromNotation(t) {
 }
 // Whitespace code is invisible, so draw Spaces as ·, Tabs as → and Enters as ↵ (same widths, so the editor lines up).
 function wsShow(code) {
-  return String(code).split(/([ \t\n])/).map(p => p === ' ' ? '<span class="wsS">·</span>' : p === '\t' ? '<span class="wsT">→</span>' :
-    p === '\n' ? '<span class="wsL">↵</span>\n' : p ? '<span class="c">' + esc(p) + '</span>' : '').join('');
+  return String(code).split(/([STL\t]|\n)/).map(p => p === 'S' ? '<span class="wsS">S</span>' : p === 'T' ? '<span class="wsT">T</span>' :
+    p === 'L' ? '<span class="wsL">L</span>' : p === '\t' ? '<span class="wsT">→</span>' : p === '\n' ? '\n' : p ? '<span class="c">' + esc(p) + '</span>' : '').join('');
 }
 function highlight(code, lang) {
   if (lang === 'ws') return wsShow(code);
@@ -312,6 +314,7 @@ function insertText(ta, text) {
   }
 }
 HL.psg = HL.ps;
+HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.three = HL.js;
 /* ---------- Autocomplete (suggestion list) ---------- */
 // "name()" = function (cursor goes inside the brackets). Words from KW are added as keywords automatically.
@@ -349,6 +352,9 @@ const AC_MEMBERS = {
 };
 AC_WORDS.ts = AC_WORDS.js + ' number string boolean interface type enum readonly';
 AC_MEMBERS.ts = AC_MEMBERS.js;
+AC_WORDS.rust = 'fn main() let mut println!() print!() format!() vec![] String::from() String::new() Vec::new() if else while loop break continue for in match return .len() .push() .iter() .sum::<i32>() .to_uppercase() .to_string() .trim() .parse() .unwrap() .contains() i32 f64 usize bool';
+AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutableListOf() if else when while for in until downTo step repeat() return .size .add() .forEach .map .filter .sum() .uppercase() .toInt() .toDouble() .joinToString() Int Double String Boolean';
+AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.psg = AC_WORDS.ps + ' frame() tap() key() sprite() background() box() circle() line() write() keyDown() distance() gameOver() cube() block() ball() ground() camera() lookAt() ' +
   'width height touching touchX touchY time delta';
 AC_WORDS.three = AC_WORDS.js + ' THREE.Scene() THREE.PerspectiveCamera() THREE.WebGLRenderer() THREE.Mesh() THREE.BoxGeometry() THREE.SphereGeometry() THREE.PlaneGeometry() ' +
@@ -535,7 +541,7 @@ function editor(lang, value, onChange) {
   ta.addEventListener('click', () => ac.hide());
   ta.addEventListener('keydown', e => {
     if (ac.key(e)) return;
-    if (e.key === 'Tab') { e.preventDefault(); insertText(ta, lang === 'ws' ? '\t' : '  '); }
+    if (e.key === 'Tab') { e.preventDefault(); insertText(ta, lang === 'ws' ? 'T' : '  '); }
     else if (lang === 'ws') return;
     else if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) {
       e.preventDefault();
@@ -577,9 +583,12 @@ SYMS.yaml = [':', '-', '"', "'", '#', '$', '{', '}', '@', '/', '.', '[', ']'];
 SYMS.bm = SYMS.js.concat(['#']);
 SYMS.ts = ['(', ')', '{', '}', ':', '[', ']', ';', '"', "'", '`', '=', '<', '>', '|', '?', '.', ',', '=>', '+', '-', '*', '/', '!', '&', '$'];
 SYMS.psg = SYMS.ps;
+SYMS.rust = ['(', ')', '{', '}', '[', ']', ';', '"', '!', '=', '+', '-', '*', '/', '<', '>', '&', '|', ':', '.', ',', '..', '=>', '{}', '_'];
+SYMS.kotlin = ['(', ')', '{', '}', '[', ']', '"', '$', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '..', '->', '&&', '||'];
+SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
-  const keys = lang === 'ws' ? [['␣ Space', ' '], ['→ Tab', '\t'], ['↵ Enter', '\n'], ['◀', 'left'], ['▶', 'right']] :
+  const keys = lang === 'ws' ? [['S  Space', 'S'], ['T  Tab', 'T'], ['L  Enter', 'L'], ['↵', '\n'], ['◀', 'left'], ['▶', 'right']] :
     [['⇥', 'tab'], ['◀', 'left'], ['▶', 'right']].concat((SYMS[lang] || SYMS.js).map(s => [s, s]));
   keys.forEach(([label, act]) => {
     const b = document.createElement('button');
@@ -1284,7 +1293,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', java: 'Java', gradle: 'Gradle', yaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', java: 'Java', gradle: 'Gradle', yaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2486,7 +2495,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Nugget";\nconsole.log(`Hello, ${name}!`);\n',
   ts: 'const name: string = "Nugget";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2500,7 +2509,10 @@ const STARTER = {
     'const renderer = new THREE.WebGLRenderer({ antialias: true });\nrenderer.setSize(innerWidth, innerHeight);\ndocument.body.appendChild(renderer.domElement);\n\n' +
     'scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));\nconst cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));\nscene.add(cube);\n\n' +
     'function loop() {\n  cube.rotation.x += 0.01;\n  cube.rotation.y += 0.02;\n  renderer.render(scene, camera);\n  requestAnimationFrame(loop);\n}\nloop();\n',
-  ws: wsFromNotation('push72: S S S T S S T S S S L\nprint: T L S S\npush105: S S S T T S T S S T L\nprint: T L S S\nend: L L L'),
+  ws: 'push72: S S S T S S T S S S L\nprint: T L S S\npush105: S S S T T S T S S T L\nprint: T L S S\nend: L L L\n',
+  rust: 'fn main() {\n    let name = "Rust";\n    println!("Hello, {}!", name);\n}\n',
+  kotlin: 'fun main() {\n    val name = "Kotlin"\n    println("Hello, $name!")\n}\n',
+  swift: 'let name = "Swift"\nprint("Hello, \\(name)!")\n',
   lua: 'local name = "Nugget"\nprint("Hello, " .. name .. "!")\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',
   cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello from C++!" << endl;\n  return 0;\n}\n',

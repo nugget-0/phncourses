@@ -4,10 +4,14 @@ app.js
 runner.js
 phantomscript.js
 whitespace.js
+langs.js
 psgame.js
 esp32.js
 lessons/courses.txt
 lessons/phantomscript.txt
+lessons/rust.txt
+lessons/kotlin.txt
+lessons/swift.txt
 lessons/whitespace.txt
 lessons/psgames.txt
 lessons/three.txt

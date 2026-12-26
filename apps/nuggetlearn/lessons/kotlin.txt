@@ -1,0 +1,391 @@
+@@course
+id: kotlin
+name: Kotlin
+lang: kotlin
+icon: K
+color: #7F52FF
+blurb: Google's favourite language for Android apps.
+about: **Kotlin** is the main language for making **Android apps** today, and it's also used for servers and Minecraft mods. It's short, friendly and safe. This app runs a **learning version** of Kotlin: the beginner parts (val and var, text templates, if, when, loops, functions, lists and lambdas) work like real Kotlin. Classes come later in real Kotlin.
+
+@@unit Basics
+@@review
+What's the difference between val and var?
+* val can't change, var can
+- var can't change, val can
+- They're the same
+
+How do you put a variable inside text?
+* "Hi $name"
+- "Hi {name}"
+- "Hi " name
+
+What is 7 / 2 in Kotlin when both are Int?
+* 3
+- 3.5
+- 4
+
+
+@@lesson Hello, Kotlin
+A Kotlin program starts in `fun main()`. `println` shows a line of text. No `;` needed at the end of lines!
+@@ex
+fun main() {
+    println("Hello, Kotlin!")
+    println("Made for Android 🤖")
+}
+@@task
+Print `Hello, Kotlin!` and then `I am learning Kotlin`.
+@@sol
+fun main() {
+    println("Hello, Kotlin!")
+    println("I am learning Kotlin")
+}
+@@code
+fun\s+main ;; Put your code inside fun main() { }
+
+@@lesson val, var and templates
+- `val` makes a value that **can't change**
+- `var` makes a variable that **can**
+
+To put a value inside text, use `$name`, or `${…}` for anything more: `"${a + b}"`.
+@@ex
+fun main() {
+    val name = "Ava"
+    var level = 1
+    level = level + 1
+    println("$name is on level $level")
+    println("Next level: ${level + 1}")
+}
+@@task
+Make `val hero = "Kai"` and `var coins = 10`. Add 15 to `coins`, then print `Kai has 25 coins` using `$`.
+@@sol
+fun main() {
+    val hero = "Kai"
+    var coins = 10
+    coins += 15
+    println("$hero has $coins coins")
+}
+@@code
+var\s+coins ;; coins needs var so it can change.
+\$ ;; Use $ to put the values in the text.
+
+@@lesson Numbers
+Kotlin has `Int` (whole numbers) and `Double` (decimals).
+- `Int / Int` gives an `Int`: `7 / 2` is `3`
+- `%` is the remainder: `7 % 2` is `1`
+- use a Double to get decimals: `7.0 / 2` is `3.5`
+
+You can write the type: `val price: Double = 2.5`.
+@@ex
+fun main() {
+    println(7 / 2)
+    println(7 % 2)
+    println(7.0 / 2)
+    val price: Double = 2.5
+    println(price * 3)
+}
+@@task
+Print `20 / 6`, then `20 % 6`, then `20.0 / 8` (one per line).
+@@sol
+fun main() {
+    println(20 / 6)
+    println(20 % 6)
+    println(20.0 / 8)
+}
+
+@@lesson Reading input
+`readln()` reads one line of input as text. Turn it into a number with `.toInt()`.
+@@ex
+fun main() {
+    val name = readln()
+    val age = readln().toInt()
+    println("$name will be ${age + 1} next year")
+}
+@@stdin
+Zed
+12
+@@task
+Read two numbers (one per line) and print their sum like `Sum: 12`.
+@@stdin
+7
+5
+@@sol
+fun main() {
+    val a = readln().toInt()
+    val b = readln().toInt()
+    println("Sum: ${a + b}")
+}
+@@code
+readln ;; Read the lines with readln().
+
+@@unit Decisions and loops
+@@review
+What does `else ->` do in a when?
+* Runs when nothing else matched
+- Ends the program
+- Makes an error
+
+What numbers does `for (i in 1..4)` give?
+* 1, 2, 3, 4
+- 1, 2, 3
+- 0, 1, 2, 3
+
+What does `0 until 4` give?
+* 0, 1, 2, 3
+- 0, 1, 2, 3, 4
+- 4, 3, 2, 1
+
+
+@@lesson If and else
+`if` needs its condition in `( )`. In Kotlin, `if` can also **give a value**:
+
+`val bigger = if (a > b) a else b`
+@@ex
+fun main() {
+    val temp = 22
+    if (temp > 30) {
+        println("Hot")
+    } else if (temp > 15) {
+        println("Nice")
+    } else {
+        println("Cold")
+    }
+    val kind = if (temp % 2 == 0) "even" else "odd"
+    println(kind)
+}
+@@task
+Set `score` to `72`. Make `result` be `"pass"` if score is at least 50, otherwise `"fail"`, using `val result = if …`. Print `Result: pass`.
+@@sol
+fun main() {
+    val score = 72
+    val result = if (score >= 50) "pass" else "fail"
+    println("Result: $result")
+}
+@@code
+val\s+result\s*=\s*if ;; Write val result = if (…) … else …
+
+@@lesson When
+`when` is Kotlin's way to pick from lots of choices:
+- `1 -> …` one value
+- `2, 3 -> …` either one
+- `in 4..9 -> …` a range
+- `else -> …` anything else
+
+It can give a value too: `val text = when (x) { … }`.
+@@ex
+fun main() {
+    val dice = 5
+    when (dice) {
+        1 -> println("Ouch")
+        2, 3 -> println("Meh")
+        in 4..5 -> println("Good")
+        else -> println("Six!")
+    }
+}
+@@task
+Set `score` to `85`. Use `when` to make `grade`: `in 90..100` is `"A"`, `in 80..89` is `"B"`, `in 70..79` is `"C"`, anything else is `"D"`. Print `Grade: B`.
+@@sol
+fun main() {
+    val score = 85
+    val grade = when (score) {
+        in 90..100 -> "A"
+        in 80..89 -> "B"
+        in 70..79 -> "C"
+        else -> "D"
+    }
+    println("Grade: $grade")
+}
+@@code
+\bwhen\b ;; Use when.
+
+@@lesson For loops and ranges
+- `1..5` is 1 to 5 (both ends included)
+- `0 until 5` is 0 to 4
+- `10 downTo 1` counts down
+- add `step 2` to jump
+@@ex
+fun main() {
+    for (i in 1..3) println("Round $i")
+    for (i in 10 downTo 0 step 5) println(i)
+}
+@@task
+Print the 6 times table from `6 x 1 = 6` to `6 x 10 = 60`.
+@@sol
+fun main() {
+    for (i in 1..10) {
+        println("6 x $i = ${6 * i}")
+    }
+}
+@@code
+for\s*\( ;; Use a for loop.
+
+@@lesson While and repeat
+- `while (…)` repeats while something is true
+- `repeat(3) { … }` repeats a set number of times (`it` is the count, starting at 0)
+@@ex
+fun main() {
+    var fuel = 3
+    while (fuel > 0) {
+        println("Fuel: $fuel")
+        fuel--
+    }
+    repeat(2) { println("Hip hip hooray! #$it") }
+}
+@@task
+Start `money` at `1` and keep doubling it while it's below `500`. Then print it.
+@@sol
+fun main() {
+    var money = 1
+    while (money < 500) {
+        money *= 2
+    }
+    println(money)
+}
+@@code
+\bwhile\b ;; Use while.
+
+@@unit Functions and lists
+@@review
+What does `: Int` after a function's brackets mean?
+* It gives back an Int
+- It takes an Int
+- It prints an Int
+
+What does `listOf(1, 2, 3).map { it * 2 }` give?
+* [2, 4, 6]
+- [1, 2, 3]
+- 12
+
+In a lambda like `{ it > 2 }`, what is `it`?
+* The item being looked at
+- The list
+- A keyword for true
+
+
+@@lesson Functions
+Make a function with `fun`. Inputs need a type, and `: Int` after the brackets says what it gives back.
+
+A one-line function can use `=`: `fun double(x: Int) = x * 2`
+@@ex
+fun add(a: Int, b: Int): Int {
+    return a + b
+}
+
+fun double(x: Int) = x * 2
+
+fun main() {
+    println(add(2, 3))
+    println(double(21))
+}
+@@task
+Make `fun area(w: Int, h: Int): Int` that returns `w * h`. Print `area(3, 4)` and `area(7, 5)`.
+@@sol
+fun area(w: Int, h: Int): Int {
+    return w * h
+}
+
+fun main() {
+    println(area(3, 4))
+    println(area(7, 5))
+}
+@@code
+fun\s+area ;; Make a function called area.
+
+@@lesson Lists
+- `listOf(…)` makes a list that can't change
+- `mutableListOf(…)` makes one you can `add` to
+- `list.size` is how many, `list[0]` is the first
+@@ex
+fun main() {
+    val pets = mutableListOf("cat", "dog")
+    pets.add("bat")
+    println(pets)
+    println("${pets.size} pets, first is ${pets[0]}")
+    for (p in pets) println("I love my $p")
+}
+@@task
+Make a mutable list `scores` with `40, 75, 90`. Add `60`. Then print the list and its `sum()`.
+@@sol
+fun main() {
+    val scores = mutableListOf(40, 75, 90)
+    scores.add(60)
+    println(scores)
+    println(scores.sum())
+}
+@@code
+mutableListOf ;; Use mutableListOf.
+\.add\( ;; Add 60 with add.
+
+@@lesson Lambdas
+A **lambda** is a little function in `{ }`. Lists have tools that take one:
+- `list.forEach { println(it) }` does something with each item
+- `list.map { it * 2 }` makes a new list
+- `list.filter { it > 10 }` keeps only some
+
+`it` is the item. You can name it instead: `{ x -> x * 2 }`.
+@@ex
+fun main() {
+    val nums = listOf(3, 8, 12, 5)
+    println(nums.map { it * 10 })
+    println(nums.filter { it > 4 })
+    nums.forEach { n -> println("Number $n") }
+}
+@@task
+`nums` is `listOf(1, 2, 3, 4, 5, 6)`. Print a list of only the even numbers, then a list of every number squared.
+@@sol
+fun main() {
+    val nums = listOf(1, 2, 3, 4, 5, 6)
+    println(nums.filter { it % 2 == 0 })
+    println(nums.map { it * it })
+}
+@@code
+filter ;; Use filter for the even numbers.
+\.map ;; Use map for the squares.
+
+@@lesson Null safety
+In Kotlin a normal variable can **never** be empty (`null`). If it might be, add `?` to the type: `String?`.
+- `name?.length` gives `null` instead of crashing
+- `name ?: "nobody"` uses a backup value when it's `null` (it's called the **Elvis operator**: turn it sideways and you'll see why!)
+@@ex
+fun main() {
+    val nick: String? = null
+    println(nick ?: "no nickname")
+    println(nick?.length)
+    val real: String? = "Zed"
+    println(real?.length)
+}
+@@task
+`pet` is a `String?` set to `null`. Print `Pet: none` using the Elvis operator `?:`.
+@@start
+fun main() {
+    val pet: String? = null
+}
+@@sol
+fun main() {
+    val pet: String? = null
+    println("Pet: ${pet ?: "none"}")
+}
+@@code
+\?: ;; Use ?: for the backup value.
+
+@@lesson Project: shopping cart
+Put it together: a list, a loop, `when`, a function and templates.
+@@task
+`prices` is `listOf(4, 12, 25, 7)`. Make `fun label(p: Int): String` that gives `"cheap"` under 10, `"ok"` under 20, otherwise `"pricey"`. Print each price like `4 is cheap`, then print `Total: 48`.
+@@sol
+fun label(p: Int): String {
+    return when {
+        p < 10 -> "cheap"
+        p < 20 -> "ok"
+        else -> "pricey"
+    }
+}
+
+fun main() {
+    val prices = listOf(4, 12, 25, 7)
+    for (p in prices) {
+        println("$p is ${label(p)}")
+    }
+    println("Total: ${prices.sum()}")
+}
+@@code
+fun\s+label ;; Make a function called label.

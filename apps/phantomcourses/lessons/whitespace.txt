@@ -5,7 +5,7 @@ lang: ws
 icon: ␣
 color: #6B7280
 blurb: The invisible language. Only Space, Tab and Enter count!
-about: **Whitespace** was made in 2003 as a joke: every other character is ignored, so the code is **invisible**. In this app Spaces show as `·`, Tabs as `→` and Enters as `↵`, and the buttons under the editor type them for you. In lessons we write them as **S** (Space), **T** (Tab) and **L** (Line feed, which is Enter). It's weird, but it teaches how computers really work: a **stack**, memory, and jumps.
+about: **Whitespace** was made in 2003 as a joke: only Space, Tab and Enter count, so real Whitespace code is **invisible**! To make it possible to read, in this app you write it with letters: **S** for Space, **T** for Tab and **L** for Line feed (Enter). When you press Run, the letters turn into the real invisible characters. Everything else (like the lowercase words at the start of each line) is a comment. It's weird, but it teaches how computers really work: a **stack**, memory, and jumps.
 
 @@unit The basics
 @@review
@@ -31,7 +31,9 @@ Which instruction prints the top number as a character?
 
 
 @@lesson Invisible code
-In Whitespace only **3 characters** count: Space (**S**), Tab (**T**) and Enter (**L**, for Line feed). Everything else, like the words at the start of each line below, is a **comment** the computer skips.
+In Whitespace only **3 characters** count: Space, Tab and Enter. Real Whitespace code is invisible, so here you type them as the letters **S** (Space), **T** (Tab) and **L** (Line feed, which is Enter). The buttons under the editor type them for you.
+
+Everything else is a **comment** the computer skips, like the word at the start of each line below (`push72:` just tells *you* what the line does). Comments must be in lowercase, because a capital S, T or L would count as code!
 
 Programs use a **stack**: a pile of numbers. You **push** numbers onto it and instructions take them off the top.
 - `S S` + a number pushes it
