@@ -1,0 +1,1718 @@
+@@course
+id: esp32
+name: ESP32 (C++)
+lang: esp32
+icon: 📟
+color: #E7352C
+blurb: Program a real microchip: blink lights, read buttons, use WiFi.
+about: The ESP32 is a tiny, cheap computer with WiFi and Bluetooth. You program it in C++ to control lights, buttons, motors and sensors. No board? No problem: this app has a pretend ESP32 inside, so everything here runs offline. The code is real Arduino code, so it works on a real board too. If C++ is brand new to you, peek at the C++ course first.
+
+@@unit First steps
+@@review
+When does the code in `setup()` run?
+* Once, when the ESP32 turns on
+- Over and over
+- Only when you press a button
+
+What does `delay(2000)` do?
+* Waits 2 seconds
+- Waits 2000 seconds
+- Runs the code 2000 times
+
+What must you call before `Serial.println` shows anything?
+* Serial.begin(115200)
+- Serial.start()
+- pinMode(Serial, OUTPUT)
+
+@@lesson setup and loop
+Every ESP32 program has two functions:
+
+- `setup()` runs **once** when the board turns on
+- `loop()` runs **over and over**, forever
+
+A chip has no screen, so it talks to your computer over the USB cable. `Serial.begin(115200)` opens that connection and `Serial.println(...)` sends a line. On a computer you read it in the **Serial Monitor**. Here it shows up below your code.
+
+There's no `main()`. Arduino code has one hidden away that calls `setup()` and `loop()` for you.
+@@ex
+void setup() {
+  Serial.begin(115200);
+  Serial.println("Hello from the ESP32!");
+}
+
+void loop() {
+}
+@@task
+In `setup()`, start Serial at `115200` and print `I am alive!`
+@@start
+void setup() {
+
+}
+
+void loop() {
+}
+@@sol
+void setup() {
+  Serial.begin(115200);
+  Serial.println("I am alive!");
+}
+
+void loop() {
+}
+@@code
+Serial\s*\.\s*begin\s*\(\s*115200 ;; Start Serial with Serial.begin(115200);
+@@hint
+Two lines go inside `setup()`: `Serial.begin(115200);` and then `Serial.println("...");`
+
+@@lesson Looping with delay
+`loop()` starts again as soon as it ends, millions of times. `delay(1000)` makes the ESP32 wait 1000 milliseconds, which is 1 second.
+
+Variables made **outside** the functions are called **global**. They keep their value every time `loop()` runs again.
+
+This app doesn't really wait. It fast-forwards the clock and shows you the first 5 seconds.
+@@ex
+int seconds = 0;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.println(seconds);
+  seconds++;
+  delay(1000);
+}
+@@task
+Make a counter that starts at `10` and goes **down** by 1 every second. Print it each time.
+@@start
+int count = 10;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+
+}
+@@sol
+int count = 10;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.println(count);
+  count--;
+  delay(1000);
+}
+@@code
+delay\s*\(\s*1000\s*\) ;; Wait one second with delay(1000);
+
+@@lesson Printing values
+`Serial.print` stays on the same line and `Serial.println` ends the line. Chain them to mix text and numbers.
+
+`Serial.printf` does it all at once, with marks that get filled in:
+
+- `%d` a whole number
+- `%.1f` a decimal number with 1 digit after the dot
+- `%s` text
+- `\n` ends the line
+@@ex
+void setup() {
+  Serial.begin(115200);
+  int light = 740;
+  float volts = 3.27;
+
+  Serial.print("Light: ");
+  Serial.println(light);
+
+  Serial.printf("Light %d, battery %.1f V\n", light, volts);
+}
+
+void loop() {
+}
+@@task
+Using `temp` and `humidity`, print exactly `Temp: 24.5 C, humidity: 60`
+@@start
+void setup() {
+  Serial.begin(115200);
+  float temp = 24.5;
+  int humidity = 60;
+
+}
+
+void loop() {
+}
+@@sol
+void setup() {
+  Serial.begin(115200);
+  float temp = 24.5;
+  int humidity = 60;
+  Serial.printf("Temp: %.1f C, humidity: %d\n", temp, humidity);
+}
+
+void loop() {
+}
+@@code
+temp\s*[,)] ;; Print the temp variable, not just the number.
+humidity\s*[,)] ;; Print the humidity variable, not just the number.
+@@hint
+`Serial.println(24.5)` would show `24.50`, so use `printf` with `%.1f`.
+
+@@unit Lights
+@@review
+What does `pinMode(5, OUTPUT)` do?
+* Lets the ESP32 control pin 5
+- Turns pin 5 on
+- Reads pin 5
+
+What voltage does an ESP32 pin give when it's HIGH?
+* 3.3 volts
+- 5 volts
+- 12 volts
+
+Why does an LED need a resistor?
+* To stop too much electricity from burning out the LED or the pin
+- To make it brighter
+- To change its colour
+
+`analogWrite(2, 64)` makes an LED...
+* About a quarter as bright
+- Fully bright
+- Blink 64 times
+
+@@lesson Blink an LED
+Blinking a light is the "hello world" of electronics. Metal pins on the board are called **GPIO** pins, and your code can switch them on and off.
+
+- `pinMode(LED, OUTPUT)` in `setup()` says you want to control the pin
+- `digitalWrite(LED, HIGH)` turns it on (3.3 volts)
+- `digitalWrite(LED, LOW)` turns it off
+
+Many ESP32 boards have a small blue LED built in on pin **2**. Naming the pin with `const int LED = 2;` means you only change one line if you move it.
+@@ex
+const int LED = 2;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED, HIGH);
+  delay(1000);
+  digitalWrite(LED, LOW);
+  delay(1000);
+}
+@@task
+Blink the LED on pin `2` faster: on for `200` ms, then off for `300` ms.
+@@stdin
+run 2
+@@start
+const int LED = 2;
+
+void setup() {
+
+}
+
+void loop() {
+
+}
+@@sol
+const int LED = 2;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED, HIGH);
+  delay(200);
+  digitalWrite(LED, LOW);
+  delay(300);
+}
+@@code
+pinMode ;; Set the pin up with pinMode(LED, OUTPUT);
+@@hint
+You need a `delay` after turning it on **and** after turning it off.
+
+@@lesson Wiring your own LED
+On a real board, wire it like this:
+
+- ESP32 pin → **resistor** (220 to 330 ohm) → the LED's **long** leg
+- the LED's **short** leg → **GND**
+
+Never skip the resistor. Without it, too much electricity flows and can kill the LED or the pin.
+
+**Pins to remember**
+
+- Good for anything: 4, 13, 14, 16 to 19, 21 to 23, 25 to 27, 32, 33
+- **34 to 39** can only read, never control
+- **6 to 11** belong to the chip's memory. Don't touch them.
+- ESP32 pins are **3.3 volts**. Putting 5 volts into one can break it.
+
+These numbers are for the classic ESP32. Newer ones, like the S3 and C3, have different pins.
+@@ex
+const int RED = 25;
+const int GREEN = 26;
+
+void setup() {
+  pinMode(RED, OUTPUT);
+  pinMode(GREEN, OUTPUT);
+  digitalWrite(RED, HIGH);
+  digitalWrite(GREEN, LOW);
+}
+
+void loop() {
+}
+@@quiz
+You want to turn on an LED. Which pin will NOT work?
+* 34
+- 4
+- 25
+- 13
+> Pins 34 to 39 are input only.
+@@task
+Two LEDs take turns. Pin `25` on and pin `26` off, wait `500` ms, then pin `25` off and pin `26` on, wait `500` ms. Always change pin 25 first.
+@@stdin
+run 2
+@@start
+const int A = 25;
+const int B = 26;
+
+void setup() {
+
+}
+
+void loop() {
+
+}
+@@sol
+const int A = 25;
+const int B = 26;
+
+void setup() {
+  pinMode(A, OUTPUT);
+  pinMode(B, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(A, HIGH);
+  digitalWrite(B, LOW);
+  delay(500);
+  digitalWrite(A, LOW);
+  digitalWrite(B, HIGH);
+  delay(500);
+}
+@@check
+const on = [...out.matchAll(/\[([\d.]+)s\] GPIO (\d+) → (HIGH|LOW)/g)].map(m => m.slice(1).join(' '));
+const want = ['0.50 25 LOW', '0.50 26 HIGH', '1.00 25 HIGH', '1.00 26 LOW', '1.50 25 LOW', '1.50 26 HIGH'];
+if (!on.includes('0.00 25 HIGH')) return 'Pin 25 should turn on right at the start.';
+for (const w of want) if (!on.includes(w)) { const p = w.split(' '); return 'At ' + p[0] + ' s, pin ' + p[1] + ' should go ' + p[2] + '.'; }
+return true;
+
+@@lesson Fading with PWM
+A pin can only be on or off. But switch it on and off thousands of times a second and an LED looks **dim**. That trick is called **PWM**.
+
+`analogWrite(pin, value)` does it for you. The value goes from `0` (off) to `255` (full brightness).
+
+A `for` loop that changes the value makes a smooth fade.
+@@ex
+const int LED = 2;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  for (int level = 0; level <= 250; level += 50) {
+    analogWrite(LED, level);
+    delay(100);
+  }
+}
+@@task
+Fade the LED **out**: start at `255` and go down by `51` each step until `0`, with `delay(200)` after each step. Do it in `loop()`.
+@@stdin
+run 2
+@@start
+const int LED = 2;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+
+}
+@@sol
+const int LED = 2;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  for (int level = 255; level >= 0; level -= 51) {
+    analogWrite(LED, level);
+    delay(200);
+  }
+}
+@@code
+analogWrite ;; Use analogWrite(LED, level);
+for|while ;; Use a loop.
+@@hint
+`for (int level = 255; level >= 0; level -= 51)`
+
+@@lesson A row of LEDs
+Got lots of LEDs? Put their pin numbers in an **array** and loop over it, instead of writing the same line again and again.
+
+`for (int pin : LEDS)` gives you each pin, one at a time.
+@@ex
+const int LEDS[] = {4, 16, 17, 18};
+
+void setup() {
+  for (int pin : LEDS) {
+    pinMode(pin, OUTPUT);
+  }
+}
+
+void loop() {
+  for (int pin : LEDS) {
+    digitalWrite(pin, HIGH);
+    delay(100);
+  }
+  for (int pin : LEDS) {
+    digitalWrite(pin, LOW);
+  }
+  delay(100);
+}
+@@task
+Make a **chaser**: each LED turns on, stays on for `100` ms, then turns off before the next one turns on.
+@@stdin
+run 1
+@@start
+const int LEDS[] = {4, 16, 17, 18};
+
+void setup() {
+  for (int pin : LEDS) {
+    pinMode(pin, OUTPUT);
+  }
+}
+
+void loop() {
+
+}
+@@sol
+const int LEDS[] = {4, 16, 17, 18};
+
+void setup() {
+  for (int pin : LEDS) {
+    pinMode(pin, OUTPUT);
+  }
+}
+
+void loop() {
+  for (int pin : LEDS) {
+    digitalWrite(pin, HIGH);
+    delay(100);
+    digitalWrite(pin, LOW);
+  }
+}
+@@code
+for ;; Use a for loop over LEDS.
+
+@@lesson Project: Traffic light
+Time for a real one. Traffic lights are just LEDs, delays and the right order.
+@@task
+Red is pin `25`, yellow is `26`, green is `27`. In `loop()`:
+
+- red on, wait `3000`, red off
+- green on, wait `3000`, green off
+- yellow on, wait `1000`, yellow off
+@@stdin
+run 8
+@@start
+const int RED = 25;
+const int YELLOW = 26;
+const int GREEN = 27;
+
+void setup() {
+
+}
+
+void loop() {
+
+}
+@@sol
+const int RED = 25;
+const int YELLOW = 26;
+const int GREEN = 27;
+
+void setup() {
+  pinMode(RED, OUTPUT);
+  pinMode(YELLOW, OUTPUT);
+  pinMode(GREEN, OUTPUT);
+}
+
+void light(int pin, int ms) {
+  digitalWrite(pin, HIGH);
+  delay(ms);
+  digitalWrite(pin, LOW);
+}
+
+void loop() {
+  light(RED, 3000);
+  light(GREEN, 3000);
+  light(YELLOW, 1000);
+}
+@@hint
+A function helps: `void light(int pin, int ms)` that turns a pin on, waits, and turns it off.
+
+@@unit Buttons and sensors
+@@review
+With `INPUT_PULLUP`, what does a **pressed** button read?
+* LOW
+- HIGH
+- 4095
+
+What range does `analogRead` give on an ESP32?
+* 0 to 4095
+- 0 to 255
+- 0 to 100
+
+What does `map(x, 0, 4095, 0, 100)` do?
+* Turns a 0 to 4095 number into a 0 to 100 number
+- Draws a map
+- Limits x to 100
+
+@@lesson Reading a button
+Wire a button between a pin and **GND**, then use `INPUT_PULLUP`. The ESP32 gently pulls the pin up to HIGH, and pressing the button connects it to ground. So it's backwards:
+
+- not pressed → `HIGH`
+- pressed → `LOW`
+
+**Try it here:** the Input box controls the outside world. `at 1000 pin 4 = 0` means "after 1000 ms, pin 4 goes LOW", which is a finger pressing the button.
+@@ex
+const int BUTTON = 4;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(BUTTON) == LOW) {
+    Serial.println("Pressed!");
+  } else {
+    Serial.println("...");
+  }
+  delay(500);
+}
+@@task
+Make the LED on pin `2` light up while the button on pin `4` is held, and turn off when it's let go.
+@@stdin
+run 4
+at 1000 pin 4 = 0
+at 2000 pin 4 = 1
+at 3000 pin 4 = 0
+@@start
+const int BUTTON = 4;
+const int LED = 2;
+
+void setup() {
+
+}
+
+void loop() {
+
+  delay(10);
+}
+@@sol
+const int BUTTON = 4;
+const int LED = 2;
+
+void setup() {
+  pinMode(BUTTON, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(BUTTON) == LOW) {
+    digitalWrite(LED, HIGH);
+  } else {
+    digitalWrite(LED, LOW);
+  }
+  delay(10);
+}
+@@check
+if (/⚠️/.test(out)) return 'Read the ⚠️ message in the output. Something isn\'t set up.';
+const ev = [...out.matchAll(/\[([\d.]+)s\] GPIO 2 → (HIGH|LOW)/g)].map(m => [+m[1], m[2]]);
+const at = t => { let s = 'LOW'; ev.forEach(e => { if (e[0] <= t) s = e[1]; }); return s; };
+if (at(0.5) === 'HIGH') return 'The LED is on when nobody is pressing. Pressed is LOW, not HIGH.';
+if (at(1.5) !== 'HIGH' || at(3.5) !== 'HIGH') return 'The LED should be on while the button is held.';
+if (at(2.5) !== 'LOW') return 'The LED should turn off when the button is let go.';
+return true;
+
+@@lesson Counting presses
+`loop()` runs so fast that one press gets seen hundreds of times. To count it once, remember what the button was **last time** and only react when it **changes** from HIGH to LOW.
+
+Real buttons also **bounce**: the metal shakes and gives a few fast presses. A small `delay(30)` at the end of `loop()` hides that.
+@@ex
+const int BUTTON = 4;
+int last = HIGH;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON, INPUT_PULLUP);
+}
+
+void loop() {
+  int now = digitalRead(BUTTON);
+  if (now == LOW && last == HIGH) {
+    Serial.println("Click!");
+  }
+  last = now;
+  delay(30);
+}
+@@task
+Count the presses. After each press print `Presses: 1`, then `Presses: 2` and so on.
+@@stdin
+at 500 pin 4 = 0
+at 900 pin 4 = 1
+at 1500 pin 4 = 0
+at 1700 pin 4 = 1
+at 3000 pin 4 = 0
+@@start
+const int BUTTON = 4;
+int last = HIGH;
+int presses = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON, INPUT_PULLUP);
+}
+
+void loop() {
+
+  delay(30);
+}
+@@sol
+const int BUTTON = 4;
+int last = HIGH;
+int presses = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON, INPUT_PULLUP);
+}
+
+void loop() {
+  int now = digitalRead(BUTTON);
+  if (now == LOW && last == HIGH) {
+    presses++;
+    Serial.printf("Presses: %d\n", presses);
+  }
+  last = now;
+  delay(30);
+}
+@@hint
+Copy the example, then add `presses++` and print inside the `if`.
+
+@@lesson Analog sensors
+Knobs, light sensors and many others don't just say on or off. They give a **voltage** anywhere from 0 to 3.3 volts.
+
+`analogRead(pin)` turns that into a number from `0` to `4095`. Use pins **32 to 39** for this: the other analog pins stop working when WiFi is on.
+
+In the Input box, `pin 34 = 2000` sets what the sensor reads.
+@@ex
+const int KNOB = 34;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int value = analogRead(KNOB);
+  Serial.println(value);
+  delay(1000);
+}
+@@task
+A light sensor is on pin `34`. Every second, print `Dark` if it reads **below** `1000`, otherwise print `Bright`.
+@@stdin
+run 4
+pin 34 = 3000
+at 900 pin 34 = 1000
+at 1900 pin 34 = 999
+at 2900 pin 34 = 40
+@@start
+const int LIGHT = 34;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+
+}
+@@sol
+const int LIGHT = 34;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  if (analogRead(LIGHT) < 1000) {
+    Serial.println("Dark");
+  } else {
+    Serial.println("Bright");
+  }
+  delay(1000);
+}
+@@code
+analogRead ;; Read the sensor with analogRead(LIGHT).
+
+@@lesson map and constrain
+A knob gives 0 to 4095, but brightness goes 0 to 255. `map` converts one range to another:
+
+`map(value, fromLow, fromHigh, toLow, toHigh)`
+
+`map` doesn't stop at the edges, so `constrain(value, low, high)` keeps a number inside its limits.
+@@ex
+const int KNOB = 34;
+const int LED = 2;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  int value = analogRead(KNOB);
+  int level = map(value, 0, 4095, 0, 255);
+  analogWrite(LED, level);
+  delay(50);
+}
+@@task
+A water sensor on pin `35` reads `500` when dry and `2500` when full. Every second print the level as `Water: 50%`. Keep it between 0 and 100.
+@@stdin
+run 4
+pin 35 = 1500
+at 900 pin 35 = 2500
+at 1900 pin 35 = 100
+at 2900 pin 35 = 4000
+@@start
+const int WATER = 35;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int value = analogRead(WATER);
+
+  delay(1000);
+}
+@@sol
+const int WATER = 35;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int value = analogRead(WATER);
+  int percent = map(value, 500, 2500, 0, 100);
+  percent = constrain(percent, 0, 100);
+  Serial.printf("Water: %d%%\n", percent);
+  delay(1000);
+}
+@@code
+map\s*\( ;; Use map(...).
+constrain\s*\(|\bmin\s*\(|\bmax\s*\(|if ;; Keep it between 0 and 100, for example with constrain(...).
+@@hint
+In `printf`, write `%%` to print a real percent sign.
+
+@@lesson Touch pins
+The ESP32 can feel your finger on a bare wire. `touchRead(pin)` gives a number that **drops** when you touch it: around 70 untouched, and below about 30 when touched.
+
+It works on pins 4, 13, 14, 27, 32 and 33 (and a few more). The exact numbers are different on every board, so print them first and pick a limit in between. On the newer ESP32-S3, the number goes **up** instead.
+@@ex
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.println(touchRead(4));
+  delay(500);
+}
+@@task
+Toggle the LED on pin `2` each time the wire on pin `4` is touched (a reading below `30`). One touch means one change, no matter how long it lasts. Start with the LED off.
+@@stdin
+at 1000 pin 4 = 12
+at 2000 pin 4 = 70
+at 3000 pin 4 = 15
+at 3500 pin 4 = 70
+@@start
+const int LED = 2;
+bool on = false;
+bool wasTouched = false;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+
+  delay(50);
+}
+@@sol
+const int LED = 2;
+bool on = false;
+bool wasTouched = false;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  bool touched = touchRead(4) < 30;
+  if (touched && !wasTouched) {
+    on = !on;
+    digitalWrite(LED, on);
+  }
+  wasTouched = touched;
+  delay(50);
+}
+@@check
+const ev = [...out.matchAll(/\[([\d.]+)s\] GPIO 2 → (HIGH|LOW)/g)].map(m => [+m[1], m[2]]);
+const at = t => { let s = 'LOW'; ev.forEach(e => { if (e[0] <= t) s = e[1]; }); return s; };
+if (at(0.8) === 'HIGH') return 'The LED should be off until the first touch.';
+if (at(1.5) !== 'HIGH') return 'The first touch (at 1 second) should turn the LED on.';
+if (at(2.5) !== 'HIGH') return 'The LED should stay on after you let go.';
+if (at(4) !== 'LOW') return 'The second touch (at 3 seconds) should turn the LED off.';
+if (ev.filter(e => e[0] > 0.5).length > 2) return 'The LED changes too many times. React only when touched changes from false to true.';
+return true;
+@@hint
+It's the same idea as counting presses: compare `touched` with `wasTouched`, and flip with `on = !on;`
+
+@@lesson Talking back over Serial
+Serial goes both ways. You can type a message in the Serial Monitor and the ESP32 can read it.
+
+- `Serial.available()` tells you if something arrived
+- `Serial.readStringUntil('\n')` reads one line
+- `.trim()` removes extra spaces and hidden characters at the ends
+
+Here, any normal line in the Input box is typed into the Serial Monitor.
+@@ex
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    String text = Serial.readStringUntil('\n');
+    text.trim();
+    Serial.println("You said: " + text);
+  }
+}
+@@task
+Control the LED on pin `2`: the message `on` turns it on and `off` turns it off. For anything else, print `Unknown: ` and the message.
+@@stdin
+on
+at 1000 serial off
+at 2000 serial dance
+at 3000 serial on
+@@start
+const int LED = 2;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+
+}
+@@sol
+const int LED = 2;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    String text = Serial.readStringUntil('\n');
+    text.trim();
+    if (text == "on") {
+      digitalWrite(LED, HIGH);
+    } else if (text == "off") {
+      digitalWrite(LED, LOW);
+    } else {
+      Serial.println("Unknown: " + text);
+    }
+  }
+}
+@@code
+Serial\s*\.\s*available ;; Check Serial.available() first.
+
+@@unit Better code
+@@review
+What's the problem with a long `delay()`?
+* The ESP32 can't do anything else while it waits
+- It uses up memory
+- It breaks the LED
+
+What does `millis()` give you?
+* How many milliseconds the board has been on
+- The time of day
+- A random number
+
+What should an interrupt function be like?
+* Very short and fast
+- Full of delays and printing
+- As long as possible
+
+@@lesson millis instead of delay
+During `delay(1000)` the ESP32 is stuck. It can't see a button press. The fix is to check the clock instead.
+
+`millis()` is how many milliseconds the board has been on. Remember when you last did something, and do it again once enough time has passed. `loop()` keeps running freely the whole time.
+
+Store times in an `unsigned long`, because they get big.
+@@ex
+unsigned long last = 0;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  if (millis() - last >= 1000) {
+    last = millis();
+    Serial.println("One second passed");
+  }
+  // other code here never has to wait
+}
+@@task
+Without `delay`, print `tick` every `1000` ms **and** `BEEP` every `2500` ms. You need two timers.
+@@start
+unsigned long lastTick = 0;
+unsigned long lastBeep = 0;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+
+}
+@@sol
+unsigned long lastTick = 0;
+unsigned long lastBeep = 0;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  if (millis() - lastTick >= 1000) {
+    lastTick = millis();
+    Serial.println("tick");
+  }
+  if (millis() - lastBeep >= 2500) {
+    lastBeep = millis();
+    Serial.println("BEEP");
+  }
+}
+@@check
+if (/\bdelay\s*\(/.test(code.replace(/\/\/.*/g, ''))) return 'Do it without delay().';
+if (!/millis\s*\(/.test(code)) return 'Use millis().';
+const s = out.trim().split('\n').join(' ');
+return s === 'tick tick BEEP tick tick' || s === 'tick tick BEEP tick tick BEEP' ? true : 'In 5 seconds it should go: tick, tick, BEEP, tick, tick.';
+@@hint
+Copy the `if` from the example twice, with a different variable and time in each.
+
+@@lesson Your own functions
+Functions give a name to a job, so `loop()` reads like a sentence. They can take values and give one back.
+
+In Arduino code you can write them above or below `loop()`. Both work.
+@@ex
+float toFahrenheit(float c) {
+  return c * 9.0 / 5.0 + 32.0;
+}
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println(toFahrenheit(25), 1);
+}
+
+void loop() {
+}
+@@quiz
+In C++, what is `7 / 2`?
+* 3
+- 3.5
+- 4
+> Two whole numbers give a whole number. Write `7 / 2.0` to get 3.5.
+@@task
+Write `float toVolts(int raw)` that turns an `analogRead` value into volts: `raw * 3.3 / 4095`. In `setup()`, print `toVolts(4095)` and then `toVolts(1000)`.
+@@start
+
+
+void setup() {
+  Serial.begin(115200);
+
+}
+
+void loop() {
+}
+@@sol
+float toVolts(int raw) {
+  return raw * 3.3 / 4095;
+}
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println(toVolts(4095));
+  Serial.println(toVolts(1000));
+}
+
+void loop() {
+}
+@@code
+float\s+toVolts\s*\(\s*int ;; Write float toVolts(int raw).
+
+@@lesson Classes
+A **class** bundles data and functions together. Make a `Blinker` class once, then create as many blinking LEDs as you like, each with its own speed.
+
+- `public:` parts can be used from outside
+- `private:` parts are only for the class itself
+- the function named after the class is the **constructor**. It runs when you create one.
+@@ex
+class Lamp {
+  public:
+    Lamp(int p) {
+      pin = p;
+    }
+    void begin() {
+      pinMode(pin, OUTPUT);
+    }
+    void set(bool on) {
+      digitalWrite(pin, on);
+    }
+  private:
+    int pin;
+};
+
+Lamp desk(4);
+Lamp bed(16);
+
+void setup() {
+  desk.begin();
+  bed.begin();
+  desk.set(true);
+}
+
+void loop() {
+}
+@@task
+Finish `update()` so it flips the LED every `every` ms using `millis()`. Then the two blinkers run at different speeds at the same time.
+@@stdin
+run 3
+@@start
+class Blinker {
+  public:
+    Blinker(int p, int ms) {
+      pin = p;
+      every = ms;
+    }
+    void begin() {
+      pinMode(pin, OUTPUT);
+    }
+    void update() {
+
+    }
+  private:
+    int pin;
+    int every;
+    bool on = false;
+    unsigned long last = 0;
+};
+
+Blinker fast(4, 400);
+Blinker slow(16, 1000);
+
+void setup() {
+  fast.begin();
+  slow.begin();
+}
+
+void loop() {
+  fast.update();
+  slow.update();
+}
+@@sol
+class Blinker {
+  public:
+    Blinker(int p, int ms) {
+      pin = p;
+      every = ms;
+    }
+    void begin() {
+      pinMode(pin, OUTPUT);
+    }
+    void update() {
+      if (millis() - last >= every) {
+        last = millis();
+        on = !on;
+        digitalWrite(pin, on);
+      }
+    }
+  private:
+    int pin;
+    int every;
+    bool on = false;
+    unsigned long last = 0;
+};
+
+Blinker fast(4, 400);
+Blinker slow(16, 1000);
+
+void setup() {
+  fast.begin();
+  slow.begin();
+}
+
+void loop() {
+  fast.update();
+  slow.update();
+}
+@@code
+millis ;; Use millis() inside update().
+@@hint
+If `millis() - last >= every`: set `last = millis();`, flip with `on = !on;`, then `digitalWrite(pin, on);`
+
+@@lesson Interrupts
+Checking a button in `loop()` can miss a quick press. An **interrupt** makes the chip drop everything and run your function the moment a pin changes.
+
+`attachInterrupt(digitalPinToInterrupt(pin), function, FALLING)`
+
+- `FALLING` is HIGH to LOW, `RISING` is LOW to HIGH, `CHANGE` is both
+- the function must be tiny: no `delay`, no `Serial`
+- `IRAM_ATTR` keeps it in fast memory
+- variables it changes need `volatile`, so `loop()` always sees the newest value
+@@ex
+volatile bool pressed = false;
+
+void IRAM_ATTR onPress() {
+  pressed = true;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(4, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(4), onPress, FALLING);
+}
+
+void loop() {
+  if (pressed) {
+    pressed = false;
+    Serial.println("Got it!");
+  }
+  delay(100);
+}
+@@task
+Presses come in super fast while `loop()` sleeps for a whole second. Count them with an interrupt on pin `4` (`FALLING`), so that each second `loop()` prints the right total.
+@@stdin
+run 4
+at 100 pin 4 = 0
+at 110 pin 4 = 1
+at 120 pin 4 = 0
+at 130 pin 4 = 1
+at 1500 pin 4 = 0
+at 1510 pin 4 = 1
+@@start
+volatile int hits = 0;
+
+
+void setup() {
+  Serial.begin(115200);
+
+}
+
+void loop() {
+  delay(1000);
+  Serial.println(hits);
+}
+@@sol
+volatile int hits = 0;
+
+void IRAM_ATTR onHit() {
+  hits++;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(4, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(4), onHit, FALLING);
+}
+
+void loop() {
+  delay(1000);
+  Serial.println(hits);
+}
+@@code
+attachInterrupt ;; Use attachInterrupt in setup().
+IRAM_ATTR ;; Mark the function with IRAM_ATTR, or a real ESP32 can crash.
+INPUT_PULLUP ;; Set the pin with pinMode(4, INPUT_PULLUP);
+
+@@unit WiFi
+@@review
+What does `WiFi.localIP()` give you?
+* The ESP32's address on your network
+- Your WiFi password
+- The internet speed
+
+Which WiFi can a classic ESP32 join?
+* 2.4 GHz only
+- 5 GHz only
+- Both
+
+What does `server.handleClient()` do in `loop()`?
+* Answers anyone who opened a page
+- Connects to WiFi
+- Restarts the server
+
+@@lesson Connect to WiFi
+WiFi is what makes the ESP32 special. Add `#include <WiFi.h>` at the top, call `WiFi.begin(name, password)`, then wait until `WiFi.status()` is `WL_CONNECTED`.
+
+`WiFi.localIP()` is the board's address on your network.
+
+- The classic ESP32 only joins **2.4 GHz** WiFi, not 5 GHz
+- Never upload code with your real password to a public GitHub repo
+
+The WiFi here is pretend, so any name and password work.
+@@ex
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("MyWiFi", "password123");
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println(" connected!");
+}
+
+void loop() {
+}
+@@task
+Connect to the WiFi `Home` with password `pizza1234`. Print a `.` every `500` ms while waiting. Then, on a **new line**, print `IP: ` followed by the address.
+@@start
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+
+}
+
+void loop() {
+}
+@@sol
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("Home", "pizza1234");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println();
+  Serial.print("IP: ");
+  Serial.println(WiFi.localIP());
+}
+
+void loop() {
+}
+@@code
+"Home" ;; Connect to the WiFi called Home.
+WL_CONNECTED|isConnected ;; Wait until WiFi.status() is WL_CONNECTED.
+localIP ;; Print WiFi.localIP().
+
+@@lesson A website on a chip
+Your ESP32 can be a **web server**. Open its address on any phone on the same WiFi and it sends back a page you wrote.
+
+- `WebServer server(80);` makes it (80 is the normal web port)
+- `server.on("/", home);` runs `home` when someone opens the main page
+- `server.send(200, "text/html", page);` sends the answer. 200 means OK.
+- `server.handleClient();` must be in `loop()`
+
+In the Input box, `at 3000 visit /` pretends someone opened the page after 3 seconds.
+@@ex
+#include <WiFi.h>
+#include <WebServer.h>
+
+WebServer server(80);
+
+void home() {
+  server.send(200, "text/html", "<h1>Hello from my ESP32!</h1>");
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("Home", "pizza1234");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+  Serial.println(WiFi.localIP());
+  server.on("/", home);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
+@@task
+Add a second page at `/uptime`. It should send `text/plain` with how many **whole seconds** the board has been on, like `Up for 3 seconds`.
+@@stdin
+at 3500 visit /uptime
+at 4200 visit /
+@@start
+#include <WiFi.h>
+#include <WebServer.h>
+
+WebServer server(80);
+
+void home() {
+  server.send(200, "text/html", "<h1>Hello!</h1>");
+}
+
+void setup() {
+  WiFi.begin("Home", "pizza1234");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+  server.on("/", home);
+
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
+@@sol
+#include <WiFi.h>
+#include <WebServer.h>
+
+WebServer server(80);
+
+void home() {
+  server.send(200, "text/html", "<h1>Hello!</h1>");
+}
+
+void uptime() {
+  server.send(200, "text/plain", "Up for " + String(millis() / 1000) + " seconds");
+}
+
+void setup() {
+  WiFi.begin("Home", "pizza1234");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+  server.on("/", home);
+  server.on("/uptime", uptime);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
+@@has
+200 text/plain: Up for 3 seconds
+200 text/html: <h1>Hello!</h1>
+@@code
+millis ;; Use millis() / 1000 for the seconds.
+@@hint
+Join text and numbers with `"Up for " + String(millis() / 1000) + " seconds"`.
+
+@@lesson Project: Phone light switch
+Put it all together: a web page with buttons that control a real light. Links on the page open `/on` and `/off`, and those pages switch the LED.
+
+A long page is easier to write as a **raw string**: everything between `R"(` and `)"` is kept exactly as you typed it, quotes and all.
+@@ex
+#include <WiFi.h>
+#include <WebServer.h>
+
+WebServer server(80);
+
+const char page[] = R"(
+<h1>My lamp</h1>
+<a href="/on">ON</a>
+<a href="/off">OFF</a>
+)";
+
+void home() {
+  server.send(200, "text/html", page);
+}
+
+void setup() {
+  WiFi.begin("Home", "pizza1234");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+  server.on("/", home);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
+@@task
+Make `/on` turn on the LED on pin `2` and `/off` turn it off. After each one, send the same `page` again so the buttons stay on screen.
+@@stdin
+at 3000 visit /
+at 3500 visit /on
+at 4000 visit /off
+at 4500 visit /on
+@@start
+#include <WiFi.h>
+#include <WebServer.h>
+
+const int LED = 2;
+WebServer server(80);
+
+const char page[] = R"(
+<h1>My lamp</h1>
+<a href="/on">ON</a>
+<a href="/off">OFF</a>
+)";
+
+void home() {
+  server.send(200, "text/html", page);
+}
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  WiFi.begin("Home", "pizza1234");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+  server.on("/", home);
+
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
+@@sol
+#include <WiFi.h>
+#include <WebServer.h>
+
+const int LED = 2;
+WebServer server(80);
+
+const char page[] = R"(
+<h1>My lamp</h1>
+<a href="/on">ON</a>
+<a href="/off">OFF</a>
+)";
+
+void home() {
+  server.send(200, "text/html", page);
+}
+
+void turnOn() {
+  digitalWrite(LED, HIGH);
+  home();
+}
+
+void turnOff() {
+  digitalWrite(LED, LOW);
+  home();
+}
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  WiFi.begin("Home", "pizza1234");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+  server.on("/", home);
+  server.on("/on", turnOn);
+  server.on("/off", turnOff);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
+@@check
+if (/404/.test(out)) return 'A page is missing. Add server.on("/on", ...) and server.on("/off", ...).';
+if ((out.match(/↳ 200/g) || []).length < 4) return 'Every page should answer with server.send(200, ...).';
+const ev = [...out.matchAll(/\[([\d.]+)s\] GPIO 2 → (HIGH|LOW)/g)].filter(m => +m[1] >= 2.9).map(m => m[2]).join(' ');
+return ev === 'HIGH LOW HIGH' ? true : 'Opening /on, /off and /on should turn pin 2 on, off and on again.';
+@@hint
+Write `void turnOn()` that calls `digitalWrite(LED, HIGH);` and then `home();`
+
+@@unit Real projects
+@@review
+What does an HC-SR04 sensor measure?
+* Distance, using sound
+- Temperature
+- Light
+
+A servo is told `write(90)`. What happens?
+* It turns to 90 degrees
+- It spins 90 times
+- It runs at 90% speed
+
+A motor makes your ESP32 keep restarting. What's the likely reason?
+* It takes too much power, so give it its own supply
+- The code is too long
+- The WiFi is off
+
+@@lesson Moving a servo
+A **servo** is a motor that turns to an exact angle, from 0 to 180 degrees. Great for robot arms, locks and flags.
+
+On a real board, install the **ESP32Servo** library in the Arduino IDE first. The servo has 3 wires: signal to a pin, power to **5V**, and brown or black to **GND**. If you give it its own power supply, connect the two GNDs together.
+@@ex
+#include <ESP32Servo.h>
+
+Servo arm;
+
+void setup() {
+  arm.attach(13);
+}
+
+void loop() {
+  arm.write(0);
+  delay(1000);
+  arm.write(180);
+  delay(1000);
+}
+@@task
+Sweep the servo on pin `13` from `0` to `180` in steps of `45`, waiting `500` ms after each step. Do it once, in `setup()`.
+@@start
+#include <ESP32Servo.h>
+
+Servo arm;
+
+void setup() {
+
+}
+
+void loop() {
+}
+@@sol
+#include <ESP32Servo.h>
+
+Servo arm;
+
+void setup() {
+  arm.attach(13);
+  for (int angle = 0; angle <= 180; angle += 45) {
+    arm.write(angle);
+    delay(500);
+  }
+}
+
+void loop() {
+}
+@@code
+attach\s*\(\s*13 ;; Connect it with arm.attach(13);
+for|while ;; Use a loop.
+
+@@lesson Distance sensor
+The **HC-SR04** sends out a click too high to hear and times the echo, like a bat. Sound moves about `0.0343` cm per microsecond, and it goes there **and back**, so:
+
+`cm = time * 0.0343 / 2`
+
+`pulseIn(ECHO, HIGH)` measures that time in microseconds.
+
+**Careful on a real board:** the sensor's ECHO pin gives 5 volts and the ESP32 only handles 3.3. Use two resistors as a voltage divider, or buy the 3.3 volt version.
+
+In the Input box, `pin 18 = 1000` means the echo takes 1000 microseconds.
+@@ex
+const int TRIG = 5;
+const int ECHO = 18;
+
+float readCm() {
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long time = pulseIn(ECHO, HIGH);
+  return time * 0.0343 / 2;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+
+void loop() {
+  Serial.println(readCm());
+  delay(1000);
+}
+@@task
+Make a **parking helper**. `readCm()` is done for you. Every second, print `STOP` below `10` cm, `Slow` below `30` cm, and otherwise `OK`.
+@@stdin
+run 4
+pin 18 = 5000
+at 900 pin 18 = 1500
+at 1900 pin 18 = 800
+at 2900 pin 18 = 400
+@@start
+const int TRIG = 5;
+const int ECHO = 18;
+
+float readCm() {
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long time = pulseIn(ECHO, HIGH);
+  return time * 0.0343 / 2;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+
+void loop() {
+  float cm = readCm();
+
+  delay(1000);
+}
+@@sol
+const int TRIG = 5;
+const int ECHO = 18;
+
+float readCm() {
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long time = pulseIn(ECHO, HIGH);
+  return time * 0.0343 / 2;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+
+void loop() {
+  float cm = readCm();
+  if (cm < 10) {
+    Serial.println("STOP");
+  } else if (cm < 30) {
+    Serial.println("Slow");
+  } else {
+    Serial.println("OK");
+  }
+  delay(1000);
+}
+@@check
+const s = out.split('\n').filter(x => x && !/^\[/.test(x)).join(' ');
+return s === 'OK Slow Slow STOP' ? true : 'It should print OK, Slow, Slow, STOP. You printed: ' + (s || 'nothing');
+
+@@lesson Project: Smart night light
+A light that turns on by itself when it's dark. There's one catch: if the brightness wobbles right around your limit, the light flickers.
+
+The fix is **two** limits. Turn on below the low one, turn off above the high one, and do nothing in between. That's called **hysteresis**, and your fridge does it too.
+@@task
+The light sensor is on pin `34` and the lamp on pin `2`. Turn the lamp **on** below `1000` and **off** above `1500`. In between, leave it alone.
+@@stdin
+pin 34 = 3000
+at 1000 pin 34 = 900
+at 1500 pin 34 = 1100
+at 2000 pin 34 = 950
+at 2500 pin 34 = 1400
+at 3000 pin 34 = 1600
+at 3500 pin 34 = 1200
+at 4000 pin 34 = 800
+@@start
+const int LIGHT = 34;
+const int LAMP = 2;
+
+void setup() {
+  pinMode(LAMP, OUTPUT);
+}
+
+void loop() {
+  int value = analogRead(LIGHT);
+
+  delay(100);
+}
+@@sol
+const int LIGHT = 34;
+const int LAMP = 2;
+
+void setup() {
+  pinMode(LAMP, OUTPUT);
+}
+
+void loop() {
+  int value = analogRead(LIGHT);
+  if (value < 1000) {
+    digitalWrite(LAMP, HIGH);
+  } else if (value > 1500) {
+    digitalWrite(LAMP, LOW);
+  }
+  delay(100);
+}
+@@check
+const ev = [...out.matchAll(/\[([\d.]+)s\] GPIO 2 → (HIGH|LOW)/g)].map(m => [+m[1], m[2]]);
+const at = t => { let s = 'LOW'; ev.forEach(e => { if (e[0] <= t) s = e[1]; }); return s; };
+if (at(0.8) === 'HIGH') return 'It\'s bright at the start, so the lamp should be off.';
+if (at(1.3) !== 'HIGH') return 'At 1 second it reads 900, so the lamp should turn on.';
+if (at(1.8) !== 'HIGH' || at(2.8) !== 'HIGH') return 'Between 1000 and 1500 the lamp should stay how it was (on).';
+if (at(3.3) !== 'LOW') return 'At 3 seconds it reads 1600, so the lamp should turn off.';
+if (at(3.8) !== 'LOW') return 'At 3.5 seconds it reads 1200, so the lamp should stay off.';
+return at(4.5) === 'HIGH' ? true : 'At 4 seconds it reads 800, so the lamp should turn on again.';
+
+@@lesson Put it on a real ESP32
+Ready for the real thing? You need an ESP32 board (search for "ESP32 DevKit"), a computer, and a USB cable that carries **data**. Many cheap cables only charge.
+
+- Install the free [Arduino IDE](https://www.arduino.cc/en/software)
+- Open **Boards Manager**, search `esp32`, and install the one by **Espressif Systems**
+- Plug in the board. Pick **ESP32 Dev Module** and its port.
+- Paste your code and press the **Upload** arrow
+- Open the **Serial Monitor** and set it to `115200`
+
+**If it doesn't work**
+
+- Stuck on `Connecting...`? Hold the **BOOT** button on the board while it uploads.
+- No port in the list? Try another cable first, then install the CP210x or CH340 USB driver.
+- Weird symbols in the Serial Monitor? The speed doesn't match `Serial.begin`.
+@@quiz
+The Serial Monitor shows strange symbols. What's wrong?
+* The speed doesn't match Serial.begin
+- The board is broken
+- The LED is backwards
+@@task
+Write a test program for your new board: in `setup()` print `Board OK`, then blink the LED on pin `2` in `loop()`, `500` ms on and `500` ms off. Copy it to your computer and try it for real!
+@@stdin
+run 3
+@@start
+
+@@sol
+const int LED = 2;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  Serial.println("Board OK");
+}
+
+void loop() {
+  digitalWrite(LED, HIGH);
+  delay(500);
+  digitalWrite(LED, LOW);
+  delay(500);
+}

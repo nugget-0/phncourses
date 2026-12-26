@@ -1,0 +1,821 @@
+@@course
+id: phantomscript
+name: PhantomScript
+lang: ps
+icon: PS
+color: #E5232E
+blurb: A brand new language that reads like English. The easiest way to start.
+about: PhantomScript was made for this app. Simple things read like English, like `say "Hi"` and `repeat 3 times`. Harder things (functions, lists, things) are there too. They take more work, but they're still easier than JavaScript. Everything you learn here carries over to real languages.
+
+@@unit First steps
+@@review
+Which line shows Hello on the screen?
+* say "Hello"
+- print "Hello"
+- show Hello
+
+How do you make a variable called coins that holds 10?
+* set coins to 10
+- coins is 10
+- let coins = 10
+
+If name is "Zed", what does say "Hi {name}!" show?
+* Hi Zed!
+- Hi {name}!
+- Hi name!
+
+What does a # do?
+* Makes the rest of the line a comment
+- Makes a number
+- Ends the program
+
+
+@@lesson Say hello
+`say` shows something on the screen. Text goes in quotes.
+@@ex
+say "Hello, world!"
+say "PhantomScript reads like English"
+@@task
+Say exactly `Hello, Phantom!`
+@@sol
+say "Hello, Phantom!"
+@@code
+\bsay\b ;; Use say to show the text.
+
+@@lesson Comments
+A `#` makes the rest of the line a **comment**. Comments are notes for people, and the computer skips them.
+@@ex
+# This line is a note, it doesn't run
+say "This runs"   # notes can go after code too
+@@task
+Turn the second line into a comment so only `Keep me` is shown.
+@@start
+say "Keep me"
+say "Remove me"
+@@sol
+say "Keep me"
+# say "Remove me"
+@@code
+# ;; Put a # in front of the line you want to hide.
+
+@@lesson Variables
+A **variable** is a name that holds a value. Make one with `set name to value`. Use `set` again to change it.
+- Text goes in quotes: `"Phantom"`
+- Numbers don't: `10`
+@@ex
+set player to "Ava"
+set coins to 10
+say player
+say coins
+set coins to 25
+say coins
+@@task
+Make a variable `lives` set to `3`, then say it.
+@@sol
+set lives to 3
+say lives
+@@code
+set\s+lives\s+to ;; Use set lives to 3
+
+@@lesson Maths
+PhantomScript can do maths:
+- `+` add, `-` take away, `*` times, `/` divide
+- `%` gives the **remainder** after dividing (`7 % 3` is 1, because 7 = 3 + 3 + **1**)
+- `^` is "to the power of" (`2 ^ 3` is 8)
+@@ex
+say 5 + 3
+say 10 - 4
+say 6 * 7
+say 9 / 2
+say 7 % 3
+say 2 ^ 3
+@@task
+A pizza has 8 slices for 3 people. Set `slices` to 8 and `people` to 3. Everyone gets the same number of slices, so say how many are **left over**, using `%`.
+@@sol
+set slices to 8
+set people to 3
+say slices % people
+@@code
+% ;; Use % to get what's left over.
+
+@@lesson Joining text
+There are two ways to put text and values together:
+- With `+`: `say "Score: " + score`
+- With `{ }` inside the text: `say "Score: {score}"`
+The `{ }` way is shorter. Anything inside the braces gets worked out first, so `"{2 + 2}"` becomes `4`.
+@@ex
+set name to "Zed"
+set score to 50
+say "Name: " + name
+say "{name} has {score} points"
+say "Double: {score * 2}"
+@@task
+Set `name` to `"Kai"` and `level` to `7`. Say `Kai is on level 7` using `{ }`.
+@@sol
+set name to "Kai"
+set level to 7
+say "{name} is on level {level}"
+@@code
+\{name\} ;; Put {name} inside the text.
+
+@@unit Changing things
+@@review
+coins is 10. What is it after `add 5 to coins`?
+* 15
+- 105
+- 5
+
+What does `ask name` do?
+* Reads one line of input into name
+- Shows the word name
+- Asks PhantomAI a question
+
+What does `size("ghost")` give?
+* 5
+- "ghost"
+- 1
+
+What does `number("42")` do?
+* Turns the text "42" into the number 42
+- Makes a random number up to 42
+- Shows 42
+
+
+@@lesson Add, take, multiply, divide
+You can change a number without typing its name twice:
+- `add 5 to coins`
+- `take 1 from lives`
+- `multiply score by 2`
+- `divide score by 4`
+@@ex
+set coins to 10
+add 5 to coins
+say coins
+take 3 from coins
+say coins
+multiply coins by 2
+say coins
+@@task
+Set `hp` to 100. Take 30 from it, then multiply it by 2. Say `hp`.
+@@sol
+set hp to 100
+take 30 from hp
+multiply hp by 2
+say hp
+@@code
+\btake\b ;; Use take 30 from hp
+\bmultiply\b ;; Use multiply hp by 2
+
+@@lesson Asking for input
+`ask name` reads one line the user typed and puts it into `name`. In this app it reads from the **Input** box. If the line is a number, it becomes a number by itself.
+
+`ask "Your name?" into name` shows a question first.
+@@ex
+ask name
+say "Hi {name}!"
+@@task
+Read two numbers (one per line) and say their sum.
+@@stdin
+7
+5
+@@sol
+ask a
+ask b
+say a + b
+@@code
+\bask\b ;; Use ask to read the numbers.
+
+@@lesson Text tools
+PhantomScript has **built-in functions** that do jobs for you. You put the value inside `( )`:
+- `upper(t)` and `lower(t)` change capitals
+- `size(t)` counts the letters
+- `number(t)` turns text into a number, `text(n)` turns anything into text
+- `round(n)` rounds, `round(n, 2)` keeps 2 decimals
+@@ex
+set word to "phantom"
+say upper(word)
+say size(word)
+say number("12") + 1
+say round(3.14159, 2)
+@@task
+Set `name` to `"shadow"`. Say it in capitals, then say how many letters it has.
+@@sol
+set name to "shadow"
+say upper(name)
+say size(name)
+@@code
+upper\( ;; Use upper(name)
+size\( ;; Use size(name)
+
+@@unit Decisions
+@@review
+Which word finishes an if block?
+* end
+- }
+- stop
+
+How do you check if score is bigger than 10?
+* if score is more than 10
+- if score > than 10
+- if score bigger 10
+
+`is at least 5` means…
+* 5 or more
+- more than 5
+- less than 5
+
+When is `a and b` true?
+* When both a and b are true
+- When either one is true
+- Never
+
+
+@@lesson If
+`if` runs lines only when something is true. Finish it with `end`.
+
+Ways to compare:
+- `is` and `is not`
+- `is more than`, `is less than`
+- `is at least` (that number or more), `is at most`
+- or the short symbols `==`, `!=`, `>`, `<`, `>=`, `<=`
+@@ex
+set coins to 12
+if coins is more than 10
+  say "You're rich!"
+end
+if coins is 12
+  say "Exactly twelve"
+end
+@@task
+Set `hp` to 0. If `hp` is 0, say `Game over`.
+@@sol
+set hp to 0
+if hp is 0
+  say "Game over"
+end
+@@code
+\bif\b ;; Use an if.
+\bend\b ;; Finish the if with end.
+
+@@lesson Else
+`else` runs when the `if` was **not** true. `else if` checks another thing in the middle.
+@@ex
+set score to 75
+if score is at least 90
+  say "Gold"
+else if score is at least 50
+  say "Silver"
+else
+  say "Bronze"
+end
+@@task
+Read a number with `ask age`. If it's at least 13 say `You can play`, otherwise say `Too young`.
+@@stdin
+11
+@@sol
+ask age
+if age is at least 13
+  say "You can play"
+else
+  say "Too young"
+end
+@@code
+\belse\b ;; Use else for the other case.
+
+@@lesson And, or, not
+- `and`: both must be true
+- `or`: at least one must be true
+- `not`: flips true and false
+- `yes` and `no` are true and false (`true` and `false` work too)
+@@ex
+set hasKey to yes
+set coins to 3
+if hasKey and coins is at least 5
+  say "Door opens"
+else
+  say "Need a key and 5 coins"
+end
+if not hasKey
+  say "No key!"
+end
+@@task
+Set `raining` to `yes` and `umbrella` to `no`. If it's raining and you have no umbrella, say `You get wet`.
+@@sol
+set raining to yes
+set umbrella to no
+if raining and not umbrella
+  say "You get wet"
+end
+@@code
+\band\b ;; Use and.
+\bnot\b ;; Use not.
+@@quiz
+x is 5. Which one is true?
+- x is more than 5
+* x is at least 5
+- x is less than 5
+
+@@unit Loops
+@@review
+How many times does `repeat 4 times` run?
+* 4
+- 3
+- 5
+
+What numbers does `count i from 1 to 3` give?
+* 1, 2, 3
+- 0, 1, 2
+- 1, 2
+
+What does `stop` do inside a loop?
+* Leaves the loop right away
+- Skips to the next go
+- Stops the whole app
+
+What does `skip` do?
+* Jumps to the next go of the loop
+- Leaves the loop
+- Restarts the program
+
+
+@@lesson Repeat
+`repeat 3 times` runs the lines inside 3 times. Finish with `end`.
+@@ex
+repeat 3 times
+  say "Boo!"
+end
+@@task
+Say `Phantom` 5 times using `repeat`.
+@@sol
+repeat 5 times
+  say "Phantom"
+end
+@@code
+repeat\s+5\s+times ;; Use repeat 5 times
+
+@@lesson Count
+`count i from 1 to 5` repeats with `i` being 1, then 2, then 3… up to 5. Add `by 2` to jump in steps. It can count down too: `count i from 10 to 1`.
+@@ex
+count i from 1 to 5
+  say i
+end
+count n from 10 to 0 by -5
+  say n
+end
+@@task
+Say the 3 times table: `3`, `6`, `9` … up to `30`, one per line.
+@@sol
+count i from 1 to 10
+  say i * 3
+end
+@@code
+\bcount\b ;; Use count.
+
+@@lesson Repeat while and until
+- `repeat while ...` keeps going **while** something is true
+- `repeat until ...` keeps going **until** something becomes true
+Make sure something changes inside, or the loop never stops!
+@@ex
+set hp to 10
+repeat while hp is more than 0
+  say "hp: {hp}"
+  take 4 from hp
+end
+say "Down!"
+@@task
+Start `money` at 1. Keep doubling it **until** it's more than 100, then say `money`.
+@@sol
+set money to 1
+repeat until money is more than 100
+  multiply money by 2
+end
+say money
+@@code
+repeat\s+(until|while) ;; Use repeat until (or repeat while).
+
+@@lesson Stop and skip
+- `stop` leaves the loop straight away
+- `skip` jumps to the next go of the loop
+@@ex
+count i from 1 to 10
+  if i is 3
+    skip
+  end
+  if i is 6
+    stop
+  end
+  say i
+end
+@@task
+Count from 1 to 20 and say each number, but **stop** as soon as you reach a number that divides by 7 (don't say it).
+@@sol
+count i from 1 to 20
+  if i % 7 is 0
+    stop
+  end
+  say i
+end
+@@code
+\bstop\b ;; Use stop.
+
+@@lesson Reading many lines
+Every `ask` reads the **next** line of the Input box. Ask again and you get the line after that.
+
+A common pattern: the **first line says how many** lines come after it. Ask for that number, then `repeat` that many times.
+@@ex
+ask count
+say "There are {count} numbers coming"
+ask first
+say "The first one is {first}"
+@@task
+The first line of the input says how many numbers follow. Read them all (one per line) and say their total.
+@@stdin
+3
+5
+8
+2
+@@sol
+ask count
+set total to 0
+repeat count times
+  ask n
+  add n to total
+end
+say total
+@@code
+\brepeat\b|\bcount\b ;; Use a loop to read each line.
+
+@@lesson Project: FizzBuzz
+Count from 1 to 15. Say `FizzBuzz` if the number divides by 3 **and** 5, `Fizz` if it divides by 3, `Buzz` if it divides by 5, otherwise the number.
+
+Tip: `i % 3 is 0` means "i divides by 3".
+@@task
+Make FizzBuzz from 1 to 15.
+@@sol
+count i from 1 to 15
+  if i % 15 is 0
+    say "FizzBuzz"
+  else if i % 3 is 0
+    say "Fizz"
+  else if i % 5 is 0
+    say "Buzz"
+  else
+    say i
+  end
+end
+@@code
+% ;; Use % to check if a number divides.
+
+@@unit Lists
+@@review
+In PhantomScript, what is the position of the first item?
+* 1
+- 0
+- -1
+
+What does `add "kiwi" to fruits` do when fruits is a list?
+* Puts "kiwi" at the end of the list
+- Adds the letters to every item
+- Makes an error
+
+How do you check if bag contains "key"?
+* bag has "key"
+- bag is "key"
+- has(bag, key)
+
+What does `list[-1]` give?
+* The last item
+- Nothing
+- An error
+
+
+@@lesson Lists
+A **list** holds many values in order. Write it with `[ ]` and commas.
+- `fruits[1]` is the **first** item (PhantomScript starts at 1, like counting on your fingers)
+- `fruits[-1]` is the last item
+- `size(fruits)` is how many items there are
+@@ex
+set fruits to ["apple", "pear", "plum"]
+say fruits
+say fruits[1]
+say fruits[-1]
+say size(fruits)
+set fruits[2] to "mango"
+say fruits
+@@task
+Make a list `scores` with 40, 75 and 90. Say the second score, then say how many scores there are.
+@@sol
+set scores to [40, 75, 90]
+say scores[2]
+say size(scores)
+@@code
+\[ ;; Make the list with [ ].
+
+@@lesson Adding and removing
+- `add x to list` puts `x` at the end
+- `remove x from list` takes `x` out
+- `list has x` is yes if `x` is in the list
+@@ex
+set bag to ["sword"]
+add "shield" to bag
+add "potion" to bag
+remove "sword" from bag
+say bag
+say bag has "potion"
+say bag has "sword"
+@@task
+Start with an empty list `bag` (`[]`). Add `"key"` and `"map"`. Then, if bag has `"key"`, say `Door unlocked`.
+@@sol
+set bag to []
+add "key" to bag
+add "map" to bag
+if bag has "key"
+  say "Door unlocked"
+end
+@@code
+add\s+"key"\s+to\s+bag ;; Use add "key" to bag
+\bhas\b ;; Use has to check the bag.
+
+@@lesson For each
+`for each item in list` runs once for every item, with `item` being that item.
+@@ex
+set pets to ["cat", "dog", "ghost"]
+for each pet in pets
+  say "I have a {pet}"
+end
+@@task
+Set `prices` to `[3, 8, 5]`. Use `for each` to add them all up into `total`, then say `total`.
+@@sol
+set prices to [3, 8, 5]
+set total to 0
+for each p in prices
+  add p to total
+end
+say total
+@@code
+for\s+each ;; Use for each.
+
+@@lesson List tools
+- `sort(list)` gives a sorted copy
+- `reverse(list)` gives it backwards
+- `join(list, " - ")` turns it into one text
+- `min(list)`, `max(list)`, `sum(list)`
+- `random(list)` picks a random item, `random(1, 6)` a random number
+@@ex
+set nums to [7, 2, 9, 4]
+say sort(nums)
+say reverse(nums)
+say join(nums, " - ")
+say "Biggest: {max(nums)}, total: {sum(nums)}"
+@@task
+Set `names` to `["Zed", "Ava", "Kai"]`. Say them sorted, joined with `", "`.
+@@sol
+set names to ["Zed", "Ava", "Kai"]
+say join(sort(names), ", ")
+@@code
+sort\( ;; Use sort().
+join\( ;; Use join().
+
+@@unit Functions
+@@review
+How do you make a function called greet that takes a name?
+* make greet(name)
+- function greet(name)
+- set greet to name
+
+What does `return` do?
+* Sends a value back out of the function
+- Shows the value
+- Restarts the function
+
+`make double(n)` returns `n * 2`. What is `double(double(3))`?
+* 12
+- 6
+- 9
+
+
+@@lesson Make a function
+A **function** is a set of lines with a name, so you can use them again. Make one with `make name(...)` and finish with `end`. Use it by writing its name with `( )`.
+
+The names in the `( )` are **inputs**. When you call `greet("Ava")`, `name` becomes `"Ava"` inside.
+@@ex
+make greet(name)
+  say "Hello, {name}!"
+  say "Welcome to the shadows."
+end
+greet("Ava")
+greet("Zed")
+@@task
+Make a function `cheer(team)` that says `Go {team}!` two times. Call it with `"Red"`.
+@@sol
+make cheer(team)
+  repeat 2 times
+    say "Go {team}!"
+  end
+end
+cheer("Red")
+@@code
+make\s+cheer\s*\(\s*team\s*\) ;; Start with make cheer(team)
+cheer\(\s*"Red"\s*\) ;; Call it with cheer("Red")
+
+@@lesson Return
+`return` sends a value **back** to where the function was used, so you can store it or do maths with it.
+@@ex
+make double(n)
+  return n * 2
+end
+set big to double(21)
+say big
+say double(double(3))
+@@task
+Make `area(w, h)` that returns `w * h`. Say `area(4, 5)` and `area(10, 3)`.
+@@sol
+make area(w, h)
+  return w * h
+end
+say area(4, 5)
+say area(10, 3)
+@@code
+\breturn\b ;; Use return.
+
+@@lesson Functions using functions
+Functions can call other functions. A function can even call **itself**. That's called **recursion**. It needs a case where it stops, or it goes on forever.
+@@ex
+make countdown(n)
+  if n is 0
+    say "Liftoff!"
+    return
+  end
+  say n
+  countdown(n - 1)
+end
+countdown(3)
+@@task
+Make `factorial(n)` that returns 1 when `n` is 1, otherwise `n * factorial(n - 1)`. Say `factorial(5)`.
+@@sol
+make factorial(n)
+  if n is 1
+    return 1
+  end
+  return n * factorial(n - 1)
+end
+say factorial(5)
+@@code
+factorial\(\s*n\s*-\s*1\s*\) ;; Call factorial(n - 1) inside.
+
+@@unit Things
+@@review
+How do you get the hp of player?
+* player.hp
+- player[hp]
+- hp of player
+
+How do you change it to 50?
+* set player.hp to 50
+- player.hp is 50
+- hp = 50
+
+What does `keys(player)` give?
+* A list of its part names
+- A list of its values
+- How many parts it has
+
+
+@@lesson Things
+A **thing** groups values that belong together, each with a name. Write it with `{ }`.
+- `player.hp` gets a part
+- `set player.hp to 50` changes it (and `add 5 to player.coins` works too)
+- you can add a new part any time: `set player.pet to "bat"`
+@@ex
+set player to {name: "Ava", hp: 100, coins: 0}
+say player.name
+add 10 to player.coins
+set player.hp to 80
+say player
+@@task
+Make `ghost` with `name` `"Boo"` and `scare` `5`. Multiply its scare by 3, then say `Boo has 15 scare` using `{ }`.
+@@sol
+set ghost to {name: "Boo", scare: 5}
+multiply ghost.scare by 3
+say "{ghost.name} has {ghost.scare} scare"
+@@code
+ghost\.scare ;; Use ghost.scare
+
+@@lesson Lists of things
+Lists and things work together. A list of things is how games keep track of enemies, items and players.
+@@ex
+set enemies to [{name: "Bat", hp: 10}, {name: "Wolf", hp: 30}]
+for each e in enemies
+  say "{e.name} has {e.hp} hp"
+end
+@@task
+Set `team` to a list of 3 things, each with a `name` and `score`: Ava 12, Zed 30, Kai 7. Add up all the scores and say the total.
+@@sol
+set team to [{name: "Ava", score: 12}, {name: "Zed", score: 30}, {name: "Kai", score: 7}]
+set total to 0
+for each p in team
+  add p.score to total
+end
+say total
+@@code
+\.score ;; Use p.score inside the loop.
+
+@@unit Hard mode
+@@review
+What does `map([1, 2, 3], double)` give if double returns n * 2?
+* [2, 4, 6]
+- [1, 2, 3]
+- 12
+
+What does `filter` do?
+* Keeps only the items the function says yes to
+- Sorts the list
+- Removes the first item
+
+What happens in `try` ... `catch e` when there's an error?
+* The catch part runs and e holds the message
+- The app crashes
+- The error is ignored and nothing runs
+
+
+@@lesson Map and filter
+Functions are values too, so you can pass one to another function:
+- `map(list, f)` makes a new list with `f` done to every item
+- `filter(list, f)` keeps only items where `f` gives yes
+@@ex
+make double(n)
+  return n * 2
+end
+make isBig(n)
+  return n is more than 5
+end
+set nums to [2, 4, 6, 8]
+say map(nums, double)
+say filter(nums, isBig)
+@@task
+Set `nums` to `[1, 2, 3, 4, 5, 6]`. Make `isEven(n)` and use `filter` to say only the even numbers.
+@@sol
+make isEven(n)
+  return n % 2 is 0
+end
+set nums to [1, 2, 3, 4, 5, 6]
+say filter(nums, isEven)
+@@code
+filter\( ;; Use filter().
+
+@@lesson Try and catch
+When something goes wrong, PhantomScript stops with an error. `try` lets you **catch** it and keep going. `error "message"` makes your own error.
+@@ex
+make withdraw(money, amount)
+  if amount is more than money
+    error "Not enough money"
+  end
+  return money - amount
+end
+try
+  say withdraw(10, 3)
+  say withdraw(10, 50)
+  say "This never runs"
+catch problem
+  say "Oops: {problem}"
+end
+say "Still running!"
+@@task
+Read a line with `ask word`. Inside `try`, say `number(word) * 2`. If it fails, `catch` it and say `Not a number`.
+@@stdin
+banana
+@@sol
+ask word
+try
+  say number(word) * 2
+catch e
+  say "Not a number"
+end
+@@code
+\btry\b ;; Use try.
+\bcatch\b ;; Use catch.
+
+@@lesson Project: Shop
+Put it all together! The shop has a list of items, each a thing with a `name` and `price`.
+@@task
+You have 20 coins. `shop` is `[{name: "Sword", price: 15}, {name: "Potion", price: 4}, {name: "Cape", price: 9}]`.
+
+Make `buy(item)` that takes the price from `coins` and says `Bought {name}` if you have enough coins, otherwise says `Can't afford {name}`. Buy every item in order with `for each`, then say `Coins left: {coins}`.
+@@sol
+set coins to 20
+set shop to [{name: "Sword", price: 15}, {name: "Potion", price: 4}, {name: "Cape", price: 9}]
+make buy(item)
+  if coins is at least item.price
+    take item.price from coins
+    say "Bought {item.name}"
+  else
+    say "Can't afford {item.name}"
+  end
+end
+for each item in shop
+  buy(item)
+end
+say "Coins left: {coins}"
+@@code
+make\s+buy ;; Make a function called buy.
+for\s+each ;; Use for each to go through the shop.

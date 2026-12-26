@@ -1,0 +1,291 @@
+@@course
+id: weekly
+name: Weekly challenge
+lang: ps
+hidden: yes
+icon: ⭐
+color: #C792EA
+blurb: One harder challenge a week, worth 100 XP.
+
+@@unit Challenges
+
+@@lesson Prime hunter
+A **prime** number can only be divided evenly by 1 and itself (2, 3, 5, 7, 11…).
+@@task
+Say every prime number below 50, one per line, in PhantomScript.
+
+Tip: use `count d from 2 to n - 1 by 1` for the dividers. The `by 1` stops it counting backwards when n is 2.
+@@sol
+count n from 2 to 49
+  set prime to yes
+  count d from 2 to n - 1 by 1
+    if n % d is 0
+      set prime to no
+      stop
+    end
+  end
+  if prime
+    say n
+  end
+end
+@@code
+\bcount\b ;; Use count loops to find the primes.
+
+@@lesson Most common word
+@@lang js
+Counting things with an object is a skill you'll use all the time.
+@@task
+Print the most common word in `text` and how many times it appears, like `ghost 3`. Count the words with code, don't just count them yourself!
+@@start
+const text = "the ghost saw the cat and the cat saw the ghost run";
+@@sol
+const text = "the ghost saw the cat and the cat saw the ghost run";
+const counts = {};
+for (const w of text.split(" ")) counts[w] = (counts[w] || 0) + 1;
+let best = "";
+for (const w in counts) if (!best || counts[w] > counts[best]) best = w;
+console.log(best + " " + counts[best]);
+@@code
+split\( ;; Split the text into words with split(" ").
+
+@@lesson Secret code
+@@lang python
+A **Caesar cipher** moves every letter 3 places along the alphabet: a→d, b→e … x→a, y→b, z→c. Capitals stay capitals, and anything that isn't a letter stays the same.
+@@task
+Read a line and print it in Caesar code.
+@@stdin
+Hello, World! xyz
+@@sol
+text = input()
+out = ""
+for ch in text:
+    if ch.isupper():
+        out += chr((ord(ch) - 65 + 3) % 26 + 65)
+    elif ch.islower():
+        out += chr((ord(ch) - 97 + 3) % 26 + 97)
+    else:
+        out += ch
+print(out)
+@@code
+input\( ;; Read the line with input().
+
+@@lesson Pyramid
+In PhantomScript, `"*" * 3` gives `***`.
+@@task
+Read a number with `ask n` and draw a pyramid of `*` that many rows tall. For 4 it looks like:
+
+```
+   *
+  ***
+ *****
+*******
+```
+@@stdin
+4
+@@sol
+ask n
+count i from 1 to n
+  say " " * (n - i) + "*" * (2 * i - 1)
+end
+@@code
+\bask\b ;; Read the size with ask.
+
+@@lesson Roman numerals
+@@lang js
+Roman numerals use M=1000, D=500, C=100, L=50, X=10, V=5, I=1. A smaller one before a bigger one means take away: IV=4, IX=9, XL=40, XC=90, CD=400, CM=900.
+@@task
+Finish `roman(n)` so the program prints `MCMXCIV`, `MMXXVI` and `CDXLIV`.
+@@start
+function roman(n) {
+  // turn n into roman numerals
+}
+
+console.log(roman(1994));
+console.log(roman(2026));
+console.log(roman(444));
+@@sol
+function roman(n) {
+  const table = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let out = "";
+  for (const [v, s] of table) {
+    while (n >= v) {
+      out += s;
+      n -= v;
+    }
+  }
+  return out;
+}
+
+console.log(roman(1994));
+console.log(roman(2026));
+console.log(roman(444));
+@@code
+function\s+roman ;; Keep the roman function.
+
+@@lesson Phantom bank
+Use functions, `error` and `try`/`catch` together.
+@@task
+Go through `moves` in order and change `balance`. Adding money always works. Taking out **more than the balance** must `error` with the message `Declined: 100` (the amount), which you catch and say. Then carry on. At the end say `Balance: ` and the balance.
+@@start
+set balance to 50
+set moves to [20, -30, -100, 15, -40]
+@@sol
+set balance to 50
+set moves to [20, -30, -100, 15, -40]
+
+make apply(amount)
+  if amount is less than 0 and -amount is more than balance
+    error "Declined: {-amount}"
+  end
+  add amount to balance
+end
+
+for each m in moves
+  try
+    apply(m)
+  catch problem
+    say problem
+  end
+end
+say "Balance: {balance}"
+@@code
+\berror\b ;; Make the error with error "...".
+\btry\b ;; Catch it with try and catch.
+
+@@lesson Anagram groups
+@@lang python
+Anagrams use the same letters: **listen**, **silent** and **enlist**. Sorting the letters of a word gives the same result for all its anagrams.
+@@task
+Print each group of anagrams from `words` that has 2 or more words. Sort the words in a group A to Z and join them with `, `. Print the groups in the order their first word appears.
+@@start
+words = ["listen", "stone", "silent", "notes", "enlist", "cat", "act", "dog"]
+@@sol
+words = ["listen", "stone", "silent", "notes", "enlist", "cat", "act", "dog"]
+groups = {}
+for w in words:
+    key = "".join(sorted(w))
+    groups.setdefault(key, []).append(w)
+for g in groups.values():
+    if len(g) > 1:
+        print(", ".join(sorted(g)))
+@@code
+sorted\( ;; Sort the letters with sorted(...).
+
+@@lesson Bracket checker
+@@lang js
+Code editors check that every `(`, `[` and `{` is closed by the right one, in the right order. The trick is a **stack**: push openers, and every closer must match the last opener.
+@@task
+For each string in `tests`, print `ok` if the brackets are right, or `broken` if not.
+@@start
+const tests = ["(a[b]{c})", "([)]", "((()", "{[()()]}", "nothing here"];
+@@sol
+const tests = ["(a[b]{c})", "([)]", "((()", "{[()()]}", "nothing here"];
+const pairs = { ")": "(", "]": "[", "}": "{" };
+for (const t of tests) {
+  const stack = [];
+  let ok = true;
+  for (const ch of t) {
+    if ("([{".includes(ch)) stack.push(ch);
+    else if (pairs[ch]) {
+      if (stack.pop() !== pairs[ch]) { ok = false; break; }
+    }
+  }
+  if (stack.length) ok = false;
+  console.log(ok ? "ok" : "broken");
+}
+@@code
+push\( ;; Use an array as a stack with push and pop.
+
+@@lesson Pascal's triangle
+@@lang js
+In **Pascal's triangle** each number is the two numbers above it added together, with 1s on the edges.
+@@task
+Print the first 5 rows, with spaces between the numbers:
+
+```
+1
+1 1
+1 2 1
+1 3 3 1
+1 4 6 4 1
+```
+Work out the rows with code, don't just type them.
+@@sol
+let row = [1];
+for (let i = 0; i < 5; i++) {
+  console.log(row.join(" "));
+  const next = [1];
+  for (let j = 1; j < row.length; j++) next.push(row[j - 1] + row[j]);
+  next.push(1);
+  row = next;
+}
+@@code
+for|while ;; Build the rows with a loop.
+
+@@lesson Guessing machine
+The secret number is 42. Go through the guesses in order. For each one say `Too high`, `Too low`, or, when it's right, `Got it in 4 guesses!` (with the real number of guesses) and stop.
+@@task
+Make the guessing machine in PhantomScript.
+@@start
+set secret to 42
+set guesses to [50, 25, 37, 42, 60]
+@@sol
+set secret to 42
+set guesses to [50, 25, 37, 42, 60]
+set tries to 0
+for each g in guesses
+  add 1 to tries
+  if g is secret
+    say "Got it in {tries} guesses!"
+    stop
+  else if g is more than secret
+    say "Too high"
+  else
+    say "Too low"
+  end
+end
+@@code
+for\s+each ;; Go through the guesses with for each.
+\bstop\b ;; Stop when it's right.
+
+@@lesson Squash the letters
+@@lang python
+**Run-length encoding** squashes repeats: `aaabccdddd` becomes `a3b1c2d4` (each letter, then how many in a row).
+@@task
+Read a line and print it squashed.
+@@stdin
+aaabccdddd
+@@sol
+text = input()
+out = ""
+i = 0
+while i < len(text):
+    j = i
+    while j < len(text) and text[j] == text[i]:
+        j += 1
+    out += text[i] + str(j - i)
+    i = j
+print(out)
+@@code
+input\( ;; Read the line with input().
+
+@@lesson Two that make the target
+@@lang js
+@@task
+Find the first two **different** numbers in `nums` (checking the first number with every later one, then the second with every later one, and so on) that add up to `target`, and print them like `11 + 5`.
+@@start
+const nums = [3, 8, 11, 5, 14];
+const target = 16;
+@@sol
+const nums = [3, 8, 11, 5, 14];
+const target = 16;
+outer: for (let i = 0; i < nums.length; i++) {
+  for (let j = i + 1; j < nums.length; j++) {
+    if (nums[i] + nums[j] === target) {
+      console.log(nums[i] + " + " + nums[j]);
+      break outer;
+    }
+  }
+}
+@@code
+for ;; Search with loops.

@@ -1,0 +1,732 @@
+@@course
+id: psgames
+name: PhantomScript Games
+lang: psg
+icon: 🎮
+color: #B0181F
+blurb: Make real 2D and 3D games with PhantomScript.
+about: Use what you learned in PhantomScript to make games you can play right here: drawing, moving, touch, keys, scores, and real **3D**. Do the PhantomScript course first (at least up to Functions). On a phone, arrow, **Jump** and **Run** buttons appear when your game uses `keyDown`.
+
+@@unit Drawing
+@@review
+Where is the point (0, 0) on the screen?
+* The top-left corner
+- The middle
+- The bottom-left corner
+
+What does `box(10, 20, 50, 30, "red")` draw?
+* A red box 50 wide and 30 tall, with its top-left corner at 10, 20
+- A red box from 10 to 50
+- A red circle
+
+Which variable holds how wide the screen is?
+* width
+- size
+- screenX
+
+
+@@lesson Your first drawing
+Games draw shapes on the screen. Numbers say **where**: `x` goes right, `y` goes **down**, and `(0, 0)` is the top-left corner.
+- `background("navy")` fills the whole screen
+- `circle(x, y, size, "colour")`
+- `box(x, y, width, height, "colour")`
+- `line(x1, y1, x2, y2, "colour")`
+
+Colours can be names like `"red"` or codes like `"#ff8800"`. Press Run to see it.
+@@ex
+background("navy")
+circle(100, 100, 40, "yellow")
+box(50, 200, 120, 60, "tomato")
+line(20, 300, 250, 300, "white")
+@@task
+Draw a green background, then a white circle (a ghost head) and a white box under it (its body).
+@@sol
+background("green")
+circle(150, 120, 50, "white")
+box(100, 120, 100, 90, "white")
+@@check
+await new Promise(r => setTimeout(r, 500));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+const s = win.__psStats;
+if (!s.background) return 'Start with background("green").';
+if (!s.circle) return 'Draw a circle with circle(x, y, size, "white").';
+if (!s.box) return 'Draw a box with box(x, y, width, height, "white").';
+return true;
+
+@@lesson Text and emoji
+`write(text, x, y, size, colour)` draws text. The last two are optional. Emoji are text too, so they make great game characters 👻🍕⭐.
+@@ex
+background("#111")
+write("Hello!", 20, 20)
+write("BIG", 20, 60, 60, "gold")
+write("👻", 150, 200, 80)
+@@task
+Write the name of your game at the top in size 36, and an emoji character below it in size 80.
+@@sol
+background("black")
+write("Ghost Run", 20, 20, 36, "red")
+write("👻", 100, 120, 80)
+@@check
+await new Promise(r => setTimeout(r, 500));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.write < 2) return 'Use write(...) two times: once for the name, once for the emoji.';
+return true;
+@@code
+write\([^)]*,[^)]*,[^)]*,\s*36 ;; Write the name in size 36.
+
+@@lesson Sprites
+A **sprite** is a little picture for your game. Draw your own in **🎨 Pixel art** on the home screen, then use it by its name:
+
+`sprite("name", x, y, size)`: size is how wide it is (48 if you leave it out)
+
+Some are built in so you can start right away: `"ghost"`, `"coin"`, `"heart"` and `"star"`.
+@@ex
+background("#1b1030")
+sprite("ghost", 40, 70, 96)
+sprite("coin", 180, 90)
+sprite("heart", 20, 20, 24)
+sprite("heart", 50, 20, 24)
+sprite("heart", 80, 20, 24)
+@@task
+Draw 3 hearts in a row at the top for lives, and a big ghost (size 120). If you've drawn your own sprite in Pixel art, add it too!
+@@sol
+background("black")
+count i from 0 to 2
+  sprite("heart", 20 + i * 34, 20, 28)
+end
+sprite("ghost", 80, 120, 120)
+@@check
+await new Promise(r => setTimeout(r, 500));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.sprite < 4) return 'Draw 3 hearts and a ghost with sprite(...).';
+return true;
+
+@@lesson Using the whole screen
+Phones are different sizes, so use `width` and `height` instead of fixed numbers. `width / 2` is always the middle.
+@@ex
+background("black")
+circle(width / 2, height / 2, 60, "orange")
+box(0, height - 40, width, 40, "green")
+@@task
+Put a circle in the **middle** of the screen and a box across the whole **top** that is 50 tall.
+@@sol
+background("#222")
+circle(width / 2, height / 2, 50, "white")
+box(0, 0, width, 50, "purple")
+@@code
+width\s*/\s*2 ;; Use width / 2 for the middle.
+height\s*/\s*2 ;; Use height / 2 for the middle.
+@@check
+await new Promise(r => setTimeout(r, 500));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (!win.__psStats.circle || !win.__psStats.box) return 'Draw a circle and a box.';
+return true;
+
+@@unit Moving
+@@review
+How often does `make frame()` run?
+* Over and over, about 60 times a second
+- Once
+- Only when you tap
+
+Why do you call `background(...)` at the start of frame?
+* To wipe the last picture, or old drawings pile up
+- To make the game faster
+- It's needed for keys to work
+
+Which is yes while a finger is on the screen?
+* touching
+- tap
+- keyDown("finger")
+
+
+@@lesson The frame function
+If your program makes a function called `frame`, it runs **every frame**, about 60 times a second. Change a variable a little each time and things move!
+
+The top of the program still runs once at the start, so set up your variables there.
+@@ex
+set x to 0
+
+make frame()
+  background("black")
+  circle(x, 150, 30, "red")
+  add 3 to x
+  if x is more than width
+    set x to 0
+  end
+end
+@@task
+Make a ball fall from the top. When it goes past the bottom (`height`), put it back at the top.
+@@sol
+set y to 0
+
+make frame()
+  background("black")
+  circle(width / 2, y, 25, "orange")
+  add 4 to y
+  if y is more than height
+    set y to 0
+  end
+end
+@@code
+make\s+frame ;; Make a function called frame.
+@@check
+await new Promise(r => setTimeout(r, 700));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.frames < 5) return 'Your frame function isn\'t running. Make sure it\'s called frame.';
+if (!win.__psStats.circle) return 'Draw the ball with circle(...) inside frame.';
+return true;
+
+@@lesson Touch
+These change by themselves while the game runs:
+- `touching` is yes while a finger (or mouse) is down
+- `touchX` and `touchY` are where it is
+
+Moving a little bit towards the finger each frame looks smooth: `add (touchX - x) * 0.1 to x`
+@@ex
+set x to 150
+set y to 150
+
+make frame()
+  background("#111")
+  if touching
+    add (touchX - x) * 0.1 to x
+    add (touchY - y) * 0.1 to y
+  end
+  write("👻", x - 25, y - 25, 50)
+end
+@@task
+Make a circle that **jumps straight** to your finger while you touch the screen, and turns red while touching (white when not).
+@@sol
+set x to 150
+set y to 150
+
+make frame()
+  background("black")
+  set colour to "white"
+  if touching
+    set x to touchX
+    set y to touchY
+    set colour to "red"
+  end
+  circle(x, y, 30, colour)
+end
+@@code
+touching ;; Use touching.
+touchX ;; Use touchX.
+@@check
+await new Promise(r => setTimeout(r, 700));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.frames < 3) return 'Put your game inside make frame().';
+return true;
+
+@@lesson Keys and buttons
+`keyDown("left")` is yes while that key is held. Names: `"left"`, `"right"`, `"up"`, `"down"`, `"space"`, `"shift"`, and letters like `"a"`.
+
+On a phone, buttons appear by themselves: arrows, **Jump** (`"space"`) and **Run** (`"shift"`).
+@@ex
+set x to 150
+
+make frame()
+  background("#102030")
+  if keyDown("left")
+    take 5 from x
+  end
+  if keyDown("right")
+    add 5 to x
+  end
+  box(x, height - 80, 50, 50, "lime")
+end
+@@task
+Move a player left and right with the arrows. Hold **Run** (`"shift"`) to move twice as fast.
+@@sol
+set x to 150
+
+make frame()
+  background("black")
+  set speed to 4
+  if keyDown("shift")
+    set speed to 8
+  end
+  if keyDown("left")
+    take speed from x
+  end
+  if keyDown("right")
+    add speed to x
+  end
+  box(x, height - 80, 40, 40, "cyan")
+end
+@@code
+keyDown\(\s*"shift"\s*\) ;; Check keyDown("shift") for running.
+keyDown\(\s*"left"\s*\) ;; Use keyDown("left").
+@@check
+await new Promise(r => setTimeout(r, 700));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.frames < 3) return 'Put your game inside make frame().';
+return true;
+
+@@lesson Tap events
+Make a function called `tap(x, y)` and it runs **once** every time the screen is tapped, with where it was tapped. (`key(name)` works the same way for keys.)
+@@ex
+set taps to 0
+
+make tap(x, y)
+  add 1 to taps
+  circle(x, y, 20, "yellow")
+end
+
+background("#222")
+write("Tap me!", 20, 20)
+@@task
+Count taps. Every frame, show `Taps: 3` (with the real number) at the top.
+@@sol
+set taps to 0
+
+make tap(x, y)
+  add 1 to taps
+end
+
+make frame()
+  background("black")
+  write("Taps: {taps}", 20, 20, 30)
+end
+@@code
+make\s+tap ;; Make a function called tap(x, y).
+@@check
+await new Promise(r => setTimeout(r, 400));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+const c = doc.querySelector('div');
+c.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: 50, clientY: 50 }));
+c.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true }));
+await new Promise(r => setTimeout(r, 200));
+if (win.__psErr) return 'Tapping made an error: ' + win.__psErr;
+if (win.__psStats.frames < 3) return 'Make a frame function that shows the taps.';
+return true;
+
+@@unit Game parts
+@@review
+How can you tell if two circles touch?
+* distance between their middles is less than their sizes added together
+- their x values are the same
+- circle() gives yes
+
+What does `gameOver("You win!")` do?
+* Stops the game and shows the message
+- Restarts the game
+- Shows the message but keeps playing
+
+How do you get a random x on the screen?
+* random(0, width)
+- random(width)x
+- width.random
+
+
+@@lesson Collisions
+Two circles touch when the **distance** between their middles is less than their two sizes added up. `distance(x1, y1, x2, y2)` works it out for you.
+@@ex
+set x to 50
+
+make frame()
+  background("black")
+  add 2 to x
+  circle(x, 150, 30, "cyan")
+  circle(250, 150, 30, "orange")
+  if distance(x, 150, 250, 150) is less than 60
+    write("BONK!", 100, 50, 40, "red")
+  end
+end
+@@task
+A star sits at (200, 200). Move a circle to your finger. When they touch (distance less than 50), say `Got it!` with `write` on the screen.
+@@sol
+set x to 50
+set y to 50
+
+make frame()
+  background("black")
+  if touching
+    set x to touchX
+    set y to touchY
+  end
+  write("⭐", 185, 185, 30)
+  circle(x, y, 25, "white")
+  if distance(x, y, 200, 200) is less than 50
+    write("Got it!", 20, 20, 30, "gold")
+  end
+end
+@@code
+distance\( ;; Use distance(...).
+@@check
+await new Promise(r => setTimeout(r, 700));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.frames < 3) return 'Put your game inside make frame().';
+return true;
+
+@@lesson Score and game over
+Most games need a **score** and a way to **end**. `gameOver("text")` stops the game and shows the text. Tapping then starts a new game.
+@@ex
+set score to 0
+set timeLeft to 5
+
+make tap(x, y)
+  add 1 to score
+end
+
+make frame()
+  background("#202")
+  take delta from timeLeft
+  write("Tap fast! Score: {score}", 20, 20, 24)
+  write("Time: {round(timeLeft, 1)}", 20, 60, 24, "orange")
+  if timeLeft is at most 0
+    gameOver("You scored {score}!")
+  end
+end
+@@task
+Make a 10 second tapping game: count taps, show the time left, and when time runs out show `gameOver` with the score. (`delta` is how many seconds the last frame took.)
+@@sol
+set score to 0
+set timeLeft to 10
+
+make tap(x, y)
+  add 1 to score
+end
+
+make frame()
+  background("black")
+  take delta from timeLeft
+  write("Score: {score}", 20, 20, 28)
+  write("Time: {round(timeLeft)}", 20, 60, 28, "orange")
+  if timeLeft is at most 0
+    gameOver("Score: {score}")
+  end
+end
+@@code
+gameOver\( ;; Use gameOver(...) when time runs out.
+delta ;; Use delta to count down the time.
+@@check
+await new Promise(r => setTimeout(r, 700));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.frames < 3) return 'Put your game inside make frame().';
+return true;
+
+@@lesson Project: Catch the ghost
+Time for a real game! A ghost 👻 appears at a random place. Tap it to score a point and it jumps somewhere new. You have 20 seconds.
+
+Tips:
+- `random(40, width - 40)` gives a random x
+- In `tap(x, y)`, check `distance(x, y, gx, gy)` to see if you tapped the ghost
+@@task
+Make **Catch the ghost**: random ghost, +1 score for tapping it (then it moves), a 20 second timer, and `gameOver` with the score at the end.
+@@sol
+set score to 0
+set timeLeft to 20
+set gx to random(40, width - 40)
+set gy to random(100, height - 40)
+
+make tap(x, y)
+  if distance(x, y, gx, gy) is less than 40
+    add 1 to score
+    set gx to random(40, width - 40)
+    set gy to random(100, height - 40)
+  end
+end
+
+make frame()
+  background("#120a1a")
+  take delta from timeLeft
+  write("👻", gx - 25, gy - 25, 50)
+  write("Score: {score}", 20, 20, 26)
+  write("Time: {round(timeLeft)}", 20, 56, 22, "orange")
+  if timeLeft is at most 0
+    gameOver("You caught {score} ghosts!")
+  end
+end
+@@code
+random\( ;; Put the ghost at a random place with random(...).
+make\s+tap ;; Make a tap(x, y) function.
+gameOver\( ;; End with gameOver(...).
+@@check
+await new Promise(r => setTimeout(r, 700));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.frames < 3) return 'Put your game inside make frame().';
+return true;
+
+@@unit 3D
+@@review
+In 3D, which way is y?
+* Up
+- Forward
+- Right
+
+What does `ground("green")` do?
+* Draws a big flat floor
+- Paints the sky
+- Makes a green cube
+
+How do you make the camera follow the player?
+* Call camera(...) every frame with numbers based on the player's position
+- Call camera once at the start
+- 3D cameras follow by themselves
+
+
+@@lesson Your first 3D world
+3D uses **three** numbers: `x` (right), `y` (**up**) and `z` (towards you).
+- `cube(x, y, z, size, "colour")`
+- `ball(x, y, z, size, "colour")`
+- `block(x, y, z, width, height, depth, "colour")`
+- `ground("colour")` adds a floor at y = 0
+- `camera(x, y, z)` is where you look from, `lookAt(x, y, z)` is what you look at
+- `background("colour")` is the sky
+@@ex
+background("skyblue")
+ground("forestgreen")
+cube(0, 0.5, 0, 1, "orange")
+ball(2, 1, 0, 0.5, "white")
+block(-2, 1, -1, 1, 2, 1, "gray")
+camera(0, 3, 6)
+lookAt(0, 0, 0)
+@@task
+Make a little scene: ground, a house (a `block`) and a ball somewhere, and look at it from up high.
+@@sol
+background("skyblue")
+ground("green")
+block(0, 1, 0, 3, 2, 3, "tan")
+ball(3, 1, 1, 0.7, "red")
+camera(0, 6, 9)
+lookAt(0, 0, 0)
+@@check
+await new Promise(r => setTimeout(r, 1200));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+const s = win.__psStats;
+if (!s.ground) return 'Add a floor with ground("green").';
+if (!s.block) return 'Add a house with block(...).';
+if (!s.ball) return 'Add a ball with ball(...).';
+if (!s.camera) return 'Set the camera with camera(x, y, z).';
+return true;
+
+@@lesson Moving in 3D
+3D games use `frame` too. Draw everything again every frame, and move the camera with the player so it follows them.
+@@ex
+set x to 0
+set z to 0
+
+make frame()
+  background("skyblue")
+  ground("green")
+  if keyDown("left")
+    take 0.1 from x
+  end
+  if keyDown("right")
+    add 0.1 to x
+  end
+  if keyDown("up")
+    take 0.1 from z
+  end
+  if keyDown("down")
+    add 0.1 to z
+  end
+  cube(x, 0.5, z, 1, "orange")
+  cube(3, 0.5, -3, 1, "gray")
+  camera(x, 4, z + 7)
+  lookAt(x, 0, z)
+end
+@@task
+Make a ball player you move with the 4 arrows, with the camera following it from behind.
+@@sol
+set x to 0
+set z to 0
+
+make frame()
+  background("skyblue")
+  ground("darkgreen")
+  if keyDown("left")
+    take 0.1 from x
+  end
+  if keyDown("right")
+    add 0.1 to x
+  end
+  if keyDown("up")
+    take 0.1 from z
+  end
+  if keyDown("down")
+    add 0.1 to z
+  end
+  ball(x, 0.5, z, 0.5, "white")
+  camera(x, 3, z + 6)
+  lookAt(x, 0, z)
+end
+@@code
+keyDown\(\s*"up"\s*\) ;; Use keyDown("up") to go forward.
+camera\([^)]*\bx\b ;; Make the camera use the player's x so it follows.
+@@check
+await new Promise(r => setTimeout(r, 1200));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.frames < 5) return 'Put your drawing inside make frame().';
+if (!win.__psStats.ball) return 'Draw the player with ball(...).';
+return true;
+
+@@lesson Jump and sprint
+Real 3D games let you **jump while moving** and **sprint**. The trick for jumping is **gravity**:
+- `vy` is how fast you're going up
+- jumping sets `vy` to a big number
+- every frame, add `vy` to `y`, then take a bit off `vy` (gravity pulls it down)
+- when you land (`y` at the ground), stop falling
+
+Because jumping only changes `y`, you can still move with the arrows while in the air.
+@@ex
+set x to 0
+set y to 0.5
+set vy to 0
+
+make frame()
+  background("skyblue")
+  ground("green")
+  set speed to 0.08
+  if keyDown("shift")
+    set speed to 0.18
+  end
+  if keyDown("left")
+    take speed from x
+  end
+  if keyDown("right")
+    add speed to x
+  end
+  if keyDown("space") and y is at most 0.5
+    set vy to 0.25
+  end
+  add vy to y
+  take 0.012 from vy
+  if y is less than 0.5
+    set y to 0.5
+    set vy to 0
+  end
+  cube(x, y, 0, 1, "orange")
+  camera(x, 3, 7)
+  lookAt(x, 1, 0)
+end
+@@task
+Make a player that moves with all 4 arrows, **sprints** while `"shift"` (Run) is held, and **jumps** with `"space"` (Jump), even while moving.
+@@sol
+set x to 0
+set y to 0.5
+set z to 0
+set vy to 0
+
+make frame()
+  background("skyblue")
+  ground("green")
+  set speed to 0.08
+  if keyDown("shift")
+    set speed to 0.18
+  end
+  if keyDown("left")
+    take speed from x
+  end
+  if keyDown("right")
+    add speed to x
+  end
+  if keyDown("up")
+    take speed from z
+  end
+  if keyDown("down")
+    add speed to z
+  end
+  if keyDown("space") and y is at most 0.5
+    set vy to 0.25
+  end
+  add vy to y
+  take 0.012 from vy
+  if y is less than 0.5
+    set y to 0.5
+    set vy to 0
+  end
+  cube(x, y, z, 1, "orange")
+  camera(x, 4, z + 7)
+  lookAt(x, 1, z)
+end
+@@code
+keyDown\(\s*"space"\s*\) ;; Jump with keyDown("space").
+keyDown\(\s*"shift"\s*\) ;; Sprint with keyDown("shift").
+\bvy\b ;; Use a vy variable for jumping speed and gravity.
+@@check
+await new Promise(r => setTimeout(r, 1300));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.frames < 3) return 'Put your game inside make frame().';
+return true;
+
+@@lesson Project: 3D coin dash
+Put it all together in 3D! Coins are spread around. Run around, jump and sprint to collect them all.
+
+Tips:
+- Keep the coins in a list of things: `{x: 3, z: -4}`
+- Draw each coin with `for each`
+- `distance(x, y, z, c.x, 1, c.z)` works in 3D with 6 numbers
+- `remove c from coins` when you get one
+- When the list is empty (`size(coins) is 0`), `gameOver("You win!")`
+@@task
+Make **Coin dash**: at least 5 coins (yellow balls), a player that moves, sprints and jumps, a score on screen with `write`, and a win screen when all coins are collected.
+@@sol
+set x to 0
+set y to 0.5
+set z to 0
+set vy to 0
+set score to 0
+set coins to []
+repeat 6 times
+  add {x: random(-8, 8), z: random(-12, 2)} to coins
+end
+
+make frame()
+  background("skyblue")
+  ground("seagreen")
+  set speed to 0.08
+  if keyDown("shift")
+    set speed to 0.18
+  end
+  if keyDown("left")
+    take speed from x
+  end
+  if keyDown("right")
+    add speed to x
+  end
+  if keyDown("up")
+    take speed from z
+  end
+  if keyDown("down")
+    add speed to z
+  end
+  if keyDown("space") and y is at most 0.5
+    set vy to 0.25
+  end
+  add vy to y
+  take 0.012 from vy
+  if y is less than 0.5
+    set y to 0.5
+    set vy to 0
+  end
+  for each c in coins
+    ball(c.x, 1, c.z, 0.35, "gold")
+    if distance(x, y, z, c.x, 1, c.z) is less than 1
+      remove c from coins
+      add 1 to score
+    end
+  end
+  cube(x, y, z, 1, "orange")
+  camera(x, 4, z + 7)
+  lookAt(x, 1, z)
+  write("Coins: {score}", 16, 16, 26)
+  if size(coins) is 0
+    gameOver("You got them all!")
+  end
+end
+@@code
+for\s+each ;; Use for each to draw the coins.
+gameOver\( ;; Show a win screen with gameOver(...).
+keyDown\(\s*"space"\s*\) ;; Let the player jump.
+keyDown\(\s*"shift"\s*\) ;; Let the player sprint.
+@@check
+await new Promise(r => setTimeout(r, 1300));
+if (win.__psErr) return 'Fix the error first: ' + win.__psErr;
+if (win.__psStats.frames < 5) return 'Put the game inside make frame().';
+if (win.__psStats.ball < 5) return 'Draw at least 5 coins with ball(...).';
+if (!win.__psStats.write) return 'Show the score with write(...).';
+return true;

@@ -1,0 +1,434 @@
+@@course
+id: bookmarklets
+name: Bookmarklets
+lang: bm
+icon: 🔖
+color: #C792EA
+blurb: Tiny tools that run on any web page from a bookmark.
+about: A **bookmarklet** is a bookmark that runs JavaScript on whatever page you're looking at. It can restyle the page, hide things, add your own menus, or mess with a web game's variables. Here, your code runs on a demo page, so you can see exactly what it does. When it works, tap **🔖 Copy bookmarklet** to use it for real. Do the first JavaScript units before this course.
+
+@@html
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 12px; background: #fff; color: #222; }
+  .ad { background: #ffe08a; padding: 8px; margin: 8px 0; border: 2px dashed #c90; }
+  .item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee; }
+</style>
+<h1>Nugget Shop</h1>
+<p class="intro">The best nuggets in town. Fresh every day!</p>
+<div class="ad">🔥 BUY NOW! Limited offer!</div>
+<div class="item"><span>Golden Nugget</span><span class="price">£5</span></div>
+<div class="item"><span>Spicy Nugget</span><span class="price">£7</span></div>
+<div class="item"><span>Mega Box</span><span class="price">£20</span></div>
+<div class="ad">📢 Download our app!</div>
+<p>Contact us at <a href="#">our site</a> or <a href="#">the forum</a>.</p>
+
+@@unit Changing pages
+@@review
+What does a bookmarklet's URL start with?
+* javascript:
+- https://
+- bookmark://
+
+Does a bookmarklet change the real website for everyone?
+* No, only the page in your own browser, until you reload
+- Yes, everyone sees the change
+- Only if the site allows it
+
+What does `document.querySelectorAll(".price")` give you?
+* Every element with class price
+- Only the first price
+- The text of the prices
+
+How do you remove an element from the page?
+* element.remove()
+- element.delete()
+- delete element
+
+@@lesson Your first bookmarklet
+A normal bookmark's address starts with `https://`. A bookmarklet's starts with `javascript:`, followed by code. Tap it and the code runs **on the page you're on**.
+
+Everything your code changes only happens in **your** browser, and a reload puts the page back. You're not hacking the website, just changing your own view of it.
+
+The page has a `document` object that gives you everything on it. `document.body` is the whole visible page.
+@@ex
+document.body.style.background = "lightblue";
+document.title = "My bookmarklet ran!";
+@@task
+Make the page's background `#FFC61A`.
+@@sol
+document.body.style.background = "#FFC61A";
+@@check
+const bg = win.getComputedStyle(doc.body).backgroundColor;
+if (bg !== 'rgb(255, 198, 26)') return 'Set document.body.style.background = "#FFC61A";';
+return true;
+@@quiz
+If your bookmarklet turns a page pink, what happens when you reload?
+* The page goes back to normal
+- It stays pink forever
+- Everyone sees it pink
+
+@@lesson Finding elements
+`document.querySelector("css selector")` finds the **first** element that matches, using the same selectors as CSS:
+
+- `"h1"` a tag
+- `".intro"` a class
+- `"#title"` an id
+
+Then you can change its `textContent` or `style`.
+@@ex
+const intro = document.querySelector(".intro");
+intro.textContent = "I changed this text!";
+intro.style.color = "purple";
+@@task
+Change the `h1` to say `Hacked by me`, and make it `red`.
+@@sol
+const h = document.querySelector("h1");
+h.textContent = "Hacked by me";
+h.style.color = "red";
+@@check
+const h = doc.querySelector('h1');
+if (h.textContent.trim() !== 'Hacked by me') return 'Set the h1\'s textContent to "Hacked by me".';
+if (win.getComputedStyle(h).color !== 'rgb(255, 0, 0)') return 'Make it red with h.style.color = "red";';
+return true;
+
+@@lesson Changing many things
+`document.querySelectorAll(...)` finds **every** match. Loop through them with `forEach`.
+@@ex
+document.querySelectorAll("a").forEach(link => {
+  link.style.background = "yellow";
+});
+@@task
+Change every price on the page to say `FREE`.
+@@sol
+document.querySelectorAll(".price").forEach(p => {
+  p.textContent = "FREE";
+});
+@@check
+const ps = Array.from(doc.querySelectorAll('.price'));
+if (!ps.every(p => p.textContent.trim() === 'FREE')) return 'Every .price should say FREE. Use querySelectorAll(".price") and forEach.';
+return true;
+
+@@lesson Dark mode
+A classic bookmarklet: dark mode for any page! Set colours on `document.body`, and also on things that have their own colours.
+@@task
+Make a dark mode: the body background `#121212` and text colour `#eeeeee`. Also give every `.ad` and `.item` a background of `#222`.
+@@sol
+document.body.style.background = "#121212";
+document.body.style.color = "#eeeeee";
+document.querySelectorAll(".ad, .item").forEach(el => {
+  el.style.background = "#222";
+});
+@@check
+const b = win.getComputedStyle(doc.body);
+if (b.backgroundColor !== 'rgb(18, 18, 18)') return 'Set the body background to #121212.';
+if (b.color !== 'rgb(238, 238, 238)') return 'Set the body text colour to #eeeeee.';
+const all = Array.from(doc.querySelectorAll('.ad, .item'));
+if (!all.every(el => win.getComputedStyle(el).backgroundColor === 'rgb(34, 34, 34)')) return 'Give every .ad and .item the background #222.';
+return true;
+@@hint
+`document.querySelectorAll(".ad, .item")` finds both kinds at once.
+
+@@lesson Ad remover
+`element.remove()` deletes an element from the page.
+@@task
+Remove every `.ad` from the page.
+@@sol
+document.querySelectorAll(".ad").forEach(ad => ad.remove());
+@@check
+if (doc.querySelectorAll('.ad').length) return 'There are still ads. Use querySelectorAll(".ad") and .remove() on each one.';
+if (!doc.querySelector('h1') || doc.querySelectorAll('.item').length !== 3) return 'Only remove the ads, keep the rest of the page.';
+return true;
+
+@@unit Adding your own stuff
+@@review
+Which CSS makes a panel stay in one spot on screen, even when scrolling?
+* position: fixed
+- position: static
+- display: block
+
+How do you add a new element to the page?
+* document.createElement, then appendChild
+- document.write("element")
+- element.add()
+
+What's a good way to stop a bookmarklet adding its panel twice?
+* Check if the panel already exists first
+- Run it slower
+- Use two bookmarks
+
+@@lesson Adding a panel
+Make new elements with `document.createElement("div")`, fill them in, then add them with `document.body.appendChild(...)`.
+
+`position: fixed` keeps it in one spot on the screen, and a big `z-index` puts it on top of everything.
+@@ex
+const box = document.createElement("div");
+box.textContent = "Hi from my bookmarklet!";
+box.style.cssText = "position:fixed;bottom:10px;right:10px;background:black;color:white;padding:10px;border-radius:8px;z-index:99999";
+document.body.appendChild(box);
+@@task
+Add a `div` with `id="mypanel"` that says `Nugget Tools`, fixed to the top-right corner of the screen.
+@@sol
+const panel = document.createElement("div");
+panel.id = "mypanel";
+panel.textContent = "Nugget Tools";
+panel.style.cssText = "position:fixed;top:10px;right:10px;background:#FFC61A;padding:10px;border-radius:8px;z-index:99999";
+document.body.appendChild(panel);
+@@check
+const p = doc.getElementById('mypanel');
+if (!p) return 'Add a div with id "mypanel" to the page.';
+if (p.textContent.trim() !== 'Nugget Tools') return 'The panel should say: Nugget Tools';
+if (win.getComputedStyle(p).position !== 'fixed') return 'Make it position: fixed';
+return true;
+
+@@lesson Buttons in your panel
+Panels get useful with buttons. Make a `button`, set its `onclick`, and put it in your panel.
+@@ex
+const btn = document.createElement("button");
+btn.textContent = "Big text";
+btn.onclick = () => { document.body.style.fontSize = "24px"; };
+document.body.appendChild(btn);
+@@task
+Add a button with `id="wc"` that, when tapped, puts the number of words on the page into a `div` with `id="out"`. (`document.body.innerText.split(/\s+/)` splits the page text into words.)
+@@sol
+const out = document.createElement("div");
+out.id = "out";
+const btn = document.createElement("button");
+btn.id = "wc";
+btn.textContent = "Count words";
+btn.onclick = () => {
+  const words = document.body.innerText.split(/\s+/).filter(w => w);
+  out.textContent = words.length + " words";
+};
+document.body.appendChild(btn);
+document.body.appendChild(out);
+@@check
+const b = doc.getElementById('wc');
+if (!b) return 'Add a button with id "wc".';
+b.click();
+await new Promise(r => setTimeout(r, 50));
+const o = doc.getElementById('out');
+if (!o) return 'Add a div with id "out" for the answer.';
+const n = parseInt(o.textContent, 10);
+if (!(n > 20)) return 'After tapping, #out should show the number of words on the page.';
+return true;
+
+@@lesson Don't add it twice
+If someone taps your bookmarklet twice, you'd get two panels! Check first: if it's already there, remove it instead. Now the same bookmark **toggles** the panel on and off.
+@@ex
+const old = document.getElementById("hello");
+if (old) {
+  old.remove();
+} else {
+  const d = document.createElement("div");
+  d.id = "hello";
+  d.textContent = "Hello!";
+  document.body.appendChild(d);
+}
+@@task
+Make your `#mypanel` panel toggle: running the code once adds it, running it again removes it.
+@@sol
+const old = document.getElementById("mypanel");
+if (old) {
+  old.remove();
+} else {
+  const panel = document.createElement("div");
+  panel.id = "mypanel";
+  panel.textContent = "Nugget Tools";
+  panel.style.cssText = "position:fixed;top:10px;right:10px;background:#FFC61A;padding:10px;z-index:99999";
+  document.body.appendChild(panel);
+}
+@@check
+if (!doc.getElementById('mypanel')) return 'Running it once should add #mypanel.';
+win.__runBm();
+if (doc.getElementById('mypanel')) return 'Running it a second time should remove the panel.';
+win.__runBm();
+if (doc.querySelectorAll('#mypanel').length !== 1) return 'Running it a third time should add exactly one panel again.';
+return true;
+
+@@unit Game tools
+@@html
+<style>
+  body { font-family: sans-serif; padding: 12px; }
+  button { font-size: 18px; padding: 8px 14px; }
+</style>
+<h2>Nugget Clicker</h2>
+<p>Coins: <b id="coins">0</b></p>
+<button id="clickBtn">Click for a coin</button>
+<script>
+  window.game = { coins: 0, speed: 1 };
+  function render() { document.getElementById("coins").textContent = game.coins; }
+  document.getElementById("clickBtn").onclick = () => { game.coins += game.speed; render(); };
+  render();
+</script>
+@@review
+In the clicker, why call `render()` after changing `game.coins`?
+* So the page shows the new number
+- To save the game
+- render() adds the coins
+
+What does `setInterval(fn, 100)` do?
+* Runs fn every 100 milliseconds
+- Runs fn once after 100 seconds
+- Stops after 100 runs
+
+How do you stop a setInterval?
+* clearInterval(id)
+- stopInterval()
+- setInterval(false)
+
+@@lesson Changing game variables
+Lots of web games keep their data in global variables, like `window.game`. Your bookmarklet runs on the same page, so it can read and change them, just like tools such as Phantom Client do! (Use this on your own games and for fun, not to cheat in other people's online games.)
+
+This demo page is a little clicker game. Its coins are in `game.coins`, and `render()` updates the screen.
+@@ex
+game.speed = 5;
+document.querySelector("h2").textContent = "Speed is now " + game.speed;
+@@task
+Give yourself `999999` coins, then call `render()` so the page shows it.
+@@sol
+game.coins = 999999;
+render();
+@@check
+if (win.game.coins !== 999999) return 'Set game.coins = 999999;';
+if (doc.getElementById('coins').textContent.trim() !== '999999') return 'Call render() so the page shows the new coins.';
+return true;
+
+@@lesson Auto clicker
+`element.click()` presses a button from code. Put it in a `setInterval` and you've got an auto clicker.
+@@task
+Make an auto clicker that clicks `#clickBtn` every 50 milliseconds.
+@@sol
+const btn = document.getElementById("clickBtn");
+setInterval(() => btn.click(), 50);
+@@check
+const before = win.game.coins;
+await new Promise(r => setTimeout(r, 600));
+if (win.game.coins - before < 5) return 'The coins should keep going up by themselves. Use setInterval and .click().';
+return true;
+
+@@lesson Toggle on and off
+A good auto clicker can be switched off. Keep the interval's id on `window` so the next run of the bookmarklet can find it and `clearInterval` it.
+@@ex
+if (window.myTimer) {
+  clearInterval(window.myTimer);
+  window.myTimer = null;
+} else {
+  window.myTimer = setInterval(() => console.log("tick"), 1000);
+}
+@@task
+Make the auto clicker toggle: the first run starts clicking every 50 milliseconds, the next run stops it.
+@@sol
+if (window.autoClick) {
+  clearInterval(window.autoClick);
+  window.autoClick = null;
+} else {
+  const btn = document.getElementById("clickBtn");
+  window.autoClick = setInterval(() => btn.click(), 50);
+}
+@@check
+const a = win.game.coins;
+await new Promise(r => setTimeout(r, 400));
+if (win.game.coins - a < 3) return 'The first run should start auto clicking.';
+win.__runBm();
+await new Promise(r => setTimeout(r, 120));
+const b = win.game.coins;
+await new Promise(r => setTimeout(r, 400));
+if (win.game.coins !== b) return 'Running it again should stop the clicking with clearInterval.';
+return true;
+
+@@lesson Project: your own tool menu
+Build a mini menu like the big tool clients: a fixed panel with buttons that each do something.
+@@task
+Make a panel with `id="menu"` and three buttons:
+
+- `id="b-coins"` gives 1000 more coins (and calls `render()`)
+- `id="b-speed"` sets `game.speed` to 10
+- `id="b-dark"` turns the page background `#121212`
+@@sol
+const menu = document.createElement("div");
+menu.id = "menu";
+menu.style.cssText = "position:fixed;top:10px;right:10px;background:#FFC61A;padding:8px;border-radius:10px;z-index:99999;display:flex;flex-direction:column;gap:6px";
+function addButton(id, label, action) {
+  const b = document.createElement("button");
+  b.id = id;
+  b.textContent = label;
+  b.onclick = action;
+  menu.appendChild(b);
+}
+addButton("b-coins", "+1000 coins", () => { game.coins += 1000; render(); });
+addButton("b-speed", "Speed x10", () => { game.speed = 10; });
+addButton("b-dark", "Dark mode", () => { document.body.style.background = "#121212"; });
+document.body.appendChild(menu);
+@@check
+const m = doc.getElementById('menu');
+if (!m) return 'Add a panel with id "menu".';
+for (const id of ['b-coins', 'b-speed', 'b-dark']) if (!m.querySelector('#' + id)) return 'Put a button with id "' + id + '" inside the menu.';
+const c0 = win.game.coins;
+doc.getElementById('b-coins').click();
+if (win.game.coins !== c0 + 1000) return 'b-coins should add 1000 coins.';
+if (doc.getElementById('coins').textContent.trim() !== String(c0 + 1000)) return 'b-coins should also call render().';
+doc.getElementById('b-speed').click();
+if (win.game.speed !== 10) return 'b-speed should set game.speed to 10.';
+doc.getElementById('b-dark').click();
+if (win.getComputedStyle(doc.body).backgroundColor !== 'rgb(18, 18, 18)') return 'b-dark should make the background #121212.';
+return true;
+
+@@unit Using them for real
+@@html
+<style>body { font-family: sans-serif; padding: 12px; }</style>
+<h2>Any web page</h2>
+<p>Your bookmarklet would run on whatever page you're on.</p>
+@@review
+Why load a big bookmarklet from a URL instead of putting all the code in the bookmark?
+* You can update the code without changing everyone's bookmark
+- It makes the code secret
+- Bookmarks can't hold any code
+
+Why wrap bookmarklet code in `(function(){ ... })()`?
+* So its variables don't clash with the page's own variables
+- To make it run twice
+- Browsers need it to show the bookmark
+
+@@lesson Making the bookmark
+To use a bookmarklet in a real browser:
+
+- Tap **🔖 Copy bookmarklet** under your code. It wraps your code as `javascript:(function(){ ... })();`
+- Make a new bookmark (bookmark any page, then edit it)
+- Paste the copied text as the bookmark's **URL**, and give it a short name
+
+**On Chrome for Android:** go to any page, tap the address bar, type your bookmark's name, and tap the bookmark in the list. **On a computer:** just click it on the bookmarks bar.
+
+Some browsers block bookmarklets: Samsung Internet doesn't run them, for example. Chrome, Edge and Kiwi do.
+
+**If no browser on your phone will run them**, get **Nugget Marks**, a small browser made for bookmarklets: [Download Nugget Marks (APK)](https://github.com/nugget-0/repo000042/releases/latest/download/browserwithbookmarklets.apk)
+
+The `(function(){ ... })()` wrapper keeps your variables to yourself, so they don't clash with the page's.
+@@task
+Write a bookmarklet that adds a big `h1` with the text `It works!` to the top of the page (`document.body.prepend(...)` puts it first). Then tap 🔖 Copy bookmarklet and try it in a real browser!
+@@sol
+const h = document.createElement("h1");
+h.textContent = "It works!";
+h.style.cssText = "background:#FFC61A;padding:10px";
+document.body.prepend(h);
+@@check
+const first = doc.body.firstElementChild;
+if (!first || first.tagName !== 'H1' || first.textContent.trim() !== 'It works!') return 'Make an h1 that says "It works!" and add it with document.body.prepend(h).';
+return true;
+
+@@lesson Loading big bookmarklets
+Bookmarks have a length limit, and changing a long bookmark is annoying. Big tools use a tiny **loader** bookmarklet instead: it adds a `<script>` tag that downloads the real code from your website (for example on Vercel). Update the file on your site, and everyone gets the new version!
+@@ex
+const s = document.createElement("script");
+s.src = "https://example.vercel.app/tool.js?" + Date.now();
+document.body.appendChild(s);
+@@task
+Write a loader that adds a `script` tag with the `src` `https://example.vercel.app/tool.js`, plus `"?" + Date.now()` on the end so the browser always gets the newest version.
+@@sol
+const s = document.createElement("script");
+s.src = "https://example.vercel.app/tool.js?" + Date.now();
+document.body.appendChild(s);
+@@check
+const s = Array.from(doc.querySelectorAll('script[src]')).find(x => x.getAttribute('src').startsWith('https://example.vercel.app/tool.js'));
+if (!s) return 'Add a script tag whose src is https://example.vercel.app/tool.js';
+if (!/\?\d{10,}/.test(s.getAttribute('src'))) return 'Add "?" + Date.now() to the end of the src.';
+return true;
