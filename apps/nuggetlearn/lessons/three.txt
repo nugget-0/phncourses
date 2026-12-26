@@ -1,0 +1,1357 @@
+@@course
+id: three
+name: 3D JavaScript
+lang: three
+icon: 3D
+color: #7B61FF
+blurb: Make real 3D worlds and games with JavaScript and three.js.
+about: **three.js** is the most popular way to make 3D on the web. Lots of real browser games use it. You write normal JavaScript, and `THREE` is already loaded for you. Do the JavaScript course first (at least up to functions and objects). Each lesson starts with the setup code ready, so you can focus on the new part.
+
+@@unit Hello 3D
+@@review
+What three things does every three.js program need?
+* A scene, a camera and a renderer
+- A cube, a light and a ball
+- A canvas, a button and a loop
+
+What does `scene.add(cube)` do?
+* Puts the cube into the world so it can be seen
+- Makes a new cube
+- Draws the cube once
+
+Why is `requestAnimationFrame(loop)` at the end of the loop?
+* So the loop runs again next frame, over and over
+- To stop the loop
+- To load three.js
+
+
+@@lesson Scene, camera, renderer
+Every 3D program has three parts:
+- the **scene**: the world that holds everything
+- the **camera**: where you look from. `PerspectiveCamera(60, ...)` sees 60° wide, like an eye
+- the **renderer**: draws what the camera sees onto a `<canvas>` on the page
+
+Then `renderer.render(scene, camera)` draws one picture.
+@@ex
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+renderer.render(scene, camera);
+@@task
+Change the sky (`scene.background`) to `"purple"`.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+renderer.render(scene, camera);
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("purple");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+renderer.render(scene, camera);
+@@check
+await new Promise(r => setTimeout(r, 400));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const scene = win.eval('typeof scene !== "undefined" ? scene : null');
+if (!scene) return 'Keep the line that makes the scene: const scene = new THREE.Scene();';
+if (!doc.querySelector('canvas')) return 'Keep document.body.appendChild(renderer.domElement) so the 3D view is on the page.';
+if (!scene.background || !scene.background.isColor || scene.background.getHexString() !== '800080') return 'Set scene.background to new THREE.Color("purple").';
+return true;
+
+@@lesson Your first cube
+Things in 3D are **meshes**. A mesh needs two parts:
+- a **geometry**: the shape (`BoxGeometry(width, height, depth)`)
+- a **material**: what it looks like (`MeshBasicMaterial` is a flat colour)
+
+Then `scene.add(mesh)` puts it in the world. The camera starts at the middle too, so move it back with `camera.position.z = 5`.
+@@ex
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.z = 5;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const geometry = new THREE.BoxGeometry(1, 1, 1);
+const material = new THREE.MeshBasicMaterial({ color: "orange" });
+const cube = new THREE.Mesh(geometry, material);
+scene.add(cube);
+
+renderer.render(scene, camera);
+@@task
+Make a red cube that is 2 wide, 1 tall and 1 deep, and add it to the scene.
+@@start
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.z = 5;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Make your cube here
+
+renderer.render(scene, camera);
+@@sol
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.z = 5;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const cube = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 1), new THREE.MeshBasicMaterial({ color: "red" }));
+scene.add(cube);
+
+renderer.render(scene, camera);
+@@check
+await new Promise(r => setTimeout(r, 400));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const scene = win.eval('typeof scene !== "undefined" ? scene : null');
+if (!scene) return 'Keep the line that makes the scene.';
+const boxes = [];
+scene.traverse(o => { if (o.isMesh && o.geometry.type === 'BoxGeometry') boxes.push(o); });
+if (!boxes.length) return 'Make a mesh with new THREE.BoxGeometry(...) and scene.add(...) it.';
+const b = boxes.find(m => m.geometry.parameters.width === 2 && m.geometry.parameters.height === 1 && m.geometry.parameters.depth === 1);
+if (!b) return 'The box should be BoxGeometry(2, 1, 1).';
+if (b.material.color.getHexString() !== 'ff0000') return 'Make the material red: { color: "red" }';
+return true;
+
+@@lesson The animation loop
+To make things move, draw a new picture over and over. `requestAnimationFrame(loop)` asks the browser to run `loop` again before the next frame, about 60 times a second.
+
+`rotation.x` and `rotation.y` spin a mesh. They use **radians**: `Math.PI` is half a turn.
+@@ex
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.z = 4;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshNormalMaterial());
+scene.add(cube);
+
+function loop() {
+  cube.rotation.x += 0.01;
+  cube.rotation.y += 0.02;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@task
+Make the cube spin around **y** only, and also move it up and down using `cube.position.y = Math.sin(time)`. Keep a `time` variable that goes up by 0.05 every frame.
+@@start
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.z = 5;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshNormalMaterial());
+scene.add(cube);
+
+let time = 0;
+function loop() {
+  // spin and bob here
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@sol
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.z = 5;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshNormalMaterial());
+scene.add(cube);
+
+let time = 0;
+function loop() {
+  time += 0.05;
+  cube.rotation.y += 0.02;
+  cube.position.y = Math.sin(time);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@code
+Math\.sin ;; Use Math.sin(time) for the up and down.
+rotation\.y ;; Spin with cube.rotation.y
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const cube = win.eval('typeof cube !== "undefined" ? cube : null');
+if (!cube) return 'Keep the cube called cube.';
+const r1 = cube.rotation.y, y1 = cube.position.y;
+await new Promise(r => setTimeout(r, 300));
+if (cube.rotation.y === r1) return 'The cube isn\'t spinning. Change cube.rotation.y inside loop.';
+if (cube.position.y === y1) return 'The cube isn\'t moving up and down. Set cube.position.y = Math.sin(time) inside loop.';
+return true;
+
+@@lesson Light and materials
+`MeshBasicMaterial` ignores light, so it looks flat. `MeshStandardMaterial` reacts to light and looks real, but it needs **lights**:
+- `HemisphereLight(sky, ground, strength)`: soft light from all around
+- `DirectionalLight(colour, strength)`: like the sun, from one direction
+
+Without a light, standard materials look black!
+@@ex
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#202030");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.z = 4;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333333, 1));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(3, 5, 2);
+scene.add(sun);
+
+const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshStandardMaterial({ color: "tomato", roughness: 0.3 }));
+scene.add(ball);
+renderer.render(scene, camera);
+@@task
+The ball is black. Add a `HemisphereLight` **and** a `DirectionalLight` (set its position) so it shows up.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#202030");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.z = 4;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshStandardMaterial({ color: "gold" }));
+scene.add(ball);
+
+// Add lights here
+
+renderer.render(scene, camera);
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#202030");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.z = 4;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshStandardMaterial({ color: "gold" }));
+scene.add(ball);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333333, 1));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(3, 5, 2);
+scene.add(sun);
+
+renderer.render(scene, camera);
+@@check
+await new Promise(r => setTimeout(r, 400));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const scene = win.eval('typeof scene !== "undefined" ? scene : null');
+if (!scene) return 'Keep the scene.';
+let hemi = false, dir = false;
+scene.traverse(o => { if (o.isHemisphereLight) hemi = true; if (o.isDirectionalLight) dir = true; });
+if (!hemi) return 'Add a THREE.HemisphereLight to the scene.';
+if (!dir) return 'Add a THREE.DirectionalLight to the scene.';
+return true;
+
+@@unit Building a world
+@@review
+In three.js, which way does y go?
+* Up
+- Towards you
+- Right
+
+A PlaneGeometry starts standing up like a wall. How do you lay it flat?
+* rotation.x = -Math.PI / 2
+- rotation.y = 90
+- position.y = 0
+
+What is a THREE.Group for?
+* Holding several meshes so they move together
+- Making groups of lights
+- Making the scene faster
+
+
+@@lesson Positions
+Every mesh has a `position` with `x` (right), `y` (**up**) and `z` (towards the camera). `mesh.position.set(x, y, z)` sets all three at once.
+
+When you make lots of meshes, a small **function** saves typing.
+@@ex
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 2, 7);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+function box(x, y, z, color) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color }));
+  m.position.set(x, y, z);
+  scene.add(m);
+  return m;
+}
+box(-2, 0, 0, "red");
+box(0, 1, 0, "lime");
+box(2, 0, -2, "blue");
+renderer.render(scene, camera);
+@@task
+Use the `box` function to make a staircase of **4** boxes going up and to the right (each one 1 higher and 1 more to the right).
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(1, 2, 8);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+function box(x, y, z, color) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color }));
+  m.position.set(x, y, z);
+  scene.add(m);
+  return m;
+}
+
+// Make the stairs here
+
+renderer.render(scene, camera);
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(1, 2, 8);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+function box(x, y, z, color) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color }));
+  m.position.set(x, y, z);
+  scene.add(m);
+  return m;
+}
+
+box(0, 0, 0, "orange");
+box(1, 1, 0, "orange");
+box(2, 2, 0, "orange");
+box(3, 3, 0, "orange");
+
+renderer.render(scene, camera);
+@@check
+await new Promise(r => setTimeout(r, 400));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const scene = win.eval('typeof scene !== "undefined" ? scene : null');
+const ms = [];
+scene.traverse(o => { if (o.isMesh) ms.push(o); });
+if (ms.length < 4) return 'Make 4 boxes.';
+ms.sort((a, b) => a.position.y - b.position.y);
+for (let i = 1; i < ms.length; i++) {
+  if (Math.abs(ms[i].position.y - ms[i - 1].position.y - 1) > 0.01 || Math.abs(ms[i].position.x - ms[i - 1].position.x - 1) > 0.01)
+    return 'Each box should be 1 higher (y) and 1 more to the right (x) than the one before.';
+}
+return true;
+
+@@lesson Ground and more shapes
+Some other shapes:
+- `SphereGeometry(radius, 32, 16)`: a ball
+- `CylinderGeometry(top, bottom, height, 24)`: a tube (top 0 makes a cone)
+- `PlaneGeometry(width, height)`: a flat sheet. It starts standing up, so `rotation.x = -Math.PI / 2` lays it down as a floor
+@@ex
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 3, 7);
+camera.lookAt(0, 0, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.7, 32, 16), new THREE.MeshStandardMaterial({ color: "white" }));
+ball.position.set(-1.5, 0.7, 0);
+scene.add(ball);
+
+const cone = new THREE.Mesh(new THREE.CylinderGeometry(0, 0.8, 2, 24), new THREE.MeshStandardMaterial({ color: "orange" }));
+cone.position.set(1.5, 1, 0);
+scene.add(cone);
+renderer.render(scene, camera);
+@@task
+Make a floor (a flat `PlaneGeometry`), and a snowman on it: two white spheres stacked, the small one on top.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 3, 7);
+camera.lookAt(0, 1, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+// floor and snowman here
+
+renderer.render(scene, camera);
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 3, 7);
+camera.lookAt(0, 1, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: "lightblue" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const white = new THREE.MeshStandardMaterial({ color: "white" });
+const bottom = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), white);
+bottom.position.y = 1;
+scene.add(bottom);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.6, 32, 16), white);
+head.position.y = 2.4;
+scene.add(head);
+
+renderer.render(scene, camera);
+@@check
+await new Promise(r => setTimeout(r, 400));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const scene = win.eval('typeof scene !== "undefined" ? scene : null');
+const ms = [];
+scene.traverse(o => { if (o.isMesh) ms.push(o); });
+const floor = ms.find(m => m.geometry.type === 'PlaneGeometry');
+if (!floor) return 'Make a floor with PlaneGeometry.';
+if (Math.abs(Math.abs(floor.rotation.x) - Math.PI / 2) > 0.01) return 'Lay the floor flat with rotation.x = -Math.PI / 2';
+const balls = ms.filter(m => m.geometry.type === 'SphereGeometry');
+if (balls.length < 2) return 'Make two spheres for the snowman.';
+balls.sort((a, b) => a.position.y - b.position.y);
+if (balls[1].geometry.parameters.radius >= balls[0].geometry.parameters.radius) return 'The top sphere should be smaller than the bottom one.';
+if (balls[1].position.y <= balls[0].position.y) return 'Put the small sphere higher up (bigger y).';
+return true;
+
+@@lesson Loops build worlds
+A `for` loop can place lots of things. `Math.random()` makes each one different, so the world looks natural.
+@@ex
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 8, 14);
+camera.lookAt(0, 0, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+for (let i = 0; i < 20; i++) {
+  const h = 1 + Math.random() * 3;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), new THREE.MeshStandardMaterial({ color: "gray" }));
+  b.position.set(Math.random() * 16 - 8, h / 2, Math.random() * 16 - 8);
+  scene.add(b);
+}
+renderer.render(scene, camera);
+@@task
+Make a forest of **10** trees with a loop. Each tree is a cone (`CylinderGeometry(0, 1, 2, 12)`, green) at a random x and z between -8 and 8.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 8, 14);
+camera.lookAt(0, 0, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+// forest here
+
+renderer.render(scene, camera);
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 8, 14);
+camera.lookAt(0, 0, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+for (let i = 0; i < 10; i++) {
+  const tree = new THREE.Mesh(new THREE.CylinderGeometry(0, 1, 2, 12), new THREE.MeshStandardMaterial({ color: "green" }));
+  tree.position.set(Math.random() * 16 - 8, 1, Math.random() * 16 - 8);
+  scene.add(tree);
+}
+
+renderer.render(scene, camera);
+@@code
+\bfor\s*\( ;; Use a for loop.
+@@check
+await new Promise(r => setTimeout(r, 400));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const scene = win.eval('typeof scene !== "undefined" ? scene : null');
+const trees = [];
+scene.traverse(o => { if (o.isMesh && o.geometry.type === 'CylinderGeometry') trees.push(o); });
+if (trees.length < 10) return 'Make 10 trees with CylinderGeometry. You have ' + trees.length + '.';
+if (trees.some(t => Math.abs(t.position.x) > 8.01 || Math.abs(t.position.z) > 8.01)) return 'Keep x and z between -8 and 8.';
+return true;
+
+@@lesson Groups
+A `THREE.Group` holds several meshes. Moving or turning the group moves everything in it, so it's how you make **characters** out of simple shapes.
+@@ex
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 2, 6);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+const robot = new THREE.Group();
+const body = new THREE.Mesh(new THREE.BoxGeometry(1, 1.4, 0.6), new THREE.MeshStandardMaterial({ color: "silver" }));
+body.position.y = 0.7;
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.6), new THREE.MeshStandardMaterial({ color: "gray" }));
+head.position.y = 1.75;
+robot.add(body, head);
+scene.add(robot);
+
+function loop() {
+  robot.rotation.y += 0.02;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@task
+Make a `player` Group with a body and a head (at least 2 meshes), add it to the scene, and make the whole group spin.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 2, 6);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+const player = new THREE.Group();
+// add a body and a head to player
+
+function loop() {
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 2, 6);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+
+const player = new THREE.Group();
+const body = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, 0.6), new THREE.MeshStandardMaterial({ color: "royalblue" }));
+body.position.y = 0.6;
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 12), new THREE.MeshStandardMaterial({ color: "peachpuff" }));
+head.position.y = 1.6;
+player.add(body, head);
+scene.add(player);
+
+function loop() {
+  player.rotation.y += 0.02;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const player = win.eval('typeof player !== "undefined" ? player : null');
+if (!player || !player.isGroup) return 'Keep const player = new THREE.Group();';
+if (player.children.filter(c => c.isMesh).length < 2) return 'Add at least 2 meshes to the player with player.add(...).';
+if (!player.parent) return 'Add the player to the scene with scene.add(player).';
+const r1 = player.rotation.y;
+await new Promise(r => setTimeout(r, 300));
+if (player.rotation.y === r1) return 'Make the group spin: player.rotation.y += 0.02 inside loop.';
+return true;
+
+@@unit Controls
+@@review
+What does `keys[e.key] = true` in a keydown listener do?
+* Remembers that the key is held down
+- Presses the key
+- Makes a new key
+
+How do phone players control a 3D game?
+* With on-screen buttons that set the same keys
+- They can't
+- By tilting only
+
+Why does the camera copy the player's position every frame?
+* So it follows the player around
+- So the player can't move
+- To make the scene brighter
+
+
+@@lesson Keyboard
+To know which keys are **held**, remember them in an object:
+- on `keydown`, set `keys[e.key] = true`
+- on `keyup`, set it back to `false`
+- in the loop, move the player if a key is held
+
+Arrow keys are called `"ArrowLeft"`, `"ArrowRight"`, `"ArrowUp"` and `"ArrowDown"`.
+
+```
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+```
+@@task
+Move the `player` with all 4 arrow keys: left/right change `x`, up/down change `z` (up is **minus** z, into the screen). Use a speed of 0.1.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 5, 8);
+camera.lookAt(0, 0, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+function loop() {
+  // move the player here
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 5, 8);
+camera.lookAt(0, 0, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const player = win.eval('typeof player !== "undefined" ? player : null');
+if (!player) return 'Keep the player.';
+const press = async (key, ms) => {
+  win.dispatchEvent(new win.KeyboardEvent('keydown', { key }));
+  await new Promise(r => setTimeout(r, ms));
+  win.dispatchEvent(new win.KeyboardEvent('keyup', { key }));
+};
+const x = player.position.x, z = player.position.z;
+await press('ArrowRight', 250);
+if (player.position.x <= x) return 'Holding the right arrow should make player.position.x bigger.';
+const x2 = player.position.x;
+await press('ArrowLeft', 250);
+if (player.position.x >= x2) return 'Holding the left arrow should make player.position.x smaller.';
+await press('ArrowUp', 250);
+if (player.position.z >= z) return 'Holding the up arrow should make player.position.z smaller (into the screen).';
+const z2 = player.position.z;
+await press('ArrowDown', 250);
+if (player.position.z <= z2) return 'Holding the down arrow should make player.position.z bigger.';
+return true;
+
+@@lesson Phone buttons
+Phones have no keyboard, so make **on-screen buttons** that set the same `keys`. `pointerdown` is when a finger touches the button, `pointerup` when it lets go. Use `position: fixed` so the buttons float over the 3D view.
+
+```
+function button(label, key, css) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.style.cssText = "position:fixed;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.3);color:white;font-size:20px;touch-action:none;" + css;
+  b.onpointerdown = () => keys[key] = true;
+  b.onpointerup = b.onpointerleave = () => keys[key] = false;
+  document.body.appendChild(b);
+}
+button("◀", "ArrowLeft", "left:10px;bottom:70px");
+button("▶", "ArrowRight", "left:122px;bottom:70px");
+```
+@@task
+Add the `button` function and make **4** arrow buttons (left, right, up, down) so the player can move on a phone.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 5, 8);
+camera.lookAt(0, 0, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+// buttons here
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 5, 8);
+camera.lookAt(0, 0, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+function button(label, key, css) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.style.cssText = "position:fixed;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.3);color:white;font-size:20px;touch-action:none;" + css;
+  b.onpointerdown = () => keys[key] = true;
+  b.onpointerup = b.onpointerleave = () => keys[key] = false;
+  document.body.appendChild(b);
+}
+button("◀", "ArrowLeft", "left:10px;bottom:70px");
+button("▶", "ArrowRight", "left:122px;bottom:70px");
+button("▲", "ArrowUp", "left:66px;bottom:126px");
+button("▼", "ArrowDown", "left:66px;bottom:14px");
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const bs = Array.from(doc.querySelectorAll('button'));
+if (bs.length < 4) return 'Make 4 buttons. You have ' + bs.length + '.';
+const player = win.eval('typeof player !== "undefined" ? player : null');
+const x = player.position.x;
+const right = bs.find(b => b.textContent.includes('▶')) || bs[1];
+right.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true }));
+await new Promise(r => setTimeout(r, 250));
+right.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true }));
+if (player.position.x <= x) return 'Holding the ▶ button should move the player right.';
+return true;
+
+@@lesson Camera follow
+In most 3D games the camera **follows** the player. Every frame, put the camera behind and above the player, then look at them:
+`camera.position.set(player.position.x, player.position.y + 4, player.position.z + 7)` then `camera.lookAt(player.position)`
+@@task
+Make the camera follow the player: 4 above and 7 behind, looking at the player.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+for (let i = 0; i < 40; i++) {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0, 1, 2, 10), new THREE.MeshStandardMaterial({ color: "darkgreen" }));
+  t.position.set(Math.random() * 60 - 30, 1, Math.random() * 60 - 30);
+  scene.add(t);
+}
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  // camera follow here
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+for (let i = 0; i < 40; i++) {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0, 1, 2, 10), new THREE.MeshStandardMaterial({ color: "darkgreen" }));
+  t.position.set(Math.random() * 60 - 30, 1, Math.random() * 60 - 30);
+  scene.add(t);
+}
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  camera.position.set(player.position.x, player.position.y + 4, player.position.z + 7);
+  camera.lookAt(player.position);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const player = win.eval('typeof player !== "undefined" ? player : null');
+const camera = win.eval('typeof camera !== "undefined" ? camera : null');
+win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight' }));
+await new Promise(r => setTimeout(r, 300));
+win.dispatchEvent(new win.KeyboardEvent('keyup', { key: 'ArrowRight' }));
+await new Promise(r => setTimeout(r, 50));
+if (Math.abs(camera.position.x - player.position.x) > 0.01) return 'The camera\'s x should be the same as the player\'s x every frame.';
+if (Math.abs(camera.position.y - player.position.y - 4) > 0.01) return 'Put the camera 4 above the player.';
+if (Math.abs(camera.position.z - player.position.z - 7) > 0.01) return 'Put the camera 7 behind the player (z + 7).';
+return true;
+
+@@unit Make a 3D game
+@@review
+What makes a jump come back down?
+* Gravity: taking a little off the up speed every frame
+- The camera
+- Setting y to 0 straight away
+
+How can you jump while moving?
+* Change y with the jump and x/z with the arrows, in the same loop
+- You have to stop first
+- Use two loops
+
+How do you check if the player touches a coin?
+* player.position.distanceTo(coin.position) is less than a small number
+- player === coin
+- coin.touching
+
+
+@@lesson Jump and gravity
+Jumping uses an up-speed, `vy`:
+- pressing jump (space) sets `vy = 0.25`, but only when standing on the ground
+- every frame `player.position.y += vy`, then `vy -= 0.012` (that's gravity)
+- if the player goes below the ground, put them back and set `vy = 0`
+
+Jumping only changes `y`, so the arrows still move you in the air.
+@@task
+Add jumping with the space bar (`" "`) using `vy` and gravity. Only let the player jump when on the ground (y is 0.5).
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+let vy = 0;
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  // jump and gravity here
+  camera.position.set(player.position.x, 4, player.position.z + 7);
+  camera.lookAt(player.position);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+let vy = 0;
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  if (keys[" "] && player.position.y <= 0.5) vy = 0.25;
+  player.position.y += vy;
+  vy -= 0.012;
+  if (player.position.y < 0.5) {
+    player.position.y = 0.5;
+    vy = 0;
+  }
+  camera.position.set(player.position.x, 4, player.position.z + 7);
+  camera.lookAt(player.position);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const player = win.eval('typeof player !== "undefined" ? player : null');
+const y0 = player.position.y;
+win.dispatchEvent(new win.KeyboardEvent('keydown', { key: ' ' }));
+win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight' }));
+await new Promise(r => setTimeout(r, 200));
+win.dispatchEvent(new win.KeyboardEvent('keyup', { key: ' ' }));
+const x1 = player.position.x;
+if (player.position.y <= y0 + 0.1) { win.dispatchEvent(new win.KeyboardEvent('keyup', { key: 'ArrowRight' })); return 'Pressing space should make the player go up.'; }
+await new Promise(r => setTimeout(r, 150));
+win.dispatchEvent(new win.KeyboardEvent('keyup', { key: 'ArrowRight' }));
+if (player.position.x <= x1) return 'The player should still move with the arrows while jumping.';
+await new Promise(r => setTimeout(r, 1800));
+if (Math.abs(player.position.y - 0.5) > 0.05) return 'The player should land back on the ground (y = 0.5). Take a bit off vy every frame, and stop at 0.5.';
+return true;
+
+@@lesson Sprint
+Sprinting is just a bigger speed while a key is held. Use `Shift` on a keyboard. Keep the speed in a variable so every direction uses it.
+@@task
+Make a `speed` variable that is 0.1, or 0.22 while `Shift` is held, and use it for all 4 arrows.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  camera.position.set(player.position.x, 4, player.position.z + 7);
+  camera.lookAt(player.position);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+function loop() {
+  const speed = keys.Shift ? 0.22 : 0.1;
+  if (keys.ArrowLeft) player.position.x -= speed;
+  if (keys.ArrowRight) player.position.x += speed;
+  if (keys.ArrowUp) player.position.z -= speed;
+  if (keys.ArrowDown) player.position.z += speed;
+  camera.position.set(player.position.x, 4, player.position.z + 7);
+  camera.lookAt(player.position);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@code
+Shift ;; Check keys.Shift for sprinting.
+\bspeed\b ;; Use a speed variable.
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const player = win.eval('typeof player !== "undefined" ? player : null');
+const hold = async (keysDown, ms) => {
+  keysDown.forEach(key => win.dispatchEvent(new win.KeyboardEvent('keydown', { key })));
+  await new Promise(r => setTimeout(r, ms));
+  keysDown.forEach(key => win.dispatchEvent(new win.KeyboardEvent('keyup', { key })));
+};
+let x = player.position.x;
+await hold(['ArrowRight'], 300);
+const walk = player.position.x - x;
+x = player.position.x;
+await hold(['Shift', 'ArrowRight'], 300);
+const run = player.position.x - x;
+if (walk <= 0) return 'The right arrow should still move the player.';
+if (run < walk * 1.6) return 'Holding Shift should make the player much faster.';
+return true;
+
+@@lesson Coins and collisions
+To collect things, check how far away they are. `a.position.distanceTo(b.position)` gives the distance. When it's small, they're touching!
+
+Keep coins in an array. When you collect one, `scene.remove(coin)` and take it out of the array.
+
+```
+const coins = [];
+for (let i = 0; i < 5; i++) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 20), new THREE.MeshStandardMaterial({ color: "gold" }));
+  c.rotation.x = Math.PI / 2;
+  c.position.set(Math.random() * 10 - 5, 1, -i * 3);
+  scene.add(c);
+  coins.push(c);
+}
+// in the loop:
+for (const c of coins.slice()) {
+  if (player.position.distanceTo(c.position) < 1) {
+    scene.remove(c);
+    coins.splice(coins.indexOf(c), 1);
+    score++;
+  }
+}
+```
+@@task
+Make 5 coins, and collect them when the player is closer than 1. Keep a `score` and show it in a `<div>` on the page.
+@@start
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const hud = document.createElement("div");
+hud.style.cssText = "position:fixed;top:10px;left:10px;color:white;font:bold 22px sans-serif;text-shadow:0 2px 4px #000";
+document.body.appendChild(hud);
+let score = 0;
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+// make the coins here
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  // collect coins here
+  hud.textContent = "Coins: " + score;
+  camera.position.set(player.position.x, 4, player.position.z + 7);
+  camera.lookAt(player.position);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "green" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const hud = document.createElement("div");
+hud.style.cssText = "position:fixed;top:10px;left:10px;color:white;font:bold 22px sans-serif;text-shadow:0 2px 4px #000";
+document.body.appendChild(hud);
+let score = 0;
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+
+const coins = [];
+for (let i = 0; i < 5; i++) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 20), new THREE.MeshStandardMaterial({ color: "gold" }));
+  c.rotation.x = Math.PI / 2;
+  c.position.set(i * 2 - 4, 0.5, -3);
+  scene.add(c);
+  coins.push(c);
+}
+
+function loop() {
+  if (keys.ArrowLeft) player.position.x -= 0.1;
+  if (keys.ArrowRight) player.position.x += 0.1;
+  if (keys.ArrowUp) player.position.z -= 0.1;
+  if (keys.ArrowDown) player.position.z += 0.1;
+  for (const c of coins.slice()) {
+    if (player.position.distanceTo(c.position) < 1) {
+      scene.remove(c);
+      coins.splice(coins.indexOf(c), 1);
+      score++;
+    }
+  }
+  hud.textContent = "Coins: " + score;
+  camera.position.set(player.position.x, 4, player.position.z + 7);
+  camera.lookAt(player.position);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@code
+distanceTo ;; Use distanceTo to see how close a coin is.
+scene\.remove ;; Take collected coins out with scene.remove(...).
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const coins = win.eval('typeof coins !== "undefined" ? coins : null');
+const player = win.eval('typeof player !== "undefined" ? player : null');
+if (!coins || !Array.isArray(coins)) return 'Keep your coins in an array called coins.';
+if (coins.length < 5) return 'Make 5 coins.';
+const before = coins.length;
+player.position.copy(coins[0].position);
+await new Promise(r => setTimeout(r, 150));
+if (coins.length !== before - 1) return 'Touching a coin should remove it from the coins array.';
+if (!/1/.test(doc.body.innerText)) return 'Show the score on the page (it should say 1 now).';
+return true;
+
+@@lesson Project: Coin Run
+Make a full 3D game that works on phones! It needs:
+- a player that moves with the arrows **and** on-screen buttons
+- **sprint** (Shift / a Run button) and **jump** (space / a Jump button) that works while moving
+- the camera following the player
+- at least 8 coins to collect, a score on screen, and a "You win!" message when they're all collected
+
+Start from your code in the earlier lessons. The buttons can set `keys["Shift"]` and `keys[" "]` just like the arrows.
+@@task
+Build **Coin Run**.
+@@start
+// Your game! Copy pieces from the earlier lessons:
+// scene + camera + renderer + lights + ground
+// player, keys, buttons (arrows + Jump + Run)
+// coins, score, camera follow, jump with gravity, sprint
+@@sol
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("skyblue");
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.5));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+sun.position.set(5, 10, 3);
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "seagreen" }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "orange" }));
+player.position.y = 0.5;
+scene.add(player);
+
+const hud = document.createElement("div");
+hud.style.cssText = "position:fixed;top:10px;left:10px;color:white;font:bold 22px sans-serif;text-shadow:0 2px 4px #000";
+document.body.appendChild(hud);
+
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+function button(label, key, css) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.style.cssText = "position:fixed;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.3);color:white;font:bold 16px sans-serif;touch-action:none;" + css;
+  b.onpointerdown = () => keys[key] = true;
+  b.onpointerup = b.onpointerleave = () => keys[key] = false;
+  document.body.appendChild(b);
+}
+button("◀", "ArrowLeft", "left:10px;bottom:70px");
+button("▶", "ArrowRight", "left:122px;bottom:70px");
+button("▲", "ArrowUp", "left:66px;bottom:126px");
+button("▼", "ArrowDown", "left:66px;bottom:14px");
+button("Jump", " ", "right:14px;bottom:40px;width:66px;height:66px");
+button("Run", "Shift", "right:90px;bottom:20px");
+
+const coins = [];
+for (let i = 0; i < 8; i++) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 20), new THREE.MeshStandardMaterial({ color: "gold" }));
+  c.rotation.x = Math.PI / 2;
+  c.position.set(Math.random() * 16 - 8, 1, -2 - Math.random() * 20);
+  scene.add(c);
+  coins.push(c);
+}
+let score = 0, vy = 0;
+
+function loop() {
+  const speed = keys.Shift ? 0.22 : 0.1;
+  if (keys.ArrowLeft) player.position.x -= speed;
+  if (keys.ArrowRight) player.position.x += speed;
+  if (keys.ArrowUp) player.position.z -= speed;
+  if (keys.ArrowDown) player.position.z += speed;
+  if (keys[" "] && player.position.y <= 0.5) vy = 0.25;
+  player.position.y += vy;
+  vy -= 0.012;
+  if (player.position.y < 0.5) { player.position.y = 0.5; vy = 0; }
+
+  for (const c of coins.slice()) {
+    c.rotation.z += 0.05;
+    if (player.position.distanceTo(c.position) < 1.1) {
+      scene.remove(c);
+      coins.splice(coins.indexOf(c), 1);
+      score++;
+    }
+  }
+  hud.textContent = coins.length ? "Coins: " + score + " / 8" : "You win! 🎉";
+
+  camera.position.set(player.position.x, player.position.y + 4, player.position.z + 7);
+  camera.lookAt(player.position);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+@@code
+distanceTo ;; Collect coins with distanceTo.
+Shift ;; Add sprinting with Shift.
+keys\[\s*" "\s*\]|keys\[\s*' '\s*\] ;; Add jumping with keys[" "].
+@@check
+await new Promise(r => setTimeout(r, 500));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+if (!doc.querySelector('canvas')) return 'Put the renderer on the page.';
+if (doc.querySelectorAll('button').length < 6) return 'Add on-screen buttons: 4 arrows, Jump and Run (6 in total).';
+const coins = win.eval('typeof coins !== "undefined" ? coins : null');
+if (!coins || coins.length < 8) return 'Make at least 8 coins in an array called coins.';
+const camera = win.eval('typeof camera !== "undefined" ? camera : null');
+const player = win.eval('typeof player !== "undefined" ? player : null');
+if (!player) return 'Call your player player.';
+const cx = camera.position.x;
+win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight' }));
+await new Promise(r => setTimeout(r, 250));
+win.dispatchEvent(new win.KeyboardEvent('keyup', { key: 'ArrowRight' }));
+if (camera.position.x === cx) return 'Make the camera follow the player.';
+return true;

@@ -1,0 +1,650 @@
+@@course
+id: lua
+name: Lua
+lang: lua
+icon: Lua
+color: #6C7CFF
+blurb: Small, fast and the base of Roblox scripting.
+about: Lua is a small, simple language used inside lots of games. Roblox uses **Luau**, which is built on Lua, so everything here helps with Roblox scripts too.
+
+@@unit First steps
+@@review
+How do you join strings in Lua?
+* ..
+- +
+- &
+
+What does `#"hello"` give?
+* 5
+- "hello"
+- 1
+
+What makes a comment in Lua?
+* --
+- //
+- #
+
+
+@@lesson Hello, Lua
+`print()` shows a message. Text goes in quotes.
+@@ex
+print("Hello, world!")
+print("Lua is used in lots of games")
+@@task
+Print exactly `Hello, Nugget!`
+@@sol
+print("Hello, Nugget!")
+
+@@lesson Comments
+- `--` makes the rest of the line a comment
+- `--[[ ... ]]` is a comment over many lines
+@@ex
+-- This is a comment
+print("This runs")
+--[[
+  This is a long comment
+  over many lines
+]]
+@@task
+Turn the second line into a comment so only `Keep me` is printed.
+@@start
+print("Keep me")
+print("Remove me")
+@@sol
+print("Keep me")
+-- print("Remove me")
+@@code
+-- ;; Use -- to make a comment.
+
+@@lesson Variables
+Make a variable with `local`. It keeps the variable inside the script or block it's in, which is safer and faster. (In Roblox you'll see `local` everywhere.)
+
+Lua has no `+=`, so write `x = x + 1`.
+@@ex
+local playerName = "Ava"
+local lives = 3
+lives = lives - 1
+print(playerName)
+print(lives)
+@@task
+Make a `local` variable `coins` set to 50. Add 25 to it, then print it.
+@@sol
+local coins = 50
+coins = coins + 25
+print(coins)
+@@code
+local\s+coins ;; Make coins with local.
+
+@@lesson Math
+- `+ - * /` as normal (`/` always gives a decimal)
+- `//` divides and drops the decimal part
+- `%` is the remainder
+- `^` is power
+@@ex
+print(7 / 2)
+print(7 // 2)
+print(7 % 2)
+print(2 ^ 3)
+@@task
+Share 50 sweets between 6 friends. Print how many each gets (with `//`) and how many are left over (with `%`).
+@@sol
+print(50 // 6)
+print(50 % 6)
+@@code
+// ;; Use //
+% ;; Use %
+
+@@lesson Strings
+- Join strings with `..` (two dots)
+- `#text` gives the length
+- `string.upper(text)` or `text:upper()` for capitals
+@@ex
+local word = "Roblox"
+print("I play " .. word)
+print(#word)
+print(word:upper())
+@@task
+Join `"Code"`, a space and `"Ninja"` with `..` and print it. Then print the length of `"Roblox"` using `#`.
+@@sol
+print("Code" .. " " .. "Ninja")
+print(#"Roblox")
+@@code
+\.\. ;; Join with ..
+# ;; Use # for the length.
+
+@@unit Decisions and loops
+@@review
+Which means "not equal" in Lua?
+* ~=
+- !=
+- <>
+
+What does `for i = 1, 3 do` loop through?
+* 1, 2, 3
+- 1, 2
+- 0, 1, 2, 3
+
+What is special about `repeat ... until`?
+* It always runs at least once
+- It never stops
+- It only works with tables
+
+
+@@lesson If, elseif, else
+Lua uses `then` to start the block and `end` to finish it.
+@@ex
+local hp = 40
+if hp > 50 then
+  print("Healthy")
+elseif hp > 0 then
+  print("Hurt")
+else
+  print("Game over")
+end
+@@task
+Print the grade for `score`: 90+ is `A`, 70+ is `B`, 50+ is `C`, otherwise `F`.
+@@start
+local score = 72
+@@sol
+local score = 72
+if score >= 90 then
+  print("A")
+elseif score >= 70 then
+  print("B")
+elseif score >= 50 then
+  print("C")
+else
+  print("F")
+end
+@@code
+elseif ;; Use elseif.
+@@quiz
+How do you end an if block in Lua?
+- }
+* end
+- fi
+
+@@lesson And, or, not
+- `==` equal, and **`~=` means not equal** (not `!=`!)
+- `and`, `or`, `not` combine conditions
+@@ex
+local age = 13
+local hasTicket = true
+if age >= 12 and hasTicket then
+  print("You can ride")
+end
+print(5 ~= 3)
+@@task
+If `hasKey` and `doorLocked` are both true, print `You can unlock the door`. Then if `weather` is not equal to `"rain"`, print `Go outside`.
+@@start
+local hasKey = true
+local doorLocked = true
+local weather = "sunny"
+@@sol
+local hasKey = true
+local doorLocked = true
+local weather = "sunny"
+if hasKey and doorLocked then
+  print("You can unlock the door")
+end
+if weather ~= "rain" then
+  print("Go outside")
+end
+@@code
+\band\b ;; Use and.
+~= ;; Use ~= for not equal.
+
+@@lesson While loops
+`while condition do ... end` repeats as long as the condition is true.
+@@ex
+local fuel = 3
+while fuel > 0 do
+  print("Flying, fuel " .. fuel)
+  fuel = fuel - 1
+end
+print("Landed")
+@@task
+Start with `n = 1`. While `n` is less than 100, print `n` and then double it.
+@@start
+local n = 1
+@@sol
+local n = 1
+while n < 100 do
+  print(n)
+  n = n * 2
+end
+@@code
+while ;; Use a while loop.
+
+@@lesson For loops
+A numeric `for` counts for you:
+
+```
+for i = start, finish, step do
+  ...
+end
+```
+
+The step is optional (it's 1 if you leave it out), and the finish number is included.
+@@ex
+for i = 1, 3 do
+  print("Lap " .. i)
+end
+for i = 10, 0, -5 do
+  print(i)
+end
+@@task
+Use a for loop to print the even numbers from 2 to 10.
+@@sol
+for i = 2, 10, 2 do
+  print(i)
+end
+@@code
+for\s+\w+\s*= ;; Use a numeric for loop.
+
+@@lesson Repeat until
+`repeat ... until condition` always runs at least once, and stops when the condition becomes true.
+@@ex
+local tries = 0
+repeat
+  tries = tries + 1
+  print("Try " .. tries)
+until tries == 3
+@@task
+Count down from 5 to 1 with `repeat ... until`, then print `Liftoff!`
+@@start
+local n = 5
+@@sol
+local n = 5
+repeat
+  print(n)
+  n = n - 1
+until n == 0
+print("Liftoff!")
+@@code
+repeat ;; Use repeat.
+until ;; Use until.
+
+@@unit Functions and tables
+@@review
+What is the first index of a Lua list?
+* 1
+- 0
+- -1
+
+Which walks through a list in order?
+* ipairs
+- pairs
+- each
+
+Can a Lua function return more than one value?
+* Yes
+- No
+
+
+@@lesson Functions
+Make a function with `function name(params) ... end`. Like variables, it's good to make them `local`.
+@@ex
+local function greet(name)
+  print("Hi " .. name .. "!")
+end
+greet("Mia")
+greet("Leo")
+@@task
+Write a function `cheer(name)` that prints `Go, NAME!`. Call it with `"Mia"` then `"Leo"`.
+@@sol
+local function cheer(name)
+  print("Go, " .. name .. "!")
+end
+cheer("Mia")
+cheer("Leo")
+@@code
+function\s+cheer ;; Make a function called cheer.
+
+@@lesson Return values
+`return` sends values back. A cool Lua trick: a function can return **more than one** value!
+@@ex
+local function minMax(a, b)
+  if a < b then
+    return a, b
+  end
+  return b, a
+end
+local low, high = minMax(9, 4)
+print(low, high)
+@@task
+Write `square(n)` that returns `n * n`. Print `square(4)` and `square(9)`.
+@@sol
+local function square(n)
+  return n * n
+end
+print(square(4))
+print(square(9))
+@@code
+return ;; Use return.
+
+@@lesson Tables as lists
+A **table** is Lua's one data structure for everything. As a list:
+
+- `{"a", "b", "c"}` makes it
+- **Lua counts from 1**, so `list[1]` is the first item
+- `#list` is how many items
+- `table.insert(list, x)` adds to the end
+@@ex
+local colors = {"red", "green", "blue"}
+print(colors[1])
+print(#colors)
+table.insert(colors, "pink")
+print(colors[#colors])
+@@task
+Print the first fruit, the last fruit (using `#fruits`) and how many fruits there are.
+@@start
+local fruits = {"apple", "banana", "cherry"}
+@@sol
+local fruits = {"apple", "banana", "cherry"}
+print(fruits[1])
+print(fruits[#fruits])
+print(#fruits)
+@@code
+\[#fruits\] ;; Use fruits[#fruits] for the last one.
+@@quiz
+In Lua, what is the index of the first item in a list?
+- 0
+* 1
+- -1
+
+@@lesson Looping with ipairs
+`ipairs` walks through a list in order and gives you the index and the value.
+@@ex
+local pets = {"cat", "dog", "fish"}
+for i, pet in ipairs(pets) do
+  print(i .. ": " .. pet)
+end
+@@task
+Add up all the scores with an `ipairs` loop and print the total.
+@@start
+local scores = {4, 8, 15, 16, 23, 42}
+local total = 0
+@@sol
+local scores = {4, 8, 15, 16, 23, 42}
+local total = 0
+for _, s in ipairs(scores) do
+  total = total + s
+end
+print(total)
+@@code
+ipairs ;; Use ipairs.
+@@hint
+`_` is a normal variable name that people use when they don't need the value (here, the index).
+
+@@lesson Tables with keys
+Tables can also store values under names, like an object or dictionary. This is how Roblox stores lots of things.
+@@ex
+local pet = {name = "Biscuit", age = 3}
+print(pet.name)
+pet.age = pet.age + 1
+print(pet.name .. " is " .. pet.age)
+@@task
+Make a table `player` with `name` "Zed" and `hp` 100. Take 30 off `player.hp`, then print `Zed has 70 hp` using the table.
+@@sol
+local player = {name = "Zed", hp = 100}
+player.hp = player.hp - 30
+print(player.name .. " has " .. player.hp .. " hp")
+@@code
+player\s*=\s*\{ ;; Make player a table with { }.
+player\.hp ;; Use player.hp
+
+@@lesson Lists of tables
+Put tables inside a list to store many players or items.
+@@ex
+local items = {
+  {name = "Sword", price = 50},
+  {name = "Apple", price = 2},
+}
+for _, item in ipairs(items) do
+  print(item.name .. " costs " .. item.price)
+end
+@@task
+Print the name of every player with more than 2 goals.
+@@start
+local team = {
+  {name = "Ana", goals = 3},
+  {name = "Ben", goals = 5},
+  {name = "Cy", goals = 1},
+}
+@@sol
+local team = {
+  {name = "Ana", goals = 3},
+  {name = "Ben", goals = 5},
+  {name = "Cy", goals = 1},
+}
+for _, p in ipairs(team) do
+  if p.goals > 2 then
+    print(p.name)
+  end
+end
+
+@@unit Extras
+@@review
+What does `%d` mean in `string.format`?
+* A whole number
+- A decimal
+- Text
+
+What does `io.read()` give you?
+* A string
+- A number
+- A table
+
+
+@@lesson string.format
+`string.format` builds text from a pattern:
+
+- `%s` puts in text
+- `%d` a whole number
+- `%.2f` a decimal with 2 places
+@@ex
+print(string.format("%s has %d coins", "Ava", 120))
+print(string.format("Pi is about %.2f", math.pi))
+@@task
+Use `string.format` to print `Zed has 70 hp` with the variables.
+@@start
+local name = "Zed"
+local hp = 70
+@@sol
+local name = "Zed"
+local hp = 70
+print(string.format("%s has %d hp", name, hp))
+@@code
+string\.format|:format ;; Use string.format.
+
+@@lesson Reading input
+`io.read()` reads a line the user types. In this app it reads from the **Input** box. Use `tonumber()` to turn text into a number.
+@@ex
+local name = io.read()
+print("Hi " .. name)
+@@task
+Read two numbers (one per line) and print their sum.
+@@stdin
+7
+5
+@@sol
+local a = tonumber(io.read())
+local b = tonumber(io.read())
+print(a + b)
+@@code
+io\.read ;; Use io.read()
+
+@@lesson Project: FizzBuzz
+Count from 1 to 15. Print `FizzBuzz` if the number divides by 3 and 5, `Fizz` if it divides by 3, `Buzz` if it divides by 5, otherwise the number.
+@@task
+Write FizzBuzz for 1 to 15.
+@@sol
+for i = 1, 15 do
+  if i % 15 == 0 then
+    print("FizzBuzz")
+  elseif i % 3 == 0 then
+    print("Fizz")
+  elseif i % 5 == 0 then
+    print("Buzz")
+  else
+    print(i)
+  end
+end
+@@code
+for|while ;; Use a loop.
+
+@@unit Level up
+@@review
+What does `text:sub(2, 2)` give for "cat"?
+* "a"
+- "c"
+- "at"
+
+What does `table.concat({"a", "b"}, ", ")` give?
+* "a, b"
+- "ab"
+- {"a, b"}
+
+What is a closure?
+* A function that remembers the variables around it
+- A way to end a loop
+- A closed table
+
+
+@@lesson Looping through strings
+`text:sub(i, i)` gets the letter at position `i` (Lua counts from 1). Loop from 1 to `#text` to visit every letter.
+@@ex
+local word = "hey"
+for i = 1, #word do
+  print(word:sub(i, i))
+end
+@@task
+Count how many vowels (a, e, i, o, u) are in `text` and print the number.
+@@start
+local text = "programming is fun"
+@@sol
+local text = "programming is fun"
+local count = 0
+for i = 1, #text do
+  local ch = text:sub(i, i)
+  if ("aeiou"):find(ch, 1, true) then
+    count = count + 1
+  end
+end
+print(count)
+@@code
+sub ;; Use text:sub(i, i) to get each letter.
+@@hint
+`("aeiou"):find(ch, 1, true)` finds `ch` in "aeiou", or gives nil if it isn't a vowel.
+
+@@lesson Find and replace
+- `text:find("x")` gives the position where it's found, or `nil`
+- `text:gsub("old", "new")` replaces every match
+- `text:rep(3)` repeats it
+@@ex
+local s = "I like cats and cats"
+print(s:find("cats"))
+local new = s:gsub("cats", "dogs")
+print(new)
+print(("ha"):rep(3))
+@@task
+Replace every `bad` in `msg` with `***` and print the result.
+@@start
+local msg = "this is bad, really bad"
+@@sol
+local msg = "this is bad, really bad"
+local clean = msg:gsub("bad", "***")
+print(clean)
+@@code
+gsub ;; Use gsub.
+@@hint
+`gsub` returns two things (the new text and how many it changed). Save it in one variable first so only the text prints.
+
+@@lesson Sorting tables
+- `table.sort(list)` sorts a list in place (smallest first)
+- give it a function to change the order: `table.sort(list, function(a, b) return a > b end)` is biggest first
+- `table.concat(list, ", ")` joins a list into one string
+@@ex
+local names = {"Leo", "Ava", "Mia"}
+table.sort(names)
+print(table.concat(names, ", "))
+@@task
+Sort `scores` from biggest to smallest and print them joined with `, `.
+@@start
+local scores = {40, 100, 1, 5, 25}
+@@sol
+local scores = {40, 100, 1, 5, 25}
+table.sort(scores, function(a, b) return a > b end)
+print(table.concat(scores, ", "))
+@@code
+table\.sort ;; Use table.sort.
+table\.concat ;; Use table.concat.
+
+@@lesson Closures
+A function can make and return another function. The inner function **remembers** the variables around it. This is called a **closure**.
+@@ex
+local function makeCounter()
+  local count = 0
+  return function()
+    count = count + 1
+    return count
+  end
+end
+local nextId = makeCounter()
+print(nextId())
+print(nextId())
+@@task
+Write `makeAdder(n)` that returns a function adding `n` to its argument. Make `addFive = makeAdder(5)` and print `addFive(10)` and `addFive(1)`.
+@@sol
+local function makeAdder(n)
+  return function(x)
+    return x + n
+  end
+end
+local addFive = makeAdder(5)
+print(addFive(10))
+print(addFive(1))
+@@code
+makeAdder ;; Make a function called makeAdder.
+
+@@lesson Random numbers
+`math.random(1, 6)` gives a random whole number from 1 to 6. `math.floor`, `math.max` and `math.min` are useful too.
+@@ex
+print(math.random(1, 6))
+print(math.floor(4.7))
+print(math.max(3, 9, 2))
+@@task
+Print 5 dice rolls (random whole numbers from 1 to 6), one per line.
+@@sol
+for i = 1, 5 do
+  print(math.random(1, 6))
+end
+@@code
+math\.random ;; Use math.random.
+@@check
+const nums = out.trim().split('\n').map(s => s.trim());
+if (nums.length !== 5) return 'Print exactly 5 rolls, one per line.';
+for (const n of nums) if (!/^[1-6]$/.test(n)) return 'Each roll should be a whole number from 1 to 6.';
+return true;
+
+@@lesson Project: inventory
+Time to build a little game system! Store items as a table of `name = count`, and write functions to change it.
+@@task
+Write `addItem(name, amount)` that adds to `inventory[name]` (starting from 0 if it's not there yet). Add 3 `apple`, then 2 more `apple`, then 1 `sword`. Print `apple: 5` and `sword: 1`.
+@@start
+local inventory = {}
+@@sol
+local inventory = {}
+local function addItem(name, amount)
+  inventory[name] = (inventory[name] or 0) + amount
+end
+addItem("apple", 3)
+addItem("apple", 2)
+addItem("sword", 1)
+print("apple: " .. inventory.apple)
+print("sword: " .. inventory.sword)
+@@code
+function\s+addItem ;; Write a function called addItem.
+@@hint
+`(inventory[name] or 0)` gives 0 when the item isn't there yet.

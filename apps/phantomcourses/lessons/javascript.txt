@@ -1,0 +1,1520 @@
+@@course
+id: js
+name: JavaScript
+lang: js
+icon: JS
+color: #F7DF1E
+blurb: The language of the web. Makes pages and games come alive.
+about: JavaScript runs in every web browser. It's what makes buttons work, games move and websites react. Each lesson explains one idea, shows an example, then gives you a challenge to solve.
+
+@@unit First steps
+@@review
+What does `console.log(2 + 3)` print?
+* 5
+- 2 + 3
+- 23
+
+Which line is a comment?
+* // this is ignored
+- # this is ignored
+- -- this is ignored
+
+What does `"Hi" + "!"` give?
+* "Hi!"
+- "Hi !"
+- An error
+
+What's the difference between `let` and `const`?
+* A const variable can't be given a new value
+- const is only for text
+- There is no difference
+
+
+@@lesson Hello, world
+Every program needs a way to show things. In JavaScript you print a message with `console.log()`.
+
+Put your text inside quotes. Text in quotes is called a **string**. Each `console.log` prints one line.
+@@ex
+console.log("Hello, world!");
+console.log("I am learning JavaScript");
+@@task
+Print exactly `Hello, Nugget!`
+@@sol
+console.log("Hello, Nugget!");
+@@hint
+Write `console.log("...")` and put the message between the quotes.
+@@quiz
+What does `console.log()` do?
+* Shows a message in the output
+- Deletes your code
+- Makes a new file
+> It prints whatever you give it.
+
+@@lesson Comments
+A **comment** is a note for humans. JavaScript skips it completely.
+
+- `//` makes the rest of the line a comment
+- `/* ... */` can cover many lines
+
+Comments are also handy for switching a line off without deleting it.
+@@ex
+// This line is a comment, it does nothing
+console.log("This runs");
+/* This is a
+   longer comment */
+@@task
+Two lines print right now. Turn the second line into a comment so only `Keep me` is printed.
+@@start
+console.log("Keep me");
+console.log("Remove me");
+@@sol
+console.log("Keep me");
+// console.log("Remove me");
+@@code
+\/\/ ;; Use // to turn the line into a comment.
+
+@@lesson Numbers and math
+JavaScript is a great calculator. You don't need quotes around numbers.
+
+- `+` add, `-` subtract
+- `*` multiply, `/` divide
+- `%` remainder (what's left over after dividing)
+- `**` power, so `2 ** 3` is 8
+
+Multiplying and dividing happen before adding and subtracting, just like in maths. Use `( )` to change the order.
+
+**What's `%`?** It gives what's **left over** after dividing. `7 % 3` is `1`, because 7 ÷ 3 is 2 with 1 left over. `10 % 5` is `0`, because nothing is left. It's super handy: `n % 2 === 0` checks if a number is even.
+@@ex
+console.log(5 + 3);
+console.log(10 / 4);
+console.log(17 % 5);
+console.log((2 + 3) * 4);
+@@task
+A pizza has 8 slices. 3 friends each eat 2 slices. Print how many slices are left, using math in your code (`8 - 3 * 2`).
+@@sol
+console.log(8 - 3 * 2);
+@@code
+\* ;; Work it out with * in your code instead of typing the answer.
+@@quiz
+What is `7 % 3`?
+- 2.33
+* 1
+- 21
+> 7 divided by 3 is 2 with 1 left over.
+
+@@lesson Strings
+Strings are pieces of text. You can use double quotes `"hi"` or single quotes `'hi'`.
+
+- Join strings together with `+`
+- Get the number of characters with `.length`
+@@ex
+console.log("Super" + "man");
+console.log("Hello" + " " + "there");
+console.log("banana".length);
+@@task
+Join `"Code"` and `"Ninja"` with a space between them and print it. Then print the length of `"JavaScript"`.
+@@sol
+console.log("Code" + " " + "Ninja");
+console.log("JavaScript".length);
+@@code
+\+ ;; Use + to join the strings.
+\.length ;; Use .length to count the characters.
+
+@@lesson Variables
+A **variable** is a box with a name that stores a value.
+
+- `let` makes a variable you can change later
+- `const` makes one that can never change
+
+Use `=` to put a value in. To change a `let` variable, assign it again.
+@@ex
+let score = 0;
+score = score + 10;
+const player = "Ava";
+console.log(player);
+console.log(score);
+@@task
+Make a variable `coins` with `let`, set to 50. Add 25 to it, then print `coins`.
+@@sol
+let coins = 50;
+coins = coins + 25;
+console.log(coins);
+@@code
+let\s+coins ;; Create coins with let.
+@@hint
+`coins = coins + 25;` or the short version `coins += 25;`
+
+@@unit Working with values
+@@review
+What does `"cat".toUpperCase()` give?
+* "CAT"
+- "Cat"
+- "cat"
+
+What is `5 === "5"`?
+* false
+- true
+- An error
+
+With `const age = 10`, what runs in `if (age > 12) {A} else if (age > 8) {B} else {C}`?
+* B
+- A
+- C
+- Nothing runs
+> 10 isn't more than 12, but it is more than 8. With an else at the end, one block always runs.
+
+What is `!true && true`?
+* false
+- true
+
+
+@@lesson Template literals
+Joining lots of strings with `+` gets messy. A **template literal** uses **backticks** instead of quotes (look for the key on the symbol bar), and you drop values in with `${ }`.
+@@ex
+const pet = "Biscuit";
+const age = 3;
+console.log(`${pet} is ${age} years old`);
+console.log(`Next year ${pet} will be ${age + 1}`);
+@@task
+Use a template literal to print `Ava is on level 7` using the two variables.
+@@start
+const player = "Ava";
+const level = 7;
+@@sol
+const player = "Ava";
+const level = 7;
+console.log(`${player} is on level ${level}`);
+@@code
+`[^`]*\$\{ ;; Use a template literal with backticks and ${ }.
+
+@@lesson String methods
+Strings come with built-in tools called **methods**. You use them with a dot.
+
+- `.toUpperCase()` and `.toLowerCase()`
+- `.includes("x")` gives `true` or `false`
+- `.slice(start, end)` cuts out part of the string
+- `.replace("old", "new")`
+@@ex
+const word = "pineapple";
+console.log(word.toUpperCase());
+console.log(word.includes("apple"));
+console.log(word.slice(0, 4));
+console.log(word.replace("pine", "crab"));
+@@task
+Print the word `nugget` in capitals, then print whether it includes `gg`.
+@@start
+const word = "nugget";
+@@sol
+const word = "nugget";
+console.log(word.toUpperCase());
+console.log(word.includes("gg"));
+@@code
+toUpperCase ;; Use .toUpperCase()
+includes ;; Use .includes("gg")
+
+@@lesson Booleans and comparing
+A **boolean** is either `true` or `false`. You get one when you compare things:
+
+- `===` equal, `!==` not equal
+- `>` bigger, `<` smaller, `>=` and `<=`
+
+Always use three equals signs `===` to compare in JavaScript.
+@@ex
+console.log(5 > 3);
+console.log(2 === 2);
+console.log("cat" === "dog");
+console.log(10 <= 9);
+@@task
+Using `a` and `b`, print three lines: whether `a` is smaller than `b`, whether they are equal, and whether they are not equal.
+@@start
+const a = 10;
+const b = 20;
+@@sol
+const a = 10;
+const b = 20;
+console.log(a < b);
+console.log(a === b);
+console.log(a !== b);
+@@code
+a\s*<\s*b ;; Compare with a < b
+===  ;; Use === to check equal
+!== ;; Use !== to check not equal
+
+@@lesson If and else
+`if` runs code only when something is true. `else` runs when it's false.
+
+```
+if (condition) {
+  // runs when true
+} else {
+  // runs when false
+}
+```
+@@ex
+const hp = 0;
+if (hp > 0) {
+  console.log("Still alive");
+} else {
+  console.log("Game over");
+}
+@@task
+If `temp` is more than 25, print `Hot`. Otherwise print `Cold`.
+@@start
+const temp = 30;
+@@sol
+const temp = 30;
+if (temp > 25) {
+  console.log("Hot");
+} else {
+  console.log("Cold");
+}
+@@code
+if\s*\( ;; Use an if statement.
+else ;; Add an else part.
+
+@@lesson Else if
+Need more than two choices? Chain them with `else if`. JavaScript checks each one from the top and runs the first that's true.
+@@ex
+const speed = 70;
+if (speed > 100) {
+  console.log("Way too fast");
+} else if (speed > 60) {
+  console.log("A bit fast");
+} else {
+  console.log("Fine");
+}
+@@task
+Print the grade for `score`: 90 or more is `A`, 70 or more is `B`, 50 or more is `C`, anything else is `F`.
+@@start
+const score = 72;
+@@sol
+const score = 72;
+if (score >= 90) {
+  console.log("A");
+} else if (score >= 70) {
+  console.log("B");
+} else if (score >= 50) {
+  console.log("C");
+} else {
+  console.log("F");
+}
+@@code
+else\s+if ;; Use else if for the middle grades.
+
+@@lesson And, or, not
+Combine conditions:
+
+- `&&` means AND: both sides must be true
+- `||` means OR: at least one side must be true
+- `!` means NOT: flips true and false
+@@ex
+const age = 13;
+const hasTicket = true;
+if (age >= 12 && hasTicket) {
+  console.log("You can ride");
+}
+const isWeekend = false;
+if (!isWeekend) {
+  console.log("School today");
+}
+@@task
+If `hasKey` AND `doorLocked` are both true, print `You can unlock the door`. Then, if it is NOT `isRaining`, print `Go outside`.
+@@start
+const hasKey = true;
+const doorLocked = true;
+const isRaining = false;
+@@sol
+const hasKey = true;
+const doorLocked = true;
+const isRaining = false;
+if (hasKey && doorLocked) {
+  console.log("You can unlock the door");
+}
+if (!isRaining) {
+  console.log("Go outside");
+}
+@@code
+&& ;; Use && for AND.
+!isRaining ;; Use !isRaining for NOT.
+@@quiz
+What is `true || false`?
+* true
+- false
+> OR only needs one side to be true.
+
+@@unit Loops
+@@review
+How many times does `for (let i = 0; i < 3; i++)` loop?
+* 3
+- 2
+- 4
+
+What does `break` do inside a loop?
+* Stops the loop completely
+- Skips to the next round
+- Restarts the loop
+
+What can go wrong with a while loop?
+* It can run forever if the condition never becomes false
+- It can only run once
+- It can't use numbers
+
+
+@@lesson For loops
+A **loop** repeats code. A `for` loop has three parts:
+
+```
+for (start; keep going while; step) { ... }
+```
+
+`i++` means "add 1 to i".
+@@ex
+for (let i = 1; i <= 5; i++) {
+  console.log("Lap " + i);
+}
+@@task
+Use a for loop to print the even numbers from 2 to 10, each on its own line.
+@@sol
+for (let i = 2; i <= 10; i += 2) {
+  console.log(i);
+}
+@@code
+for\s*\( ;; Use a for loop.
+@@hint
+Start at 2 and add 2 each time: `i += 2`.
+
+@@lesson While loops
+A `while` loop keeps going as long as its condition is true. Make sure something changes inside it, or it will never stop!
+@@ex
+let fuel = 3;
+while (fuel > 0) {
+  console.log("Flying... fuel " + fuel);
+  fuel--;
+}
+console.log("Landed");
+@@task
+Start with `n = 1`. While `n` is less than 100, print `n` and then double it. (You should see 1, 2, 4 ... 64.)
+@@start
+let n = 1;
+@@sol
+let n = 1;
+while (n < 100) {
+  console.log(n);
+  n = n * 2;
+}
+@@code
+while\s*\( ;; Use a while loop.
+
+@@lesson Break and continue
+Inside a loop:
+
+- `continue` skips to the next round
+- `break` stops the loop completely
+@@ex
+for (let i = 1; i <= 6; i++) {
+  if (i === 2) continue;
+  if (i === 5) break;
+  console.log(i);
+}
+@@task
+Loop from 1 to 10. Skip 3 with `continue`, and stop the loop when you reach 8 with `break` (8 shouldn't print).
+@@sol
+for (let i = 1; i <= 10; i++) {
+  if (i === 3) continue;
+  if (i === 8) break;
+  console.log(i);
+}
+@@code
+continue ;; Use continue to skip 3.
+break ;; Use break to stop at 8.
+
+@@unit Functions
+@@review
+What does `return` do?
+* Sends a value back out of the function
+- Prints a value
+- Restarts the function
+
+Which is an arrow function?
+* const add = (a, b) => a + b;
+- function => add(a, b)
+- const add = function a + b;
+
+In `function greet(name) {...}`, what is `name`?
+* A parameter
+- A return value
+- A loop
+
+
+@@lesson Functions
+A **function** is a named chunk of code you can run whenever you want. You give it **parameters** (inputs) in the brackets.
+@@ex
+function greet(name) {
+  console.log("Hi " + name + "!");
+}
+greet("Mia");
+greet("Leo");
+@@task
+Write a function `cheer(name)` that prints `Go, NAME!`. Call it with `"Mia"` and then `"Leo"`.
+@@sol
+function cheer(name) {
+  console.log("Go, " + name + "!");
+}
+cheer("Mia");
+cheer("Leo");
+@@code
+function\s+cheer ;; Make a function called cheer.
+
+@@lesson Return values
+`return` sends a value back out of a function, so you can store it or print it.
+@@ex
+function add(a, b) {
+  return a + b;
+}
+const total = add(4, 6);
+console.log(total);
+console.log(add(1, 2) * 10);
+@@task
+Write `square(n)` that returns `n * n`. Print `square(4)` and `square(9)`.
+@@sol
+function square(n) {
+  return n * n;
+}
+console.log(square(4));
+console.log(square(9));
+@@code
+return ;; Use return to give back the answer.
+square\s*\(\s*4\s*\) ;; Call square(4).
+
+@@lesson Arrow functions
+Arrow functions are a shorter way to write functions. If the body is just one value, it is returned automatically.
+@@ex
+const triple = (n) => n * 3;
+const sayHi = () => console.log("Hi!");
+console.log(triple(5));
+sayHi();
+@@task
+Make an arrow function `double` that returns a number times 2. Print `double(21)`.
+@@sol
+const double = (n) => n * 2;
+console.log(double(21));
+@@code
+=> ;; Use an arrow function with =>
+@@quiz
+What does `((x) => x + 1)(4)` give?
+- 4
+* 5
+- x + 1
+
+@@unit Arrays
+@@review
+What is `["a", "b", "c"][1]`?
+* "b"
+- "a"
+- "c"
+
+What does `.push(x)` do?
+* Adds x to the end of the array
+- Removes the last item
+- Adds x to the start
+
+What does `[1, 2, 3].map(n => n * 2)` give?
+* [2, 4, 6]
+- [1, 2, 3, 1, 2, 3]
+- 12
+
+What does `.filter()` do?
+* Keeps only the items that pass a test
+- Changes every item
+- Sorts the array
+
+
+@@lesson Arrays
+An **array** is a list of values in square brackets. Each item has a position number called an **index**, and counting starts at **0**.
+
+- `list[0]` is the first item
+- `list.length` is how many items there are
+- `list[list.length - 1]` is the last item
+@@ex
+const colors = ["red", "green", "blue"];
+console.log(colors[0]);
+console.log(colors[2]);
+console.log(colors.length);
+@@task
+Print the first fruit, then the last fruit (use `fruits.length - 1`), then how many fruits there are.
+@@start
+const fruits = ["apple", "banana", "cherry"];
+@@sol
+const fruits = ["apple", "banana", "cherry"];
+console.log(fruits[0]);
+console.log(fruits[fruits.length - 1]);
+console.log(fruits.length);
+@@code
+length\s*-\s*1 ;; Use fruits.length - 1 for the last item.
+
+@@lesson Array methods
+Change arrays with methods:
+
+- `.push(x)` adds to the end
+- `.pop()` removes the last item and gives it back
+- `.includes(x)` checks if it's there
+- `.join(", ")` turns the array into one string
+@@ex
+const team = ["Ana", "Ben"];
+team.push("Cy");
+console.log(team.join(" & "));
+console.log(team.includes("Ben"));
+@@task
+Push `"potion"` into `bag`, then print `bag.join(", ")`. Then `pop()` the last item and print what was removed.
+@@start
+const bag = ["sword", "shield"];
+@@sol
+const bag = ["sword", "shield"];
+bag.push("potion");
+console.log(bag.join(", "));
+const removed = bag.pop();
+console.log(removed);
+@@code
+push ;; Use .push()
+pop ;; Use .pop()
+
+@@lesson Looping through arrays
+`for...of` gives you each item of an array, one at a time.
+@@ex
+const pets = ["cat", "dog", "fish"];
+for (const pet of pets) {
+  console.log("I like my " + pet);
+}
+@@task
+Use `for...of` to add up all the scores, then print the total.
+@@start
+const scores = [4, 8, 15, 16, 23, 42];
+let total = 0;
+@@sol
+const scores = [4, 8, 15, 16, 23, 42];
+let total = 0;
+for (const s of scores) {
+  total += s;
+}
+console.log(total);
+@@code
+for\s*\(\s*(const|let)\s+\w+\s+of ;; Use a for...of loop.
+
+@@lesson Map and filter
+Two super useful array methods:
+
+- `.map(fn)` makes a new array by changing every item
+- `.filter(fn)` makes a new array with only the items that pass a test
+@@ex
+const nums = [1, 2, 3, 4];
+console.log(nums.map(n => n * 100));
+console.log(nums.filter(n => n > 2));
+@@task
+Keep only the even numbers with `filter`, then multiply each by 10 with `map`. Print the new array.
+@@start
+const nums = [1, 2, 3, 4, 5, 6];
+@@sol
+const nums = [1, 2, 3, 4, 5, 6];
+const result = nums.filter(n => n % 2 === 0).map(n => n * 10);
+console.log(result);
+@@code
+filter ;; Use .filter()
+map ;; Use .map()
+@@hint
+A number is even when `n % 2 === 0`.
+
+@@unit Objects
+@@review
+With `const pet = { name: "Rex" }`, how do you read the name?
+* pet.name
+- pet[name]
+- name.pet
+
+Inside an object's method, what does `this` mean?
+* The object the method belongs to
+- The whole program
+- The last variable you made
+
+What is a key?
+* The name of a value inside an object
+- A password
+- A kind of loop
+
+
+@@lesson Objects
+An **object** groups related values together using names called **keys**.
+
+```
+const pet = { name: "Biscuit", age: 3 };
+```
+
+Read or change a value with a dot: `pet.name`, `pet.age = 4`.
+@@ex
+const pet = { name: "Biscuit", type: "cat", age: 3 };
+console.log(pet.name);
+pet.age = 4;
+console.log(`${pet.name} is now ${pet.age}`);
+@@task
+Make an object `player` with `name` "Zed" and `hp` 100. Take 30 away from `player.hp`, then print `Zed has 70 hp` using the object's values.
+@@sol
+const player = { name: "Zed", hp: 100 };
+player.hp -= 30;
+console.log(`${player.name} has ${player.hp} hp`);
+@@code
+player\s*=\s*\{ ;; Make player an object with { }.
+player\.hp ;; Use player.hp
+
+@@lesson Methods and this
+Objects can hold functions too. These are called **methods**. Inside a method, `this` means "the object I belong to".
+@@ex
+const dog = {
+  name: "Rex",
+  speak() {
+    console.log(this.name + " says woof");
+  }
+};
+dog.speak();
+@@task
+Give `counter` a method `add()` that adds 1 to `this.count`. Call it three times, then print `counter.count`.
+@@start
+const counter = {
+  count: 0,
+};
+@@sol
+const counter = {
+  count: 0,
+  add() {
+    this.count++;
+  }
+};
+counter.add();
+counter.add();
+counter.add();
+console.log(counter.count);
+@@code
+this\.count ;; Change this.count inside the method.
+
+@@lesson Arrays of objects
+Real programs often have lists of objects, like players in a game. Loop through them and look at each one's keys.
+@@ex
+const items = [
+  { name: "Sword", price: 50 },
+  { name: "Apple", price: 2 },
+];
+for (const item of items) {
+  console.log(item.name + " costs " + item.price);
+}
+@@task
+Print the name of every player who scored more than 2 goals.
+@@start
+const team = [
+  { name: "Ana", goals: 3 },
+  { name: "Ben", goals: 5 },
+  { name: "Cy", goals: 1 },
+];
+@@sol
+const team = [
+  { name: "Ana", goals: 3 },
+  { name: "Ben", goals: 5 },
+  { name: "Cy", goals: 1 },
+];
+for (const p of team) {
+  if (p.goals > 2) {
+    console.log(p.name);
+  }
+}
+@@code
+goals ;; Look at each player's goals.
+
+@@unit More tools
+@@review
+What happens without `break` in a switch case?
+* It keeps running into the next case
+- It stops the program
+- Nothing different
+
+What is `catch` for?
+* Handling an error so the program keeps going
+- Catching key presses
+- Making a loop
+
+What does `new` do with a class?
+* Makes a new object from the class blueprint
+- Deletes the class
+- Copies the code
+
+What does `prompt()` always give you?
+* A string (or null)
+- A number
+- An array
+
+
+@@lesson Switch
+`switch` compares one value against many `case`s. Don't forget `break`, or it keeps running into the next case!
+@@ex
+const key = "w";
+switch (key) {
+  case "w":
+    console.log("Move up");
+    break;
+  case "s":
+    console.log("Move down");
+    break;
+  default:
+    console.log("Unknown key");
+}
+@@task
+Use `switch` on `day`: `"sat"` and `"sun"` should print `Weekend!`, anything else prints `School day`.
+@@start
+const day = "sat";
+@@sol
+const day = "sat";
+switch (day) {
+  case "sat":
+  case "sun":
+    console.log("Weekend!");
+    break;
+  default:
+    console.log("School day");
+}
+@@code
+switch ;; Use a switch statement.
+@@hint
+You can stack cases: `case "sat": case "sun":` both run the same code.
+
+@@lesson Try and catch
+When something goes wrong, JavaScript **throws an error** and stops. Wrap risky code in `try`, and handle the problem in `catch` so your program keeps going.
+@@ex
+try {
+  const data = JSON.parse('{"hp": 10}');
+  console.log(data.hp);
+  undefinedFunction();
+} catch (e) {
+  console.log("Oops: " + e.message);
+}
+@@task
+Try to `JSON.parse(text)`. If it fails, print `Bad data` in the catch. After the try/catch, print `Still running`.
+@@start
+const text = "{oops";
+@@sol
+const text = "{oops";
+try {
+  JSON.parse(text);
+  console.log("Parsed!");
+} catch (e) {
+  console.log("Bad data");
+}
+console.log("Still running");
+@@code
+try ;; Use try.
+catch ;; Use catch.
+
+@@lesson Classes
+A **class** is a blueprint for making many similar objects. `constructor` runs when you make one with `new`.
+@@ex
+class Dog {
+  constructor(name) {
+    this.name = name;
+  }
+  bark() {
+    console.log(this.name + " says woof");
+  }
+}
+const d = new Dog("Rex");
+d.bark();
+@@task
+Make a class `Robot` with a constructor that saves `name`, and a method `beep()` that prints `NAME goes beep`. Make robots named `R2` and `Bolt`, and call `beep()` on both.
+@@sol
+class Robot {
+  constructor(name) {
+    this.name = name;
+  }
+  beep() {
+    console.log(this.name + " goes beep");
+  }
+}
+const a = new Robot("R2");
+const b = new Robot("Bolt");
+a.beep();
+b.beep();
+@@code
+class\s+Robot ;; Make a class called Robot.
+new\s+Robot ;; Use new Robot(...)
+
+@@lesson Reading input
+In a web page, `prompt()` asks the user to type something. In this app, `prompt()` reads the next line from the **Input** box under the editor.
+@@ex
+const name = prompt("What's your name?");
+console.log("Nice to meet you, " + name);
+@@task
+Read a name with `prompt()` and print `Welcome, NAME!`
+@@stdin
+Kai
+@@sol
+const name = prompt();
+console.log("Welcome, " + name + "!");
+@@code
+prompt ;; Use prompt() to read the name.
+
+@@lesson Numbers from input
+`prompt()` always gives you a **string**, even if someone types a number. `"7" + "5"` is `"75"`! Turn it into a number with `Number()` first.
+@@ex
+const a = "7";
+console.log(a + 5);
+console.log(Number(a) + 5);
+@@task
+Read two numbers (one per line) and print their sum.
+@@stdin
+7
+5
+@@sol
+const a = Number(prompt());
+const b = Number(prompt());
+console.log(a + b);
+@@code
+Number|parseInt|parseFloat|\+prompt ;; Turn the input into numbers first, for example with Number().
+
+@@lesson Reading many lines
+Every `prompt()` reads the **next** line of the Input box. Call it again and you get the line after that.
+
+A common pattern: the **first line says how many** lines come after it. Read that number, then read the rest with a loop.
+@@ex
+const count = Number(prompt());
+console.log("There are " + count + " numbers coming");
+const first = Number(prompt());
+console.log("The first one is " + first);
+@@task
+The first line of the input says how many numbers follow. Read them all (one per line) and print their total.
+@@stdin
+3
+5
+8
+2
+@@sol
+const count = Number(prompt());
+let total = 0;
+for (let i = 0; i < count; i++) {
+  total += Number(prompt());
+}
+console.log(total);
+@@code
+for|while ;; Use a loop to read each line.
+prompt ;; Read the lines with prompt().
+
+@@lesson Several values on one line
+Sometimes one line holds lots of values, like `4 9 1 7`. Read the line, then **split** it into an array:
+- `prompt().split(" ")` gives `["4", "9", "1", "7"]` (still text!)
+- add `.map(Number)` to turn them all into numbers
+@@ex
+const parts = prompt().split(" ");
+console.log(parts);
+console.log(parts.map(Number));
+@@task
+Read the numbers on the line and print the **biggest** one.
+@@stdin
+4 9 1 7
+@@sol
+const nums = prompt().split(" ").map(Number);
+console.log(Math.max(...nums));
+@@code
+split ;; Split the line with split(" ").
+
+@@lesson Reading until the end
+If you don't know how many lines there are, keep reading until `prompt()` gives `null`. That means there are no lines left.
+@@ex
+let line;
+while ((line = prompt()) !== null) {
+  console.log("Got: " + line);
+}
+@@task
+Read every line until there are none left. Print each one in CAPITALS, then print how many lines there were.
+@@stdin
+cat
+dog
+ghost
+@@sol
+let line, count = 0;
+while ((line = prompt()) !== null) {
+  console.log(line.toUpperCase());
+  count++;
+}
+console.log(count);
+@@code
+null ;; Stop when prompt() gives null.
+
+@@lesson Timers
+`setTimeout(fn, ms)` runs a function later. `ms` is milliseconds: 1000 is one second. Games use timers for countdowns and delays.
+@@ex
+console.log("Ready...");
+setTimeout(() => console.log("Set..."), 500);
+setTimeout(() => console.log("Go!"), 1000);
+@@task
+Print `3`, then use `setTimeout` to print `Liftoff!` after 800 milliseconds.
+@@sol
+console.log(3);
+setTimeout(() => console.log("Liftoff!"), 800);
+@@code
+setTimeout ;; Use setTimeout.
+
+@@lesson Project: FizzBuzz
+Time to use everything! FizzBuzz is a famous coding challenge. Count from 1 to 15, but:
+
+- if the number divides by 3 and 5, print `FizzBuzz`
+- else if it divides by 3, print `Fizz`
+- else if it divides by 5, print `Buzz`
+- otherwise print the number
+@@task
+Write FizzBuzz for 1 to 15.
+@@sol
+for (let i = 1; i <= 15; i++) {
+  if (i % 15 === 0) {
+    console.log("FizzBuzz");
+  } else if (i % 3 === 0) {
+    console.log("Fizz");
+  } else if (i % 5 === 0) {
+    console.log("Buzz");
+  } else {
+    console.log(i);
+  }
+}
+@@code
+for|while ;; Use a loop.
+%  ;; Use % to check if a number divides evenly.
+@@hint
+Check FizzBuzz first (`i % 15 === 0`), otherwise 15 would just print Fizz.
+
+@@unit Level up
+@@review
+What does `Math.floor(4.9)` give?
+* 4
+- 5
+- 4.9
+
+Why use `(a, b) => a - b` with `.sort()`?
+* So numbers sort by value, not like words
+- To sort backwards
+- It makes sorting faster
+
+What does a recursive function need so it stops?
+* A base case
+- A for loop
+- A return of 0
+
+What does `const [a, b] = [1, 2]` do?
+* Makes a = 1 and b = 2
+- Makes an array called a
+- Nothing, it's an error
+
+
+@@lesson Random numbers
+`Math` has lots of handy tools:
+
+- `Math.random()` gives a random decimal from 0 up to (but not including) 1
+- `Math.floor(x)` rounds down, `Math.round(x)` rounds to the nearest
+- `Math.max(...)` and `Math.min(...)`
+
+To roll a dice: `Math.floor(Math.random() * 6) + 1`
+@@ex
+console.log(Math.round(4.6));
+console.log(Math.max(3, 9, 2));
+console.log(Math.floor(Math.random() * 6) + 1);
+@@task
+Print 5 dice rolls (random whole numbers from 1 to 6), one per line.
+@@sol
+for (let i = 0; i < 5; i++) {
+  console.log(Math.floor(Math.random() * 6) + 1);
+}
+@@code
+Math\.random ;; Use Math.random()
+@@check
+const nums = out.trim().split('\n').map(s => s.trim());
+if (nums.length !== 5) return 'Print exactly 5 rolls, one per line.';
+for (const n of nums) if (!/^[1-6]$/.test(n)) return 'Each roll should be a whole number from 1 to 6.';
+return true;
+
+@@lesson Sorting
+`.sort()` puts an array in order. Careful: by default it sorts like words, so `10` comes before `9`! For numbers, give it a compare function:
+
+- `(a, b) => a - b` smallest first
+- `(a, b) => b - a` biggest first
+@@ex
+const words = ["pear", "apple", "fig"];
+words.sort();
+console.log(words);
+console.log([10, 9, 1].sort());
+console.log([10, 9, 1].sort((a, b) => a - b));
+@@task
+Sort `scores` from biggest to smallest and print the array.
+@@start
+const scores = [40, 100, 1, 5, 25];
+@@sol
+const scores = [40, 100, 1, 5, 25];
+scores.sort((a, b) => b - a);
+console.log(scores);
+@@code
+sort\s*\( ;; Use .sort()
+
+@@lesson Reduce
+`.reduce()` squishes a whole array into one value. It walks through the items, carrying a running total along.
+
+```
+array.reduce((total, item) => total + item, 0)
+```
+
+The `0` at the end is where the total starts.
+@@ex
+const prices = [3, 7, 10];
+const sum = prices.reduce((total, p) => total + p, 0);
+console.log(sum);
+@@task
+Use `reduce` to multiply all the numbers together, then print the result.
+@@start
+const nums = [2, 3, 4, 5];
+@@sol
+const nums = [2, 3, 4, 5];
+const product = nums.reduce((total, n) => total * n, 1);
+console.log(product);
+@@code
+reduce ;; Use .reduce()
+@@hint
+For multiplying, start the total at 1, not 0.
+
+@@lesson Find and some
+- `.find(fn)` gives back the **first** item that passes the test
+- `.some(fn)` is `true` if **any** item passes
+- `.every(fn)` is `true` if **all** items pass
+@@ex
+const ages = [8, 12, 15, 30];
+console.log(ages.find(a => a > 10));
+console.log(ages.some(a => a > 20));
+console.log(ages.every(a => a > 10));
+@@task
+Print the first temperature below 0 using `find`, then print whether `some` temperature is above 30.
+@@start
+const temps = [12, 5, -3, 8, -10, 22];
+@@sol
+const temps = [12, 5, -3, 8, -10, 22];
+console.log(temps.find(t => t < 0));
+console.log(temps.some(t => t > 30));
+@@code
+find ;; Use .find()
+some ;; Use .some()
+
+@@lesson Spread and destructuring
+**Destructuring** pulls values out of arrays and objects into variables:
+
+```
+const [a, b] = [1, 2];
+const { name, hp } = player;
+```
+
+**Spread** `...` unpacks an array into another one, which is great for joining or copying.
+@@ex
+const [first, second] = ["gold", "silver", "bronze"];
+console.log(first, second);
+const pet = { name: "Rex", age: 5 };
+const { name, age } = pet;
+console.log(name, age);
+const all = [...[1, 2], ...[3, 4]];
+console.log(all);
+@@task
+Destructure `name` and `hp` out of `player` and print them on one line like `Zed 70`. Then join `bag1` and `bag2` with spread and print the result.
+@@start
+const player = { name: "Zed", hp: 70 };
+const bag1 = ["sword"];
+const bag2 = ["shield", "potion"];
+@@sol
+const player = { name: "Zed", hp: 70 };
+const bag1 = ["sword"];
+const bag2 = ["shield", "potion"];
+const { name, hp } = player;
+console.log(name, hp);
+console.log([...bag1, ...bag2]);
+@@code
+\{\s*name\s*,\s*hp\s*\}\s*=\s*player ;; Destructure with const { name, hp } = player;
+\.\.\. ;; Use spread ...
+
+@@lesson Object keys and values
+- `Object.keys(obj)` gives an array of the keys
+- `Object.values(obj)` gives the values
+- `Object.entries(obj)` gives `[key, value]` pairs, perfect for looping
+@@ex
+const prices = { sword: 50, apple: 2 };
+console.log(Object.keys(prices));
+for (const [item, price] of Object.entries(prices)) {
+  console.log(item + " costs " + price);
+}
+@@task
+Loop through `goals` with `Object.entries` and print each line like `Ana: 3`.
+@@start
+const goals = { Ana: 3, Ben: 5, Cy: 1 };
+@@sol
+const goals = { Ana: 3, Ben: 5, Cy: 1 };
+for (const [name, g] of Object.entries(goals)) {
+  console.log(`${name}: ${g}`);
+}
+@@code
+Object\.entries ;; Use Object.entries()
+
+@@lesson Looping over strings
+A string works a lot like an array of letters. `text[0]` is the first letter, and `for...of` gives you each letter.
+@@ex
+for (const ch of "hey") {
+  console.log(ch);
+}
+@@task
+Count how many vowels (a, e, i, o, u) are in `text` and print the number.
+@@start
+const text = "programming is fun";
+@@sol
+const text = "programming is fun";
+let count = 0;
+for (const ch of text) {
+  if ("aeiou".includes(ch)) count++;
+}
+console.log(count);
+@@code
+for|while|filter|match ;; Go through the letters with a loop.
+@@hint
+`"aeiou".includes(ch)` is true when `ch` is a vowel.
+
+@@lesson Recursion
+A **recursive** function calls itself. It needs a **base case** that stops it, or it would go forever.
+
+Factorial is a classic: `5!` is `5 × 4 × 3 × 2 × 1`.
+@@ex
+function countdown(n) {
+  if (n === 0) {
+    console.log("Go!");
+    return;
+  }
+  console.log(n);
+  countdown(n - 1);
+}
+countdown(3);
+@@task
+Write a recursive function `factorial(n)`: if `n` is 1 or less, return 1, otherwise return `n * factorial(n - 1)`. Print `factorial(5)` and `factorial(10)`.
+@@sol
+function factorial(n) {
+  if (n <= 1) return 1;
+  return n * factorial(n - 1);
+}
+console.log(factorial(5));
+console.log(factorial(10));
+@@code
+factorial\s*\(\s*n\s*-\s*1\s*\) ;; Call factorial(n - 1) inside the function.
+
+@@lesson Project: palindromes
+A **palindrome** reads the same forwards and backwards, like "racecar". A neat trick to reverse a string: `word.split("").reverse().join("")`.
+@@task
+Write `isPalindrome(word)` that returns `true` or `false`. Print the result for `"racecar"`, `"nugget"` and `"level"`.
+@@sol
+function isPalindrome(word) {
+  return word === word.split("").reverse().join("");
+}
+console.log(isPalindrome("racecar"));
+console.log(isPalindrome("nugget"));
+console.log(isPalindrome("level"));
+@@code
+function\s+isPalindrome|isPalindrome\s*=\s* ;; Make a function called isPalindrome.
+
+@@unit Going deeper
+@@review
+`const player = {hp: 100}` then `player.hp = 50`. What happens?
+* It works: the object inside can change, only the name can't be pointed somewhere else
+- Error: const can never change
+- Nothing changes
+
+What does `0 ?? 5` give?
+* 0, because ?? only replaces null and undefined
+- 5
+- An error
+
+What's special about a Set?
+* It only keeps one of each value
+- It's always sorted
+- It can only hold numbers
+
+What does `await` do inside an async function?
+* Waits for a promise to finish before going on
+- Makes the code faster
+- Stops the whole program forever
+
+
+@@lesson Const and objects
+`const` stops the **name** from being pointed at a new value. But if it holds an object or array, the **inside can still change**.
+
+Think of it like a box glued to a shelf: you can't swap the box, but you can change what's in it.
+@@ex
+const player = { name: "Ava", hp: 100 };
+player.hp = 80;       // fine: changing inside the object
+console.log(player.hp);
+
+const bag = ["sword"];
+bag.push("shield");   // fine: changing inside the array
+console.log(bag);
+
+// player = { name: "Zed" };  ❌ error: that replaces the whole thing
+@@task
+`hero` is a const object. Level it up to `2` by changing `hero.level` (don't change the `const` line), then print `hero.level`.
+@@start
+const hero = { name: "Kai", level: 1 };
+// level up here
+console.log(hero.level);
+@@sol
+const hero = { name: "Kai", level: 1 };
+hero.level = 2;
+console.log(hero.level);
+@@code
+const hero = \{ ;; Keep hero as a const.
+@@quiz
+Which line causes an error?
+- const a = [1]; a.push(2);
+* const n = 1; n = 2;
+- const p = { x: 1 }; p.x = 5;
+
+@@lesson Optional chaining and ??
+Reading something inside `null` or `undefined` crashes your code. Two tools help:
+- `a?.b` gives `undefined` instead of crashing if `a` is missing
+- `x ?? "default"` uses the default only when `x` is `null` or `undefined`
+@@ex
+const player = { name: "Zed", pet: null };
+console.log(player.pet?.name);
+console.log(player.pet?.name ?? "no pet");
+console.log(0 ?? 5);
+console.log(0 || 5);
+@@task
+Print each user like `Ava: Bolt`, using `none` when they have no pet. Use `?.` and `??`.
+@@start
+const users = [
+  { name: "Ava", pet: { name: "Bolt" } },
+  { name: "Kai" },
+  { name: "Zed", pet: { name: "Mochi" } }
+];
+@@sol
+const users = [
+  { name: "Ava", pet: { name: "Bolt" } },
+  { name: "Kai" },
+  { name: "Zed", pet: { name: "Mochi" } }
+];
+for (const u of users) console.log(u.name + ": " + (u.pet?.name ?? "none"));
+@@code
+\?\. ;; Use ?. to read the pet's name safely.
+\?\? ;; Use ?? for the "none".
+
+@@lesson Sets
+A `Set` is like an array that only keeps **one of each** value. Great for "how many different…" questions.
+- `new Set(array)` makes one
+- `.size` is how many, `.has(x)` checks, `.add(x)` adds
+- `[...set]` turns it back into an array
+@@ex
+const tags = new Set(["fun", "games", "fun"]);
+console.log(tags.size);
+console.log(tags.has("games"));
+tags.add("3d");
+console.log([...tags]);
+@@task
+Print how many **different** people visited, then their names joined with `", "`.
+@@start
+const visits = ["ava", "kai", "ava", "zed", "kai", "ava"];
+@@sol
+const visits = ["ava", "kai", "ava", "zed", "kai", "ava"];
+const unique = new Set(visits);
+console.log(unique.size);
+console.log([...unique].join(", "));
+@@code
+new Set ;; Use new Set(...).
+
+@@lesson Maps
+A `Map` stores **key → value** pairs, like an object, but with handy tools:
+- `.set(key, value)`, `.get(key)`, `.has(key)`
+- `for (const [key, value] of map)` loops in the order they were added
+@@ex
+const prices = new Map();
+prices.set("sword", 50);
+prices.set("potion", 10);
+console.log(prices.get("sword"));
+for (const [item, cost] of prices) console.log(item + " costs " + cost);
+@@task
+Add up each player's points across all the rounds and print `name total` for each, in the order they first appear.
+@@start
+const rounds = [["ava", 5], ["kai", 3], ["ava", 2], ["zed", 6], ["kai", 4]];
+@@sol
+const rounds = [["ava", 5], ["kai", 3], ["ava", 2], ["zed", 6], ["kai", 4]];
+const totals = new Map();
+for (const [name, pts] of rounds) totals.set(name, (totals.get(name) || 0) + pts);
+for (const [name, total] of totals) console.log(name + " " + total);
+@@code
+new Map ;; Use new Map().
+
+@@lesson JSON
+**JSON** is how programs save and send data as text. Games use it for save files!
+- `JSON.stringify(obj)` turns an object into text
+- `JSON.parse(text)` turns the text back into an object
+@@ex
+const save = { name: "Ava", level: 3 };
+const text = JSON.stringify(save);
+console.log(text);
+const back = JSON.parse(text);
+console.log(back.level + 1);
+@@task
+Load the save text, add 50 coins, and print the new save as JSON text.
+@@start
+const saveText = '{"name":"Ava","coins":120,"items":["sword"]}';
+@@sol
+const saveText = '{"name":"Ava","coins":120,"items":["sword"]}';
+const save = JSON.parse(saveText);
+save.coins += 50;
+console.log(JSON.stringify(save));
+@@code
+JSON\.parse ;; Use JSON.parse to read the save.
+JSON\.stringify ;; Use JSON.stringify to print it.
+
+@@lesson Closures
+A function made inside another function **remembers** the variables around it, even after the outer function has finished. That's a **closure**.
+@@ex
+function makeCounter() {
+  let count = 0;
+  return () => {
+    count++;
+    return count;
+  };
+}
+const next = makeCounter();
+console.log(next());
+console.log(next());
+console.log(next());
+@@task
+Finish `makeAdder(n)` so it returns a function that adds `n` to whatever you give it. The program should print `15` and `20`.
+@@start
+function makeAdder(n) {
+  // return a function here
+}
+const add5 = makeAdder(5);
+const add10 = makeAdder(10);
+console.log(add5(10));
+console.log(add10(10));
+@@sol
+function makeAdder(n) {
+  return x => x + n;
+}
+const add5 = makeAdder(5);
+const add10 = makeAdder(10);
+console.log(add5(10));
+console.log(add10(10));
+@@code
+function makeAdder ;; Keep the makeAdder function.
+
+@@lesson Async and await
+Some things take time: loading, waiting, talking to a server. A **promise** is a value that arrives later. In an `async` function, `await` waits for it before going on.
+
+This `wait` helper makes a promise that finishes after some milliseconds:
+@@ex
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function countdown() {
+  for (let i = 3; i > 0; i--) {
+    console.log(i);
+    await wait(300);
+  }
+  console.log("Go!");
+}
+countdown();
+@@task
+Make an `async function loadLevel()` that prints `Loading...`, waits 500 ms, then prints `Level 1 ready!`. Call it.
+@@start
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+@@sol
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function loadLevel() {
+  console.log("Loading...");
+  await wait(500);
+  console.log("Level 1 ready!");
+}
+loadLevel();
+@@code
+async ;; Make it an async function.
+await ;; Use await to wait.
+
+@@lesson Throwing errors
+You can make your **own** errors with `throw new Error("message")`. The code stops there and jumps to the nearest `catch`, where `e.message` is your message.
+@@ex
+function setVolume(v) {
+  if (v < 0 || v > 10) throw new Error("Volume must be 0 to 10");
+  console.log("Volume: " + v);
+}
+try {
+  setVolume(7);
+  setVolume(99);
+} catch (e) {
+  console.log("Oops: " + e.message);
+}
+@@task
+Make `withdraw(balance, amount)` that throws `Not enough money` if `amount` is bigger than `balance`, and otherwise returns `balance - amount`. Then in a `try`, print `withdraw(50, 20)` and `withdraw(50, 80)`, and in the `catch` print `Error: ` plus the message.
+@@sol
+function withdraw(balance, amount) {
+  if (amount > balance) throw new Error("Not enough money");
+  return balance - amount;
+}
+try {
+  console.log(withdraw(50, 20));
+  console.log(withdraw(50, 80));
+} catch (e) {
+  console.log("Error: " + e.message);
+}
+@@code
+throw new Error ;; Use throw new Error(...).
+catch ;; Catch it with try and catch.
+
+@@lesson Project: to-do list
+Use an **array of objects** to make a to-do list. Each to-do looks like `{ text: "Do homework", done: false }`.
+@@task
+Finish the three functions so the program prints:
+
+```
+[ ] Do homework
+[x] Feed the cat
+[ ] Make a game
+2 left
+```
+@@start
+const todos = [];
+
+function add(text) {
+  // add { text, done: false } to todos
+}
+function done(i) {
+  // mark to-do number i as done (0 is the first)
+}
+function show() {
+  // print each one like "[x] Feed the cat" or "[ ] Do homework"
+}
+
+add("Do homework");
+add("Feed the cat");
+add("Make a game");
+done(1);
+show();
+console.log(todos.filter(t => !t.done).length + " left");
+@@sol
+const todos = [];
+
+function add(text) {
+  todos.push({ text, done: false });
+}
+function done(i) {
+  todos[i].done = true;
+}
+function show() {
+  for (const t of todos) console.log((t.done ? "[x] " : "[ ] ") + t.text);
+}
+
+add("Do homework");
+add("Feed the cat");
+add("Make a game");
+done(1);
+show();
+console.log(todos.filter(t => !t.done).length + " left");
+@@code
+push\( ;; Add to-dos with push.

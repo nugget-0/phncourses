@@ -1,0 +1,357 @@
+@@course
+id: whitespace
+name: Whitespace
+lang: ws
+icon: ␣
+color: #6B7280
+blurb: The invisible language. Only Space, Tab and Enter count!
+about: **Whitespace** was made in 2003 as a joke: every other character is ignored, so the code is **invisible**. In this app Spaces show as `·`, Tabs as `→` and Enters as `↵`, and the buttons under the editor type them for you. In lessons we write them as **S** (Space), **T** (Tab) and **L** (Line feed, which is Enter). It's weird, but it teaches how computers really work: a **stack**, memory, and jumps.
+
+@@unit The basics
+@@review
+What does Whitespace do with letters like "a" or "x"?
+* Ignores them: they're comments
+- Prints them
+- Gives an error
+
+How do you write the number 5 (binary 101) in Whitespace?
+* S T S T L: S for +, then T S T for 1 0 1, then L
+- T T T L
+- S S S S S L
+
+What does every Whitespace program need at the end?
+* L L L (end)
+- S S S
+- Nothing
+
+Which instruction prints the top number as a character?
+* T L S S
+- T L S T
+- S S
+
+
+@@lesson Invisible code
+In Whitespace only **3 characters** count: Space (**S**), Tab (**T**) and Enter (**L**, for Line feed). Everything else, like the words at the start of each line below, is a **comment** the computer skips.
+
+Programs use a **stack**: a pile of numbers. You **push** numbers onto it and instructions take them off the top.
+- `S S` + a number pushes it
+- `T L S S` takes the top number and prints it as a **character** (72 is "H", 105 is "i")
+- `L L L` ends the program
+
+Letters are numbers called **character codes**: A is 65, B is 66… H is 72, O is 79, K is 75.
+@@ex
+push_h: S S S T S S T S S S L
+outc: T L S S
+push_i: S S S T T S T S S T L
+outc: T L S S
+end: L L L
+@@task
+This prints `O`. Add two lines so it prints `OK` (K is 75). Copy the push line and change the number, then add another print.
+@@start
+push_o: S S S T S S T T T T L
+outc: T L S S
+end: L L L
+@@sol
+push_o: S S S T S S T T T T L
+outc: T L S S
+push_k: S S S T S S T S T T L
+outc: T L S S
+end: L L L
+
+@@lesson Numbers in binary
+Numbers are written in **binary** (base 2) with S for 0 and T for 1:
+- first the **sign**: S for +, T for −
+- then the bits: S = 0, T = 1
+- then L to finish the number
+
+So 5 is binary `101`: **S** (plus) **T S T** (1 0 1) **L**. 42 is binary `101010`.
+
+`T L S T` prints the top number **as a number** instead of as a character.
+@@ex
+push5: S S S T S T L
+outn: T L S T
+end: L L L
+@@task
+Print the number `42`.
+@@start
+push5: S S S T S T L
+outn: T L S T
+end: L L L
+@@sol
+push42: S S S T S T S T S L
+outn: T L S T
+end: L L L
+
+@@lesson Maths on the stack
+Maths takes the **top two** numbers off the stack and pushes the answer:
+- `T S S S` add, `T S S T` subtract, `T S S L` multiply
+- `T S T S` divide, `T S T T` modulo (remainder)
+
+So push 7, push 5, add: the stack becomes 12.
+@@ex
+push7: S S S T T T L
+push5: S S S T S T L
+add: T S S S
+outn: T L S T
+end: L L L
+@@task
+Print `6 × 7` by pushing 6 and 7 and **multiplying** them.
+@@sol
+push6: S S S T T S L
+push7: S S S T T T L
+mul: T S S L
+outn: T L S T
+end: L L L
+@@code
+\t\x20\x20\n ;; Use multiply: T S S L
+
+@@lesson Duplicate
+Stack tricks:
+- `S L S` **duplicates** the top number
+- `S L T` **swaps** the top two
+- `S L L` **throws away** the top number
+
+Push 3, duplicate it, multiply: that's 3 × 3.
+@@ex
+push3: S S S T T L
+dup: S L S
+mul: T S S L
+outn: T L S T
+end: L L L
+@@task
+Print 12 squared (`144`) by pushing 12 only **once** and using duplicate.
+@@sol
+push12: S S S T T S S L
+dup: S L S
+mul: T S S L
+outn: T L S T
+end: L L L
+@@code
+\x20\n\x20 ;; Use duplicate: S L S
+
+@@lesson New lines
+To print on a new line, print character **10**: that's the Enter character. (10 is binary `1010`.)
+@@ex
+push7: S S S T T T L
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+push8: S S S T S S S L
+outn: T L S T
+end: L L L
+@@task
+Print `1`, `2` and `3`, each on its own line.
+@@sol
+push1: S S S T L
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+push2: S S S T S L
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+push3: S S S T T L
+outn: T L S T
+end: L L L
+
+@@unit Jumps and memory
+@@review
+What does L S S do?
+* Marks a label: a place you can jump to
+- Ends the program
+- Prints a space
+
+When does L T S jump?
+* When the top number is zero
+- Always
+- When the top number is negative
+
+What is the heap?
+* Memory where you store numbers at addresses
+- The top of the stack
+- A kind of loop
+
+
+@@lesson Labels and loops
+To repeat things, mark a place with a **label** and jump back to it. Labels are made of S and T, ending with L.
+- `L S S` + label: mark this spot
+- `L S L` + label: jump there
+- `L T S` + label: jump **if the top number is 0** (it takes the number off)
+- `L T T` + label: jump if it's **negative**
+
+This counts down from 3: print, take 1 away, stop at 0, otherwise jump back.
+@@ex
+push3: S S S T T L
+mark_loop: L S S T L
+dup: S L S
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+push1: S S S T L
+sub: T S S T
+dup: S L S
+jz_done: L T S T S L
+jump_loop: L S L T L
+mark_done: L S S T S L
+end: L L L
+@@task
+Count down from `5` to `1`, one number per line.
+@@start
+push3: S S S T T L
+mark_loop: L S S T L
+dup: S L S
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+push1: S S S T L
+sub: T S S T
+dup: S L S
+jz_done: L T S T S L
+jump_loop: L S L T L
+mark_done: L S S T S L
+end: L L L
+@@sol
+push5: S S S T S T L
+mark_loop: L S S T L
+dup: S L S
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+push1: S S S T L
+sub: T S S T
+dup: S L S
+jz_done: L T S T S L
+jump_loop: L S L T L
+mark_done: L S S T S L
+end: L L L
+
+@@lesson The heap
+The **heap** is memory for keeping numbers. Each spot has an **address** (a number).
+- `T T S` store: push the address, push the value, then T T S
+- `T T T` retrieve: push the address, then T T T, and the value lands on the stack
+@@ex
+push_address: S S S S L
+push42: S S S T S T S T S L
+store: T T S
+push_address: S S S S L
+load: T T T
+outn: T L S T
+end: L L L
+@@task
+Store `7` at address 1 and `8` at address 2. Then get both back, add them and print `15`.
+@@sol
+push_address: S S S T L
+push7: S S S T T T L
+store: T T S
+push_address: S S S T S L
+push8: S S S T S S S L
+store: T T S
+push_address: S S S T L
+load: T T T
+push_address: S S S T S L
+load: T T T
+add: T S S S
+outn: T L S T
+end: L L L
+@@code
+\t\t\x20 ;; Store the numbers with T T S.
+
+@@lesson Reading input
+`T L T T` reads a **number** from the Input box and stores it on the heap. Push the address first. Then get it back with retrieve.
+@@ex
+push_address: S S S S L
+readn: T L T T
+push_address: S S S S L
+load: T T T
+outn: T L S T
+end: L L L
+@@task
+Read a number and print it **doubled**.
+@@stdin
+21
+@@sol
+push_address: S S S S L
+readn: T L T T
+push_address: S S S S L
+load: T T T
+push2: S S S T S L
+mul: T S S L
+outn: T L S T
+end: L L L
+@@code
+\t\n\t\t ;; Read the number with T L T T.
+
+@@lesson Subroutines
+A **subroutine** is a piece of code you can use again, like a function.
+- `L S T` + label: **call** it (jump there and remember where you came from)
+- `L T L`: **return** to where you came from
+
+Put subroutines **after** the end, so the program doesn't walk into them by accident.
+@@ex
+push4: S S S T S S L
+call_show: L S T T L
+push9: S S S T S S T L
+call_show: L S T T L
+end: L L L
+mark_show: L S S T L
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+ret: L T L
+@@task
+The `show` subroutine prints a number and a new line. Use it to print `1`, `2` and `3` on separate lines.
+@@start
+push1: S S S T L
+end: L L L
+mark_show: L S S T L
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+ret: L T L
+@@sol
+push1: S S S T L
+call_show: L S T T L
+push2: S S S T S L
+call_show: L S T T L
+push3: S S S T T L
+call_show: L S T T L
+end: L L L
+mark_show: L S S T L
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+ret: L T L
+@@code
+\n\x20\t ;; Call the subroutine with L S T.
+
+@@lesson Project: times table
+Use everything: input, the heap, a loop and maths.
+@@task
+Read a number `n` and print `n × 1` up to `n × 5`, one per line. (For 3: 3, 6, 9, 12, 15.)
+@@stdin
+3
+@@start
+push_address: S S S S L
+readn: T L T T
+end: L L L
+@@sol
+push_address: S S S S L
+readn: T L T T
+push_counter: S S S T L
+mark_loop: L S S T L
+dup: S L S
+push_address: S S S S L
+load: T T T
+mul: T S S L
+outn: T L S T
+push_newline: S S S T S T S L
+outc: T L S S
+push1: S S S T L
+add: T S S S
+dup: S L S
+push6: S S S T T S L
+sub: T S S T
+jz_done: L T S T S L
+jump_loop: L S L T L
+mark_done: L S S T S L
+end: L L L

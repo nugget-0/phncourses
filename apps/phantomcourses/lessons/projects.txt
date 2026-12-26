@@ -1,0 +1,470 @@
+@@course
+id: projects
+name: Projects
+lang: js
+icon: 🛠
+color: #3DDC84
+blurb: Build real mini programs step by step: games, tools and more.
+about: Time to build things! Each project is split into steps, and each step adds a new feature. These use JavaScript, so do the first few JavaScript units first. Your programs read commands from the **Input** box, one per line, like a player typing.
+
+@@unit Guess the number
+@@review
+What does `prompt()` give when there's no more input?
+* null
+- 0
+- An empty array
+
+Which loop keeps asking until the guess is right?
+* while (guess !== secret)
+- for (let i = 0; i < 1; i++)
+- if (guess === secret)
+
+How do you make a random whole number from 1 to 100?
+* Math.floor(Math.random() * 100) + 1
+- Math.random(100)
+- random(1, 100)
+
+@@lesson Higher or lower
+Let's make a guessing game! The secret number is fixed for now. The player's guess comes from `prompt()`, which is text, so turn it into a number first.
+@@task
+Read one guess. Print `Too high!` if it's bigger than `secret`, `Too low!` if it's smaller, or `Correct!` if it's equal.
+@@stdin
+30
+@@start
+const secret = 42;
+@@sol
+const secret = 42;
+const guess = Number(prompt());
+if (guess > secret) {
+  console.log("Too high!");
+} else if (guess < secret) {
+  console.log("Too low!");
+} else {
+  console.log("Correct!");
+}
+@@code
+prompt ;; Read the guess with prompt()
+
+@@lesson Keep guessing
+A real game lets you keep guessing. Loop while there's input: `prompt()` gives `null` when the Input box runs out of lines. Count the tries too.
+@@task
+Keep reading guesses. For each one print `Too high!` or `Too low!`. When it's right, print `Correct!` and then `You got it in N tries!`, and stop.
+@@stdin
+50
+25
+42
+@@start
+const secret = 42;
+let tries = 0;
+@@sol
+const secret = 42;
+let tries = 0;
+let line = prompt();
+while (line !== null) {
+  const guess = Number(line);
+  tries++;
+  if (guess > secret) {
+    console.log("Too high!");
+  } else if (guess < secret) {
+    console.log("Too low!");
+  } else {
+    console.log("Correct!");
+    console.log(`You got it in ${tries} tries!`);
+    break;
+  }
+  line = prompt();
+}
+@@code
+while|for ;; Use a loop to keep guessing.
+
+@@lesson Random secret
+Now make the secret random, and give the player only 7 tries. If they run out, show the secret.
+@@task
+Make `secret` a random whole number from 1 to 100. Play like before, but after 7 wrong guesses print `Out of guesses! It was SECRET`.
+@@stdin
+50
+25
+75
+12
+88
+37
+62
+@@sol
+const secret = Math.floor(Math.random() * 100) + 1;
+let tries = 0;
+let won = false;
+let line = prompt();
+while (line !== null && tries < 7) {
+  const guess = Number(line);
+  tries++;
+  if (guess > secret) {
+    console.log("Too high!");
+  } else if (guess < secret) {
+    console.log("Too low!");
+  } else {
+    console.log("Correct!");
+    console.log(`You got it in ${tries} tries!`);
+    won = true;
+    break;
+  }
+  line = prompt();
+}
+if (!won) {
+  console.log(`Out of guesses! It was ${secret}`);
+}
+@@code
+Math\.random ;; Make the secret with Math.random()
+@@check
+const lines = out.trim().split('\n');
+const ok = /^(Too high!|Too low!|Correct!|You got it in \d+ tries!|Out of guesses! It was \d+)$/;
+for (const l of lines) if (!ok.test(l.trim())) return 'This line looks wrong: ' + l;
+if (!lines.some(l => /Correct!|Out of guesses/.test(l))) return 'The game should end with Correct! or Out of guesses!';
+if (lines.filter(l => /Too (high|low)/.test(l)).length > 7) return 'Only 7 guesses are allowed.';
+return true;
+
+@@unit To-do list
+@@review
+How do you split "add milk" into the command and the rest?
+* Use line.slice(4) after checking line.startsWith("add ")
+- Use line.length
+- Use Number(line)
+
+Which removes the item at index i from an array?
+* list.splice(i, 1)
+- list.pop(i)
+- delete list
+
+@@lesson Adding tasks
+Programs often read **commands**. Each input line is like `add milk`. Use `startsWith` to see which command it is, and `slice` to get the rest.
+@@task
+Read lines until there are none left. For each `add THING`, add THING to `tasks`. At the end, print the tasks numbered like `1. milk`.
+@@stdin
+add milk
+add eggs
+add bread
+@@start
+const tasks = [];
+@@sol
+const tasks = [];
+let line = prompt();
+while (line !== null) {
+  if (line.startsWith("add ")) {
+    tasks.push(line.slice(4));
+  }
+  line = prompt();
+}
+tasks.forEach((t, i) => console.log(`${i + 1}. ${t}`));
+@@code
+startsWith|split ;; Check the command with startsWith or split.
+
+@@lesson Finishing tasks
+Add two more commands:
+
+- `done N` removes task number N and prints `Done: THING`
+- `list` prints the numbered list right then
+
+Remember: the player counts from 1, but arrays count from 0!
+@@task
+Support `add`, `done N` and `list`.
+@@stdin
+add milk
+add eggs
+add bread
+done 2
+list
+@@start
+const tasks = [];
+@@sol
+const tasks = [];
+let line = prompt();
+while (line !== null) {
+  if (line.startsWith("add ")) {
+    tasks.push(line.slice(4));
+  } else if (line.startsWith("done ")) {
+    const n = Number(line.slice(5));
+    const removed = tasks.splice(n - 1, 1);
+    console.log(`Done: ${removed[0]}`);
+  } else if (line === "list") {
+    tasks.forEach((t, i) => console.log(`${i + 1}. ${t}`));
+  }
+  line = prompt();
+}
+@@hint
+`tasks.splice(n - 1, 1)` removes one item at position n - 1 and gives it back in an array.
+
+@@lesson Ticking off
+Instead of deleting finished tasks, keep them and tick them off. Store each task as an object: `{ text: "milk", done: false }`.
+@@task
+`add` adds `{ text, done: false }`. `done N` sets that task's `done` to true. `list` prints each task as `[x] milk` if done, or `[ ] milk` if not.
+@@stdin
+add milk
+add eggs
+add bread
+done 1
+done 3
+list
+@@start
+const tasks = [];
+@@sol
+const tasks = [];
+let line = prompt();
+while (line !== null) {
+  if (line.startsWith("add ")) {
+    tasks.push({ text: line.slice(4), done: false });
+  } else if (line.startsWith("done ")) {
+    tasks[Number(line.slice(5)) - 1].done = true;
+  } else if (line === "list") {
+    for (const t of tasks) {
+      console.log(`${t.done ? "[x]" : "[ ]"} ${t.text}`);
+    }
+  }
+  line = prompt();
+}
+@@code
+done\s*:\s*false ;; Store tasks as objects with done: false
+
+@@unit Calculator
+@@review
+What does `"12 + 5".split(" ")` give?
+* ["12", "+", "5"]
+- ["12 + 5"]
+- 17
+
+Why check for dividing by zero?
+* Because x / 0 gives Infinity, not a useful answer
+- Because it crashes the phone
+- You don't need to
+
+@@lesson One sum
+Let's build a calculator. The input is like `12 + 5`. Split it at the spaces to get the two numbers and the operator.
+@@task
+Read one line like `12 + 5`, work it out for `+`, `-`, `*` and `/`, and print the answer.
+@@stdin
+12 * 5
+@@sol
+const [a, op, b] = prompt().split(" ");
+const x = Number(a), y = Number(b);
+let result;
+if (op === "+") result = x + y;
+else if (op === "-") result = x - y;
+else if (op === "*") result = x * y;
+else if (op === "/") result = x / y;
+console.log(result);
+@@code
+split ;; Use split(" ") to break up the line.
+
+@@lesson Many sums and mistakes
+A good calculator handles mistakes politely.
+@@task
+Read every line. Print each answer. For `/ 0` print `Can't divide by zero`. For any other operator print `Unknown operator: OP`.
+@@stdin
+12 + 5
+10 / 0
+3 * 4
+2 ^ 3
+@@sol
+let line = prompt();
+while (line !== null) {
+  const [a, op, b] = line.split(" ");
+  const x = Number(a), y = Number(b);
+  switch (op) {
+    case "+": console.log(x + y); break;
+    case "-": console.log(x - y); break;
+    case "*": console.log(x * y); break;
+    case "/":
+      if (y === 0) console.log("Can't divide by zero");
+      else console.log(x / y);
+      break;
+    default:
+      console.log(`Unknown operator: ${op}`);
+  }
+  line = prompt();
+}
+@@hint
+A `switch (op)` with a `default:` case is neat here.
+
+@@unit Text adventure
+@@review
+How do you look up the room the player is in?
+* rooms[here]
+- rooms.here
+- here.rooms
+
+How can you check if a room has an exit going north?
+* room.exits["north"] !== undefined
+- room.north === true
+- exits.length > 0
+
+@@lesson Rooms
+Text adventures are just objects! Each room has a description and exits. A variable remembers where the player is.
+@@task
+Print the starting room's description. Then for each `go DIRECTION` command, move if that exit exists and print the new room's description, otherwise print `You can't go that way.`
+@@stdin
+go north
+go up
+go west
+go east
+@@start
+const rooms = {
+  hall: { desc: "You are in a dusty hall.", exits: { north: "kitchen", east: "library" } },
+  kitchen: { desc: "A kitchen that smells of old soup.", exits: { south: "hall", west: "garden" } },
+  library: { desc: "Shelves full of strange books.", exits: { west: "hall" } },
+  garden: { desc: "A quiet garden with a locked gate.", exits: { east: "kitchen" } },
+};
+let here = "hall";
+@@sol
+const rooms = {
+  hall: { desc: "You are in a dusty hall.", exits: { north: "kitchen", east: "library" } },
+  kitchen: { desc: "A kitchen that smells of old soup.", exits: { south: "hall", west: "garden" } },
+  library: { desc: "Shelves full of strange books.", exits: { west: "hall" } },
+  garden: { desc: "A quiet garden with a locked gate.", exits: { east: "kitchen" } },
+};
+let here = "hall";
+console.log(rooms[here].desc);
+let line = prompt();
+while (line !== null) {
+  if (line.startsWith("go ")) {
+    const dir = line.slice(3);
+    const next = rooms[here].exits[dir];
+    if (next) {
+      here = next;
+      console.log(rooms[here].desc);
+    } else {
+      console.log("You can't go that way.");
+    }
+  }
+  line = prompt();
+}
+
+@@lesson Items
+Let's add things to pick up. Some rooms now have an `item`.
+@@task
+Add two commands. `take` picks up the room's item (print `You take the ITEM.` and remove it from the room), or prints `Nothing here.` `inventory` prints `You have: a, b` or `You have nothing.` Keep the `go` command from before.
+@@stdin
+take
+go east
+take
+go west
+go north
+go west
+take
+inventory
+@@start
+const rooms = {
+  hall: { desc: "You are in a dusty hall.", exits: { north: "kitchen", east: "library" } },
+  kitchen: { desc: "A kitchen that smells of old soup.", exits: { south: "hall", west: "garden" } },
+  library: { desc: "Shelves full of strange books.", exits: { west: "hall" }, item: "key" },
+  garden: { desc: "A quiet garden with a locked gate.", exits: { east: "kitchen" }, item: "flower" },
+};
+let here = "hall";
+const bag = [];
+@@sol
+const rooms = {
+  hall: { desc: "You are in a dusty hall.", exits: { north: "kitchen", east: "library" } },
+  kitchen: { desc: "A kitchen that smells of old soup.", exits: { south: "hall", west: "garden" } },
+  library: { desc: "Shelves full of strange books.", exits: { west: "hall" }, item: "key" },
+  garden: { desc: "A quiet garden with a locked gate.", exits: { east: "kitchen" }, item: "flower" },
+};
+let here = "hall";
+const bag = [];
+console.log(rooms[here].desc);
+let line = prompt();
+while (line !== null) {
+  const room = rooms[here];
+  if (line.startsWith("go ")) {
+    const next = room.exits[line.slice(3)];
+    if (next) {
+      here = next;
+      console.log(rooms[here].desc);
+    } else {
+      console.log("You can't go that way.");
+    }
+  } else if (line === "take") {
+    if (room.item) {
+      console.log(`You take the ${room.item}.`);
+      bag.push(room.item);
+      delete room.item;
+    } else {
+      console.log("Nothing here.");
+    }
+  } else if (line === "inventory") {
+    console.log(bag.length ? `You have: ${bag.join(", ")}` : "You have nothing.");
+  }
+  line = prompt();
+}
+
+@@unit Shop and quiz
+@@review
+What does `(6).toFixed(2)` give?
+* "6.00"
+- 6
+- "6.2"
+
+How do you keep score in a quiz?
+* Add 1 to a score variable for each right answer
+- Use console.log
+- Count the questions
+
+@@lesson Receipt
+Shops print receipts. `.toFixed(2)` shows money with 2 decimal places.
+@@task
+Print each line as `Apple x3 = £6.00`. Then print `Total: £86.00`. If the total is over 50, take 10% off and print `With discount: £77.40`.
+@@start
+const cart = [
+  { name: "Apple", price: 2, qty: 3 },
+  { name: "Sword", price: 50, qty: 1 },
+  { name: "Potion", price: 15, qty: 2 },
+];
+@@sol
+const cart = [
+  { name: "Apple", price: 2, qty: 3 },
+  { name: "Sword", price: 50, qty: 1 },
+  { name: "Potion", price: 15, qty: 2 },
+];
+let total = 0;
+for (const it of cart) {
+  const cost = it.price * it.qty;
+  total += cost;
+  console.log(`${it.name} x${it.qty} = £${cost.toFixed(2)}`);
+}
+console.log(`Total: £${total.toFixed(2)}`);
+if (total > 50) {
+  console.log(`With discount: £${(total * 0.9).toFixed(2)}`);
+}
+@@code
+toFixed ;; Show money with .toFixed(2)
+
+@@lesson Final project: quiz game
+Your final project: a quiz! Store questions as objects, read the player's answers, and keep score.
+@@task
+Ask each question (print it), then read an answer. Print `Correct!` or `Wrong! It was ANSWER`. Answers should match even with different capitals. At the end print `Score: 2/3`.
+@@stdin
+paris
+5
+red
+@@start
+const questions = [
+  { q: "Capital of France?", a: "Paris" },
+  { q: "2 + 3?", a: "5" },
+  { q: "Colour of the sky on a clear day?", a: "Blue" },
+];
+@@sol
+const questions = [
+  { q: "Capital of France?", a: "Paris" },
+  { q: "2 + 3?", a: "5" },
+  { q: "Colour of the sky on a clear day?", a: "Blue" },
+];
+let score = 0;
+for (const item of questions) {
+  console.log(item.q);
+  const answer = prompt() ?? "";
+  if (answer.toLowerCase() === item.a.toLowerCase()) {
+    console.log("Correct!");
+    score++;
+  } else {
+    console.log(`Wrong! It was ${item.a}`);
+  }
+}
+console.log(`Score: ${score}/${questions.length}`);
+@@code
+toLowerCase|toUpperCase ;; Compare answers without caring about capitals.

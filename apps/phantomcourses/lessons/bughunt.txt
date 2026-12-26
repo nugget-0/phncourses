@@ -1,0 +1,523 @@
+@@course
+id: bughunt
+name: Bug Hunt
+lang: ps
+icon: 🐛
+color: #2E9E5B
+blurb: Broken code, real bugs. Find them and fix them.
+about: Every lesson gives you code with a **bug** in it. Run it, read the error (or look at what's wrong with the output), find the bug and fix it. This is what real programmers do most of the day! Bugs come in PhantomScript, JavaScript, Python and Lua. **Change as little as you can**: fix the bug, don't rewrite the program.
+
+@@unit PhantomScript bugs
+@@review
+What's the first thing to do when code breaks?
+* Run it and read the error message carefully
+- Delete it and start again
+- Change random things until it works
+
+The error says "Line 4". What does that tell you?
+* Where to start looking (the bug is there or just before)
+- The bug is always exactly on line 4
+- There are 4 bugs
+
+A loop never stops. What's usually wrong?
+* Nothing inside the loop changes the thing it checks
+- The loop is too short
+- It needs more ends
+
+
+@@lesson The missing end
+This code should say `High score!` and then `Done`, but something's missing. Run it and read the error.
+@@task
+Fix the bug so it says `High score!` then `Done`.
+@@start
+set score to 12
+if score is more than 10
+  say "High score!"
+say "Done"
+@@sol
+set score to 12
+if score is more than 10
+  say "High score!"
+end
+say "Done"
+@@code
+\bend\b ;; Something needs to close the if.
+
+@@lesson Comparing or setting?
+This should say `Game over` because `lives` is 0.
+@@task
+Fix the bug.
+@@start
+set lives to 0
+if lives = 0
+  say "Game over"
+end
+@@sol
+set lives to 0
+if lives is 0
+  say "Game over"
+end
+@@code
+if\s+lives\s+(is|==)\s*0 ;; Compare with is (or ==).
+
+@@lesson Counting from one
+This should say `First: apple` and `Last: plum`.
+@@task
+Fix the bug. (Remember how PhantomScript counts list positions.)
+@@start
+set fruits to ["apple", "pear", "plum"]
+say "First: " + fruits[0]
+say "Last: " + fruits[3]
+@@sol
+set fruits to ["apple", "pear", "plum"]
+say "First: " + fruits[1]
+say "Last: " + fruits[3]
+@@code
+fruits\[3\] ;; Keep fruits[3] for the last one.
+
+@@lesson The loop that never ends
+This should count `1` to `5`, but it never stops. The app stops it after a few seconds.
+@@task
+Fix the bug so it says 1, 2, 3, 4, 5.
+@@start
+set n to 1
+repeat while n is at most 5
+  say n
+end
+@@sol
+set n to 1
+repeat while n is at most 5
+  say n
+  add 1 to n
+end
+@@code
+repeat\s+while ;; Keep the repeat while loop.
+
+@@unit JavaScript bugs
+@@review
+`playerName` and `playername` are…
+* Different names, because JavaScript cares about capitals
+- The same name
+- Both wrong
+
+`"5" + 3` in JavaScript gives…
+* "53"
+- 8
+- An error
+
+What does a function give back without `return`?
+* undefined
+- The last value it worked out
+- 0
+
+
+@@lesson Capital letters matter
+@@lang js
+@@task
+This should print `Hi Ava`. Fix it.
+@@start
+const playerName = "Ava";
+console.log("Hi " + playername);
+@@sol
+const playerName = "Ava";
+console.log("Hi " + playerName);
+@@code
+const playerName ;; Keep the variable called playerName.
+
+@@lesson One too many
+@@lang js
+The total of the scores is `60`, but this prints `NaN` ("not a number"). The loop goes one step too far. What is `scores[3]`?
+@@task
+Fix the loop so it prints `60`.
+@@start
+const scores = [10, 20, 30];
+let total = 0;
+for (let i = 0; i <= scores.length; i++) {
+  total += scores[i];
+}
+console.log(total);
+@@sol
+const scores = [10, 20, 30];
+let total = 0;
+for (let i = 0; i < scores.length; i++) {
+  total += scores[i];
+}
+console.log(total);
+@@code
+\bfor\s*\( ;; Keep the for loop.
+
+@@lesson Text plus number
+@@lang js
+`a` is `"5"` (text) and `b` is `3`. This should print `8`, but it prints `53`.
+@@task
+Fix it so it prints `8`. Keep `a` as text and change the line that adds.
+@@start
+const a = "5";
+const b = 3;
+console.log(a + b);
+@@sol
+const a = "5";
+const b = 3;
+console.log(Number(a) + b);
+@@code
+const a = "5" ;; Keep a as the text "5".
+
+@@lesson Can't change a const
+@@lang js
+@@task
+This should print `5`. Fix the bug.
+@@start
+const coins = 0;
+coins = coins + 5;
+console.log(coins);
+@@sol
+let coins = 0;
+coins = coins + 5;
+console.log(coins);
+@@code
+coins\s*=\s*coins\s*\+\s*5|coins\s*\+=\s*5 ;; Keep adding 5 to coins.
+
+@@lesson The forgotten return
+@@lang js
+`double(21)` should be `42`, but this prints `undefined`.
+@@task
+Fix the function.
+@@start
+function double(n) {
+  n * 2;
+}
+console.log(double(21));
+@@sol
+function double(n) {
+  return n * 2;
+}
+console.log(double(21));
+@@code
+return ;; A function needs return to give a value back.
+
+@@unit Python and Lua bugs
+@@review
+Why does Python need a `:` at the end of `for i in range(3)`?
+* It starts a block (the indented lines that belong to the loop)
+- It ends the line
+- It makes a comment
+
+What does `input()` always give you?
+* Text, even if you type a number
+- A number
+- A list
+
+How does Lua write "not equal"?
+* ~=
+- !=
+- <>
+
+
+@@lesson The missing colon
+@@lang python
+@@task
+This should print `Hi 0`, `Hi 1`, `Hi 2`. Fix it.
+@@start
+for i in range(3)
+    print("Hi", i)
+@@sol
+for i in range(3):
+    print("Hi", i)
+
+@@lesson Numbers that are text
+@@lang python
+This reads 7 and 5 and should print `12`. It prints `75` instead. No error, just a wrong answer. Those are the sneaky bugs!
+@@task
+Fix it so it prints the real sum.
+@@stdin
+7
+5
+@@sol
+a = int(input())
+b = int(input())
+print(a + b)
+@@start
+a = input()
+b = input()
+print(a + b)
+@@code
+input\( ;; Keep reading with input().
+
+@@lesson Too much printing
+@@lang python
+This should print only the **final** total, `10`. Instead it prints a number every time round the loop. The bug is one line that's indented when it shouldn't be.
+@@task
+Fix it so it only prints `10`.
+@@start
+total = 0
+for n in [1, 2, 3, 4]:
+    total = total + n
+    print(total)
+@@sol
+total = 0
+for n in [1, 2, 3, 4]:
+    total = total + n
+print(total)
+@@code
+for n in ;; Keep the for loop.
+
+@@lesson Lua's not-equal
+@@lang lua
+@@task
+This should print `Still alive`. Fix the bug.
+@@start
+local hp = 3
+if hp != 0 then
+  print("Still alive")
+end
+@@sol
+local hp = 3
+if hp ~= 0 then
+  print("Still alive")
+end
+@@code
+~= ;; Lua writes not-equal as ~=.
+
+@@unit Boss bugs
+@@review
+Code runs with no error but gives the wrong answer. What kind of bug is that?
+* A logic bug
+- A syntax error
+- A crash
+
+A good way to find a logic bug is…
+* Print (say) values in the middle to see where they go wrong
+- Add more code
+- Turn the phone off and on
+
+Code has more than one bug. What should you do?
+* Fix one, run again, read the next error, repeat
+- Give up
+- Rewrite everything from scratch
+
+
+@@lesson The wrong winner
+@@lang js
+No error here, just a wrong answer: a **logic bug**. `b` is bigger, so this should print `b wins`.
+@@task
+Fix the logic.
+@@start
+const a = 7, b = 12;
+if (a > b) {
+  console.log("b wins");
+} else {
+  console.log("a wins");
+}
+@@sol
+const a = 7, b = 12;
+if (a > b) {
+  console.log("a wins");
+} else {
+  console.log("b wins");
+}
+@@code
+const a = 7, b = 12 ;; Keep a and b the same.
+
+@@lesson Boss: two bugs at once
+This should say `Average: 6`. There are **two** bugs. Fix one, run it again, and the error will point you to the next.
+@@task
+Fix both bugs.
+@@start
+make average(list)
+  set total to 0
+  for each n in list
+    add n to totl
+  end
+  return total / size(list)
+end
+set nums to [4, 8, 6]
+say "Average: " + average(nums
+@@sol
+make average(list)
+  set total to 0
+  for each n in list
+    add n to total
+  end
+  return total / size(list)
+end
+set nums to [4, 8, 6]
+say "Average: " + average(nums)
+@@code
+make\s+average ;; Keep the average function.
+
+@@lesson Boss: the shop bug
+@@lang js
+The shop should sell the sword if you have enough coins. You have exactly 50 and the sword costs 50, so it should print `Bought sword` and `Coins left: 0`. Read the comparison very carefully.
+@@task
+Fix the bug.
+@@start
+let coins = 50;
+const price = 50;
+if (coins > price) {
+  coins -= price;
+  console.log("Bought sword");
+} else {
+  console.log("Not enough coins");
+}
+console.log("Coins left: " + coins);
+@@sol
+let coins = 50;
+const price = 50;
+if (coins >= price) {
+  coins -= price;
+  console.log("Bought sword");
+} else {
+  console.log("Not enough coins");
+}
+console.log("Coins left: " + coins);
+@@code
+let coins = 50 ;; Keep coins at 50.
+const price = 50 ;; Keep the price at 50.
+
+@@unit Web and more bugs
+@@review
+`document.getElementById("tittle")` when the id is "title" gives…
+* null, so using it crashes
+- The element anyway
+- A new element
+
+What's wrong with `btn.onclick = sayHi();`?
+* The () runs sayHi straight away instead of when clicked
+- Nothing
+- onclick needs capitals
+
+In CSS, what happens if you forget a `;`?
+* The line and the next one usually stop working
+- Only that word is ignored
+- The whole page breaks
+
+
+@@lesson The wrong id
+@@lang html
+This should change the heading to `Fixed!`. Press Run and read the red error.
+@@task
+Fix the bug.
+@@start
+<h1 id="title">Hello</h1>
+<script>
+  document.getElementById("tittle").textContent = "Fixed!";
+</script>
+@@sol
+<h1 id="title">Hello</h1>
+<script>
+  document.getElementById("title").textContent = "Fixed!";
+</script>
+@@check
+const h = doc.getElementById('title');
+if (!h) return 'Keep the heading with id="title".';
+if (h.textContent !== 'Fixed!') return 'The heading should say Fixed!';
+return true;
+
+@@lesson Clicked too soon
+@@lang html
+The message should only change to `Hi!` **after** you click the button. But it changes straight away, and clicking does nothing.
+@@task
+Fix the bug. (Look closely at the `onclick` line.)
+@@start
+<button id="btn">Click me</button>
+<p id="msg">Click the button</p>
+<script>
+  function sayHi() {
+    document.getElementById("msg").textContent = "Hi!";
+  }
+  document.getElementById("btn").onclick = sayHi();
+</script>
+@@sol
+<button id="btn">Click me</button>
+<p id="msg">Click the button</p>
+<script>
+  function sayHi() {
+    document.getElementById("msg").textContent = "Hi!";
+  }
+  document.getElementById("btn").onclick = sayHi;
+</script>
+@@check
+const p = doc.getElementById('msg'), b = doc.getElementById('btn');
+if (!p || !b) return 'Keep the button and the paragraph.';
+if (p.textContent !== 'Click the button') return 'The message changed before anyone clicked. The function is running straight away.';
+b.click();
+if (p.textContent !== 'Hi!') return 'Clicking the button should change the message to Hi!';
+return true;
+
+@@lesson Bold forever
+@@lang html
+Only the words `also important` should be bold. But the next paragraph is bold too!
+@@task
+Fix the bug.
+@@start
+<p>This is <b>important</b>, and this is <b>also important.</p>
+<p>This should not be bold.</p>
+@@sol
+<p>This is <b>important</b>, and this is <b>also important</b>.</p>
+<p>This should not be bold.</p>
+@@check
+const ps = doc.querySelectorAll('p');
+if (ps.length < 2) return 'Keep both paragraphs.';
+const last = ps[ps.length - 1];
+if (last.querySelector('b') || parseInt(win.getComputedStyle(last).fontWeight) >= 600) return 'The last paragraph is still bold. Something isn\'t closed.';
+if (ps[0].querySelectorAll('b').length < 2) return 'Keep both bold parts in the first paragraph.';
+return true;
+
+@@lesson The missing semicolon
+@@lang css
+@@html
+<h1>Big red title</h1>
+@@task
+The title should be **red** and **40px** big, but neither works. Fix the CSS.
+@@start
+h1 {
+  color: red
+  font-size: 40px;
+}
+@@sol
+h1 {
+  color: red;
+  font-size: 40px;
+}
+@@check
+const h = doc.querySelector('h1');
+const s = win.getComputedStyle(h);
+if (s.color !== 'rgb(255, 0, 0)') return 'The title isn\'t red yet.';
+if (s.fontSize !== '40px') return 'The title isn\'t 40px yet.';
+return true;
+
+@@lesson C's semicolons
+@@lang c
+This should print `Score: 10`.
+@@task
+Fix the bug. Read the error: C often points at the line **after** the real mistake.
+@@start
+#include <stdio.h>
+
+int main() {
+  int score = 10
+  printf("Score: %d\n", score);
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int score = 10;
+  printf("Score: %d\n", score);
+  return 0;
+}
+
+@@lesson Text and numbers in Python
+@@lang python
+This should print `Level 5`, but Python refuses to join text and a number.
+@@task
+Fix it.
+@@start
+level = 5
+print("Level " + level)
+@@sol
+level = 5
+print("Level " + str(level))
+@@code
+level = 5 ;; Keep level as the number 5.

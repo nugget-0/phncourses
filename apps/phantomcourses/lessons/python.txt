@@ -1,0 +1,944 @@
+@@course
+id: python
+name: Python
+lang: python
+icon: Py
+color: #4B8BBE
+blurb: Easy to read and super powerful. Great first language.
+about: Python is used for games, AI, websites, science and automating boring jobs. Its code reads almost like English. Python runs right inside this app, even offline. The very first run takes a few seconds to start up.
+
+@@unit First steps
+@@review
+What does `print(7 // 2)` show?
+* 3
+- 3.5
+- 4
+
+What does `input()` give you?
+* A string
+- A number
+- A list
+
+How do you put a variable inside text with an f-string?
+* f"Hi {name}"
+- "Hi {name}"
+- f"Hi (name)"
+
+What does `"ha" * 3` give?
+* "hahaha"
+- An error
+- "ha3"
+
+
+@@lesson Hello, Python
+`print()` shows something in the output. Text goes inside quotes, and it's called a **string**.
+@@ex
+print("Hello, world!")
+print("Python is fun")
+@@task
+Print exactly `Hello, Nugget!`
+@@sol
+print("Hello, Nugget!")
+@@quiz
+Which line prints Hi?
+* print("Hi")
+- print(Hi)
+- say "Hi"
+> Text needs quotes around it.
+
+@@lesson Comments
+Anything after `#` on a line is a **comment**. Python ignores it. Use comments to explain your code, or to switch a line off.
+@@ex
+# This is a comment
+print("This runs")  # comments can go at the end of a line too
+@@task
+Turn the second line into a comment so only `Keep me` is printed.
+@@start
+print("Keep me")
+print("Remove me")
+@@sol
+print("Keep me")
+# print("Remove me")
+@@code
+# ;; Use # to turn the line into a comment.
+
+@@lesson Math
+Python can do all your maths:
+
+- `+ - * /` as normal (`/` always gives a decimal, like `2.5`)
+- `//` divides and drops the decimal part
+- `%` gives the remainder
+- `**` is power
+@@ex
+print(7 + 3)
+print(7 / 2)
+print(7 // 2)
+print(7 % 2)
+print(2 ** 10)
+@@task
+You have 50 sweets to share between 6 friends equally. Print how many each friend gets (a whole number, using `//`), then how many are left over (using `%`).
+@@sol
+print(50 // 6)
+print(50 % 6)
+@@code
+// ;; Use // for whole-number division.
+% ;; Use % for the left over part.
+
+@@lesson Variables
+A variable stores a value under a name. Use `=` to set it. Names can't have spaces, so people use underscores: `high_score`.
+@@ex
+name = "Ava"
+lives = 3
+lives = lives - 1
+print(name)
+print(lives)
+@@task
+Make a variable `coins` set to 50. Add 25 to it, then print it.
+@@sol
+coins = 50
+coins = coins + 25
+print(coins)
+@@code
+coins\s*= ;; Make a variable called coins.
+@@hint
+`coins += 25` is a shortcut for `coins = coins + 25`.
+
+@@lesson Strings
+Strings can use `"double"` or `'single'` quotes.
+
+- Join with `+`
+- Repeat with `*`: `"ha" * 3` is `hahaha`
+- `len()` counts the characters
+@@ex
+print("Super" + "man")
+print("ha" * 3)
+print(len("Python"))
+@@task
+Print `Code Ninja` by joining `"Code"`, a space and `"Ninja"` with `+`. Then print `"-" * 10`. Then print the length of `"Python"`.
+@@sol
+print("Code" + " " + "Ninja")
+print("-" * 10)
+print(len("Python"))
+@@code
+\+ ;; Join with +
+len\( ;; Use len()
+
+@@lesson f-strings
+An **f-string** puts variables right inside text. Write `f` before the quotes and put names in curly braces `{ }`.
+@@ex
+pet = "Biscuit"
+age = 3
+print(f"{pet} is {age} years old")
+print(f"In 5 years: {age + 5}")
+@@task
+Using the variables, print `Ava is on level 7` with an f-string.
+@@start
+player = "Ava"
+level = 7
+@@sol
+player = "Ava"
+level = 7
+print(f"{player} is on level {level}")
+@@code
+f"|f' ;; Use an f-string, like f"...".
+
+@@lesson String methods
+Strings have built-in tools called **methods**:
+
+- `.upper()` and `.lower()`
+- `.replace("old", "new")`
+- `.strip()` removes spaces at the start and end
+- `"x" in text` checks if something is inside
+@@ex
+word = "  pineapple  "
+word = word.strip()
+print(word.upper())
+print(word.replace("pine", "crab"))
+print("apple" in word)
+@@task
+Print `nugget` in capitals, then print whether `"gg"` is in it.
+@@start
+word = "nugget"
+@@sol
+word = "nugget"
+print(word.upper())
+print("gg" in word)
+@@code
+\.upper\( ;; Use .upper()
+in\s+word ;; Use "gg" in word
+
+@@lesson Input
+`input()` reads a line that the user types. In this app it reads the next line from the **Input** box under the editor.
+@@ex
+name = input()
+print("Hi " + name)
+@@task
+Read a name with `input()` and print `Welcome, NAME!`
+@@stdin
+Kai
+@@sol
+name = input()
+print(f"Welcome, {name}!")
+@@has
+Welcome, Kai!
+@@code
+input\( ;; Use input() to read the name.
+
+@@lesson Numbers from input
+`input()` always gives back a **string**. `"7" + "5"` is `"75"`! Use `int()` to turn it into a whole number (or `float()` for decimals).
+@@ex
+a = "7"
+print(a + "5")
+print(int(a) + 5)
+@@task
+Read two numbers (one per line) and print their sum.
+@@stdin
+7
+5
+@@sol
+a = int(input())
+b = int(input())
+print(a + b)
+@@code
+int\(|float\( ;; Turn the input into a number with int().
+
+@@lesson Reading many lines
+Every `input()` reads the **next** line. Call it again and you get the line after that.
+
+A common pattern: the **first line says how many** lines come after it. Read that number, then loop that many times.
+
+When one line holds several values, like `4 9 1`, use `input().split()` to get a list of them (still text: use `int()` on each).
+@@ex
+count = int(input())
+print("There are", count, "numbers coming")
+first = int(input())
+print("The first one is", first)
+@@task
+The first line of the input says how many numbers follow. Read them all (one per line) and print their total.
+@@stdin
+3
+5
+8
+2
+@@sol
+count = int(input())
+total = 0
+for i in range(count):
+    total += int(input())
+print(total)
+@@code
+for|while ;; Use a loop to read each line.
+
+@@unit Decisions
+@@review
+Which checks if two things are equal?
+* ==
+- =
+- ===
+
+What does `elif` mean?
+* else if
+- end if
+- else
+
+What is `True and False`?
+* False
+- True
+
+
+@@lesson Comparing
+Comparisons give `True` or `False` (called **booleans**):
+
+- `==` equal (two signs!), `!=` not equal
+- `>`, `<`, `>=`, `<=`
+@@ex
+print(5 > 3)
+print(2 == 2)
+print("cat" == "dog")
+@@task
+Print whether `a` is less than `b`, whether they're equal, and whether they're not equal (three lines).
+@@start
+a = 10
+b = 20
+@@sol
+a = 10
+b = 20
+print(a < b)
+print(a == b)
+print(a != b)
+@@code
+== ;; Use ==
+!= ;; Use !=
+
+@@lesson If, elif, else
+`if` runs a block when something is true. Python uses a colon `:` and **indentation** (spaces at the start of lines) to show which lines belong to the block.
+
+- `elif` means "else if"
+- `else` catches everything else
+@@ex
+hp = 40
+if hp > 50:
+    print("Healthy")
+elif hp > 0:
+    print("Hurt")
+else:
+    print("Game over")
+@@task
+Print the grade for `score`: 90+ is `A`, 70+ is `B`, 50+ is `C`, anything else is `F`.
+@@start
+score = 72
+@@sol
+score = 72
+if score >= 90:
+    print("A")
+elif score >= 70:
+    print("B")
+elif score >= 50:
+    print("C")
+else:
+    print("F")
+@@code
+elif ;; Use elif for the middle grades.
+@@quiz
+What does Python use to group the lines inside an if?
+- Curly braces { }
+* Indentation (spaces)
+- The word end
+> Python uses spaces at the start of the line.
+
+@@lesson And, or, not
+Combine conditions with words:
+
+- `and` both must be true
+- `or` at least one must be true
+- `not` flips True and False
+@@ex
+age = 13
+has_ticket = True
+if age >= 12 and has_ticket:
+    print("You can ride")
+if not False:
+    print("not False is True")
+@@task
+If `has_key` and `door_locked` are both True, print `You can unlock the door`. Then if it's `not` raining, print `Go outside`.
+@@start
+has_key = True
+door_locked = True
+is_raining = False
+@@sol
+has_key = True
+door_locked = True
+is_raining = False
+if has_key and door_locked:
+    print("You can unlock the door")
+if not is_raining:
+    print("Go outside")
+@@code
+\band\b ;; Use and
+not\s+is_raining ;; Use not is_raining
+
+@@unit Loops
+@@review
+What numbers does `range(1, 4)` give?
+* 1, 2, 3
+- 1, 2, 3, 4
+- 0, 1, 2, 3
+
+What does `continue` do?
+* Skips to the next round of the loop
+- Stops the loop
+- Repeats the same round
+
+What does `range(0, 10, 5)` give?
+* 0, 5
+- 0, 5, 10
+- 5, 10
+
+
+@@lesson For loops and range
+`for` repeats code for each item. `range()` makes a series of numbers:
+
+- `range(5)` is 0, 1, 2, 3, 4
+- `range(1, 6)` is 1 to 5 (the end number is not included)
+- `range(2, 11, 2)` counts in steps of 2
+@@ex
+for i in range(1, 4):
+    print("Lap", i)
+@@task
+Use a for loop to print the even numbers from 2 to 10.
+@@sol
+for i in range(2, 11, 2):
+    print(i)
+@@code
+for\s+\w+\s+in ;; Use a for loop.
+
+@@lesson While loops
+`while` keeps looping as long as its condition is true. Change something inside, or it never stops!
+@@ex
+fuel = 3
+while fuel > 0:
+    print("Flying, fuel", fuel)
+    fuel -= 1
+print("Landed")
+@@task
+Start with `n = 1`. While `n` is less than 100, print `n` then double it.
+@@start
+n = 1
+@@sol
+n = 1
+while n < 100:
+    print(n)
+    n = n * 2
+@@code
+while ;; Use a while loop.
+
+@@lesson Break and continue
+Inside a loop, `continue` skips to the next round, and `break` stops the loop.
+@@ex
+for i in range(1, 7):
+    if i == 2:
+        continue
+    if i == 5:
+        break
+    print(i)
+@@task
+Loop from 1 to 10. Skip 3 with `continue`, and stop when you reach 8 with `break` (8 shouldn't print).
+@@sol
+for i in range(1, 11):
+    if i == 3:
+        continue
+    if i == 8:
+        break
+    print(i)
+@@code
+continue ;; Use continue.
+break ;; Use break.
+
+@@unit Lists and more
+@@review
+What is `["a", "b", "c"][-1]`?
+* "c"
+- "a"
+- An error
+
+What does `.append(x)` do?
+* Adds x to the end of the list
+- Adds x to the start
+- Removes x
+
+What does `"hello"[1:3]` give?
+* "el"
+- "hel"
+- "ell"
+
+How do you get a value from a dictionary `d`?
+* d["key"]
+- d.key()
+- d(key)
+
+
+@@lesson Lists
+A **list** holds many values in square brackets. Positions start at **0**.
+
+- `items[0]` is the first
+- `items[-1]` is the last
+- `len(items)` is how many
+@@ex
+colors = ["red", "green", "blue"]
+print(colors[0])
+print(colors[-1])
+print(len(colors))
+@@task
+Print the first fruit, the last fruit (use `-1`), and how many fruits there are.
+@@start
+fruits = ["apple", "banana", "cherry"]
+@@sol
+fruits = ["apple", "banana", "cherry"]
+print(fruits[0])
+print(fruits[-1])
+print(len(fruits))
+@@code
+\[-1\] ;; Use [-1] for the last one.
+
+@@lesson List methods
+- `.append(x)` adds to the end
+- `.pop()` removes the last item and gives it back
+- `.remove(x)` removes a value
+- `", ".join(list)` joins a list of strings into one
+@@ex
+team = ["Ana", "Ben"]
+team.append("Cy")
+print(team)
+print(" & ".join(team))
+@@task
+Append `"potion"` to `bag`, then print `", ".join(bag)`. Then `pop()` the last item and print what was removed.
+@@start
+bag = ["sword", "shield"]
+@@sol
+bag = ["sword", "shield"]
+bag.append("potion")
+print(", ".join(bag))
+removed = bag.pop()
+print(removed)
+@@code
+append ;; Use .append()
+pop ;; Use .pop()
+
+@@lesson Looping through lists
+A `for` loop can walk through a list item by item. `sum()`, `max()` and `min()` also work on lists.
+@@ex
+pets = ["cat", "dog", "fish"]
+for pet in pets:
+    print("I like my", pet)
+print(max([3, 9, 2]))
+@@task
+Add up the scores with a for loop (don't use `sum`), then print the total.
+@@start
+scores = [4, 8, 15, 16, 23, 42]
+total = 0
+@@sol
+scores = [4, 8, 15, 16, 23, 42]
+total = 0
+for s in scores:
+    total += s
+print(total)
+@@code
+for\s+\w+\s+in\s+scores ;; Loop through scores with for.
+
+@@lesson Slicing
+Grab part of a list or string with `[start:end]`. The end isn't included.
+
+- `word[0:3]` first three
+- `word[2:]` from index 2 to the end
+- `word[::-1]` backwards!
+@@ex
+word = "pineapple"
+print(word[0:4])
+print(word[4:])
+print(word[::-1])
+@@task
+Print the first 3 letters of `name`, then print `name` backwards.
+@@start
+name = "Nugget"
+@@sol
+name = "Nugget"
+print(name[0:3])
+print(name[::-1])
+@@code
+\[ ;; Use slicing with [ ].
+
+@@lesson List comprehensions
+A **list comprehension** builds a new list in one line:
+
+```
+[thing for item in list if test]
+```
+@@ex
+nums = [1, 2, 3, 4]
+print([n * 100 for n in nums])
+print([n for n in nums if n > 2])
+@@task
+Make a list of the even numbers in `nums`, each multiplied by 10, using a list comprehension. Print it.
+@@start
+nums = [1, 2, 3, 4, 5, 6]
+@@sol
+nums = [1, 2, 3, 4, 5, 6]
+print([n * 10 for n in nums if n % 2 == 0])
+@@code
+\[[^\]]*for ;; Use a list comprehension.
+
+@@lesson Dictionaries
+A **dictionary** stores pairs of **keys** and **values** inside `{ }`. Look a value up by its key.
+@@ex
+pet = {"name": "Biscuit", "type": "cat", "age": 3}
+print(pet["name"])
+pet["age"] = 4
+print(pet)
+@@task
+Make a dictionary `player` with `"name"` set to `"Zed"` and `"hp"` set to 100. Take 30 off the hp, then print `Zed has 70 hp` using the dictionary values.
+@@sol
+player = {"name": "Zed", "hp": 100}
+player["hp"] -= 30
+print(f"{player['name']} has {player['hp']} hp")
+@@code
+player\s*=\s*\{ ;; Make player a dictionary with { }.
+\["hp"\]|\['hp'\] ;; Use player["hp"]
+
+@@lesson Looping through dictionaries
+Use `.items()` to get each key and value together.
+@@ex
+prices = {"sword": 50, "apple": 2}
+for item, price in prices.items():
+    print(f"{item} costs {price}")
+@@task
+Print each player's name and goals like `Ana: 3`, one per line, by looping through `goals`.
+@@start
+goals = {"Ana": 3, "Ben": 5, "Cy": 1}
+@@sol
+goals = {"Ana": 3, "Ben": 5, "Cy": 1}
+for name, g in goals.items():
+    print(f"{name}: {g}")
+@@code
+\.items\(\) ;; Use .items()
+
+@@unit Functions and more
+@@review
+Which word makes a function?
+* def
+- function
+- fn
+
+What does `__init__` do in a class?
+* Runs when a new object is made
+- Deletes the object
+- Prints the object
+
+Which catches an error?
+* except
+- catch
+- rescue
+
+How do you use the random module?
+* import random
+- include random
+- using random
+
+
+@@lesson Functions
+`def` creates a function. Give it parameters in brackets, end the line with `:`, and indent the body.
+@@ex
+def greet(name):
+    print(f"Hi {name}!")
+
+greet("Mia")
+greet("Leo")
+@@task
+Write a function `cheer(name)` that prints `Go, NAME!`. Call it with `"Mia"` then `"Leo"`.
+@@sol
+def cheer(name):
+    print(f"Go, {name}!")
+
+cheer("Mia")
+cheer("Leo")
+@@code
+def\s+cheer ;; Make a function called cheer.
+
+@@lesson Return values
+`return` sends a value back from a function. Parameters can also have **default values**.
+@@ex
+def add(a, b=10):
+    return a + b
+
+print(add(1, 2))
+print(add(5))
+@@task
+Write `square(n)` that returns `n * n`. Print `square(4)` and `square(9)`.
+@@sol
+def square(n):
+    return n * n
+
+print(square(4))
+print(square(9))
+@@code
+return ;; Use return.
+
+@@lesson Try and except
+When something goes wrong Python raises an **error** and stops. Put risky code in `try`, and handle problems in `except`.
+@@ex
+try:
+    number = int("hello")
+except ValueError:
+    print("That isn't a number!")
+print("Still running")
+@@task
+Try to divide 10 by `x`. If there's a `ZeroDivisionError`, print `Can't divide by zero`. After that, print `Done`.
+@@start
+x = 0
+@@sol
+x = 0
+try:
+    print(10 / x)
+except ZeroDivisionError:
+    print("Can't divide by zero")
+print("Done")
+@@code
+try ;; Use try.
+except ;; Use except.
+
+@@lesson Classes
+A **class** is a blueprint for objects. `__init__` runs when you make a new one, and `self` means "this object".
+@@ex
+class Dog:
+    def __init__(self, name):
+        self.name = name
+
+    def bark(self):
+        print(f"{self.name} says woof")
+
+rex = Dog("Rex")
+rex.bark()
+@@task
+Make a class `Robot` that saves `name` in `__init__`, with a method `beep()` that prints `NAME goes beep`. Make `R2` and `Bolt` and make both beep.
+@@sol
+class Robot:
+    def __init__(self, name):
+        self.name = name
+
+    def beep(self):
+        print(f"{self.name} goes beep")
+
+Robot("R2").beep()
+Robot("Bolt").beep()
+@@code
+class\s+Robot ;; Make a class called Robot.
+
+@@lesson Modules
+Python comes with lots of ready-made **modules**. Bring one in with `import`.
+
+- `math` has `sqrt`, `pi` and more
+- `random` makes random numbers: `random.randint(1, 6)` rolls a dice
+@@ex
+import math
+import random
+print(math.sqrt(81))
+print(round(math.pi, 2))
+print(random.randint(1, 6))
+@@task
+Import `random` and print 5 dice rolls (random numbers from 1 to 6), one per line.
+@@sol
+import random
+for i in range(5):
+    print(random.randint(1, 6))
+@@code
+import\s+random ;; Import the random module.
+@@check
+const nums = out.trim().split('\n').map(s => s.trim());
+if (nums.length !== 5) return 'Print exactly 5 rolls, one per line.';
+for (const n of nums) if (!/^[1-6]$/.test(n)) return 'Each roll should be a whole number from 1 to 6.';
+return true;
+
+@@lesson Project: FizzBuzz
+Count from 1 to 15, but print `FizzBuzz` for numbers divisible by 3 and 5, `Fizz` for numbers divisible by 3, `Buzz` for numbers divisible by 5, and the number otherwise.
+@@task
+Write FizzBuzz for 1 to 15.
+@@sol
+for i in range(1, 16):
+    if i % 15 == 0:
+        print("FizzBuzz")
+    elif i % 3 == 0:
+        print("Fizz")
+    elif i % 5 == 0:
+        print("Buzz")
+    else:
+        print(i)
+@@code
+for|while ;; Use a loop.
+@@hint
+Check for 15 first, or 15 would just print Fizz.
+
+@@unit Level up
+@@review
+What does `set([1, 1, 2])` hold?
+* {1, 2}
+- {1, 1, 2}
+- [1, 2]
+
+What does `enumerate(list)` give you?
+* The position and the item
+- Only the positions
+- The list backwards
+
+What does `f"{3.14159:.2f}"` show?
+* 3.14
+- 3.15
+- 3.14159
+
+What does `sorted([3, 1, 2], reverse=True)` give?
+* [3, 2, 1]
+- [1, 2, 3]
+- [2, 1, 3]
+
+
+@@lesson Tuples and unpacking
+A **tuple** is like a list in round brackets, but it can't be changed. You can **unpack** it into separate variables in one go.
+@@ex
+point = (3, 7)
+x, y = point
+print(x)
+print(y)
+a, b = 1, 2
+a, b = b, a
+print(a, b)
+@@task
+Unpack `player` into `name`, `level` and `hp`, then print `Ava is level 7 with 90 hp`.
+@@start
+player = ("Ava", 7, 90)
+@@sol
+player = ("Ava", 7, 90)
+name, level, hp = player
+print(f"{name} is level {level} with {hp} hp")
+@@code
+name\s*,\s*level\s*,\s*hp\s*=\s*player ;; Unpack with name, level, hp = player
+
+@@lesson Sets
+A **set** holds values with no repeats. It's great for removing duplicates or checking what two groups share.
+
+- `set(list)` removes repeats
+- `a & b` items in both, `a | b` items in either
+- `sorted(...)` turns it into a sorted list
+@@ex
+colors = ["red", "blue", "red", "green", "blue"]
+print(sorted(set(colors)))
+a = {1, 2, 3}
+b = {2, 3, 4}
+print(sorted(a & b))
+@@task
+Print the sorted list of games that BOTH Ava and Leo like.
+@@start
+ava = {"Minecraft", "Chess", "Tetris", "Roblox"}
+leo = {"Roblox", "Fortnite", "Chess"}
+@@sol
+ava = {"Minecraft", "Chess", "Tetris", "Roblox"}
+leo = {"Roblox", "Fortnite", "Chess"}
+print(sorted(ava & leo))
+@@code
+&|intersection ;; Use & to find what they share.
+
+@@lesson enumerate and zip
+- `enumerate(list)` gives you the position **and** the item
+- `zip(a, b)` walks through two lists side by side
+@@ex
+for i, fruit in enumerate(["apple", "pear"]):
+    print(i, fruit)
+for name, score in zip(["Ana", "Ben"], [90, 75]):
+    print(name, score)
+@@task
+Print a leaderboard like `1. Ava - 900` using `enumerate` (start counting at 1 with `enumerate(names, 1)`) and `zip`.
+@@start
+names = ["Ava", "Leo", "Mia"]
+scores = [900, 750, 600]
+@@sol
+names = ["Ava", "Leo", "Mia"]
+scores = [900, 750, 600]
+for i, (name, score) in enumerate(zip(names, scores), 1):
+    print(f"{i}. {name} - {score}")
+@@code
+enumerate ;; Use enumerate.
+zip ;; Use zip.
+@@hint
+`for i, (name, score) in enumerate(zip(names, scores), 1):`
+
+@@lesson Sorting
+- `sorted(list)` gives a new sorted list
+- `reverse=True` sorts biggest first
+- `key=` decides what to sort by, e.g. `key=len` sorts words by length
+@@ex
+print(sorted([5, 2, 9]))
+print(sorted([5, 2, 9], reverse=True))
+print(sorted(["kiwi", "fig", "banana"], key=len))
+@@task
+Sort `scores` from biggest to smallest and print the list. Then print `words` sorted by length (shortest first).
+@@start
+scores = [40, 100, 1, 5, 25]
+words = ["elephant", "cat", "horse", "ox"]
+@@sol
+scores = [40, 100, 1, 5, 25]
+words = ["elephant", "cat", "horse", "ox"]
+print(sorted(scores, reverse=True))
+print(sorted(words, key=len))
+@@code
+reverse\s*=\s*True ;; Use reverse=True
+key\s*=\s*len ;; Use key=len
+
+@@lesson Rounding numbers
+- `round(x, 2)` rounds to 2 decimal places
+- in an f-string, `{x:.2f}` always shows exactly 2 decimals (great for money)
+- `{x:,}` adds commas to big numbers
+@@ex
+price = 3.14159
+print(round(price, 2))
+print(f"£{4.5:.2f}")
+print(f"{1234567:,}")
+@@task
+Work out the average of `scores` and print it like `Average: 77.50` (2 decimal places).
+@@start
+scores = [88, 75, 95, 58, 82, 67]
+@@sol
+scores = [88, 75, 95, 58, 82, 67]
+avg = sum(scores) / len(scores)
+print(f"Average: {avg:.2f}")
+@@code
+:\.2f|round ;; Show 2 decimals with :.2f
+
+@@lesson Recursion
+A **recursive** function calls itself, getting closer to a **base case** that stops it.
+@@ex
+def countdown(n):
+    if n == 0:
+        print("Go!")
+        return
+    print(n)
+    countdown(n - 1)
+
+countdown(3)
+@@task
+Write a recursive `factorial(n)`: if `n` is 1 or less return 1, otherwise return `n * factorial(n - 1)`. Print `factorial(5)` and `factorial(10)`.
+@@sol
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))
+print(factorial(10))
+@@code
+factorial\s*\(\s*n\s*-\s*1\s*\) ;; Call factorial(n - 1) inside the function.
+
+@@lesson Grids
+A list of lists makes a **grid**, like a game board. `grid[row][col]` gets one square.
+@@ex
+board = [
+    ["X", "O", "X"],
+    [".", "X", "O"],
+    ["O", ".", "X"],
+]
+print(board[0][2])
+for row in board:
+    print(" ".join(row))
+@@task
+Change the middle square (row 1, column 1) to `"#"`, then print each row with the squares joined by spaces.
+@@start
+grid = [
+    [".", ".", "."],
+    [".", ".", "."],
+    [".", ".", "."],
+]
+@@sol
+grid = [
+    [".", ".", "."],
+    [".", ".", "."],
+    [".", ".", "."],
+]
+grid[1][1] = "#"
+for row in grid:
+    print(" ".join(row))
+@@code
+grid\[1\]\[1\] ;; Use grid[1][1]
+
+@@lesson Project: word counter
+Put dictionaries and loops together! `text.split()` splits a sentence into a list of words.
+@@task
+Count how many times each word appears in `text`. Print each word and its count like `the: 3`, in the order the words first appear.
+@@start
+text = "the cat and the hat and the bat"
+@@sol
+text = "the cat and the hat and the bat"
+counts = {}
+for word in text.split():
+    counts[word] = counts.get(word, 0) + 1
+for word, n in counts.items():
+    print(f"{word}: {n}")
+@@code
+split ;; Use .split() to get the words.
+@@hint
+`counts.get(word, 0)` gives the count so far, or 0 if the word is new.

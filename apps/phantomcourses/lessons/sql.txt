@@ -1,0 +1,425 @@
+@@course
+id: sql
+name: SQL
+lang: sql
+icon: SQL
+color: #00A3E0
+blurb: Ask questions to databases and get answers.
+about: SQL is how apps talk to databases: user accounts, high scores, messages. This course has three ready-made tables you can play with: `pets`, `students` and `scores`. Every run starts with fresh tables, so you can't break anything.
+
+@@setup
+CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, type TEXT, age INTEGER, owner TEXT);
+INSERT INTO pets VALUES
+ (1, 'Biscuit', 'cat', 3, 'Ava'),
+ (2, 'Rex', 'dog', 5, 'Leo'),
+ (3, 'Bubbles', 'fish', 1, 'Mia'),
+ (4, 'Shadow', 'cat', 7, 'Leo'),
+ (5, 'Nugget', 'hamster', 2, 'Ava'),
+ (6, 'Luna', 'dog', 4, 'Kai'),
+ (7, 'Pepper', 'parrot', 9, 'Mia'),
+ (8, 'Mochi', 'cat', 1, 'Zed');
+CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, grade INTEGER, house TEXT);
+INSERT INTO students VALUES
+ (1, 'Ava', 7, 'Red'),
+ (2, 'Leo', 8, 'Blue'),
+ (3, 'Mia', 7, 'Green'),
+ (4, 'Kai', 9, 'Red'),
+ (5, 'Zed', 8, 'Green'),
+ (6, 'Ana', 9, 'Blue');
+CREATE TABLE scores (student_id INTEGER, subject TEXT, score INTEGER);
+INSERT INTO scores VALUES
+ (1, 'Math', 88), (1, 'Science', 92),
+ (2, 'Math', 75), (2, 'Science', 64),
+ (3, 'Math', 95), (3, 'Science', 81),
+ (4, 'Math', 58), (4, 'Science', 70),
+ (5, 'Math', 82), (5, 'Science', 90),
+ (6, 'Math', 67), (6, 'Science', 77);
+
+@@unit Reading data
+@@review
+Which word picks the table to read from?
+* FROM
+- WHERE
+- TABLE
+
+How do you sort the biggest first?
+* ORDER BY x DESC
+- ORDER BY x ASC
+- SORT x UP
+
+In `LIKE 'B%'`, what does `%` mean?
+* Any letters
+- Percent
+- One letter
+
+
+@@lesson SELECT
+A database keeps data in **tables**, like spreadsheets with rows and columns. `SELECT` reads data:
+
+```
+SELECT * FROM pets;
+```
+
+`*` means "every column". End each command with `;`. SQL words are usually written in CAPITALS, but they work either way.
+@@ex
+SELECT * FROM pets;
+@@task
+Show everything in the `students` table.
+@@sol
+SELECT * FROM students;
+@@quiz
+What does `*` mean in `SELECT * FROM pets`?
+* Every column
+- Multiply
+- The first row
+
+@@lesson Choosing columns
+Instead of `*`, list the columns you want, separated by commas.
+@@ex
+SELECT name, owner FROM pets;
+@@task
+Show just the `name` and `type` of every pet.
+@@sol
+SELECT name, type FROM pets;
+
+@@lesson WHERE
+`WHERE` filters rows, keeping only the ones that match. Text values go in single quotes.
+@@ex
+SELECT * FROM pets WHERE owner = 'Leo';
+@@task
+Show the `name` of every pet that is a `cat`.
+@@sol
+SELECT name FROM pets WHERE type = 'cat';
+
+@@lesson Comparing numbers
+`WHERE` works with `>`, `<`, `>=`, `<=`, `=` and `!=` (not equal).
+@@ex
+SELECT name, grade FROM students WHERE grade >= 8;
+@@task
+Show the `name` and `age` of pets older than 3.
+@@sol
+SELECT name, age FROM pets WHERE age > 3;
+
+@@lesson AND and OR
+- `AND` needs both conditions to be true
+- `OR` needs at least one
+@@ex
+SELECT name FROM pets WHERE type = 'cat' AND age < 5;
+@@task
+Show the `name` of pets that are a `dog` OR a `parrot`.
+@@sol
+SELECT name FROM pets WHERE type = 'dog' OR type = 'parrot';
+@@code
+(?i)\bor\b ;; Use OR.
+
+@@lesson ORDER BY
+`ORDER BY` sorts the results. Add `DESC` for biggest first (descending). The default is `ASC`, smallest first.
+@@ex
+SELECT name, age FROM pets ORDER BY age DESC;
+@@task
+Show every student's `name`, sorted A to Z.
+@@sol
+SELECT name FROM students ORDER BY name;
+
+@@lesson LIMIT
+`LIMIT` only keeps the first few rows. Mix it with `ORDER BY` to find a top 3!
+@@ex
+SELECT name FROM students ORDER BY grade DESC LIMIT 2;
+@@task
+Show the `name` and `age` of the 3 oldest pets, oldest first.
+@@sol
+SELECT name, age FROM pets ORDER BY age DESC LIMIT 3;
+
+@@lesson LIKE
+`LIKE` matches patterns in text:
+
+- `%` means "any letters"
+- `'B%'` starts with B, `'%t'` ends with t, `'%a%'` has an a somewhere
+@@ex
+SELECT name FROM pets WHERE name LIKE '%o%';
+@@task
+Show the `name` of pets whose name starts with `B`.
+@@sol
+SELECT name FROM pets WHERE name LIKE 'B%';
+@@code
+(?i)like ;; Use LIKE.
+
+@@unit Counting and grouping
+@@review
+What does `COUNT(*)` do?
+* Counts the rows
+- Adds up a column
+- Shows every column
+
+What does `GROUP BY` do?
+* Puts rows into groups so COUNT/AVG work on each group
+- Sorts the rows
+- Deletes repeated rows
+
+What does `DISTINCT` do?
+* Removes repeated values
+- Picks one random row
+- Counts the rows
+
+
+@@lesson COUNT
+`COUNT(*)` counts rows instead of showing them.
+@@ex
+SELECT COUNT(*) FROM students;
+@@task
+Count how many pets are cats.
+@@sol
+SELECT COUNT(*) FROM pets WHERE type = 'cat';
+
+@@lesson SUM, AVG, MIN, MAX
+These do maths over a whole column:
+
+- `SUM(col)` adds up
+- `AVG(col)` average
+- `MIN(col)` and `MAX(col)` smallest and biggest
+@@ex
+SELECT AVG(score) FROM scores WHERE subject = 'Math';
+@@task
+Find the highest `Science` score.
+@@sol
+SELECT MAX(score) FROM scores WHERE subject = 'Science';
+
+@@lesson GROUP BY
+`GROUP BY` puts rows into groups, then `COUNT`, `AVG` and friends work on each group.
+@@ex
+SELECT house, COUNT(*) FROM students GROUP BY house;
+@@task
+Show each pet `type` and how many pets there are of that type.
+@@sol
+SELECT type, COUNT(*) FROM pets GROUP BY type;
+@@code
+(?i)group\s+by ;; Use GROUP BY.
+
+@@lesson DISTINCT
+`DISTINCT` removes repeated values.
+@@ex
+SELECT DISTINCT house FROM students;
+@@task
+Show a list of pet `owner`s with no repeats.
+@@sol
+SELECT DISTINCT owner FROM pets;
+
+@@lesson Nicer names with AS
+`AS` renames a column in the results. Very handy for `COUNT(*)` and maths.
+@@ex
+SELECT name AS pet_name, age * 7 AS dog_years FROM pets;
+@@task
+Show each student's `name` and their `grade` plus 1, named `next_grade`.
+@@sol
+SELECT name, grade + 1 AS next_grade FROM students;
+@@code
+(?i)as\s+next_grade ;; Name the column with AS next_grade.
+
+@@unit Changing data
+@@review
+What happens with `UPDATE pets SET age = 1;` (no WHERE)?
+* Every pet's age becomes 1
+- Nothing happens
+- Only the first pet changes
+
+Which adds a new row?
+* INSERT INTO
+- ADD ROW
+- UPDATE
+
+What does `PRIMARY KEY` mean?
+* The column that gives each row a unique id
+- The most important table
+- A password
+
+
+@@lesson INSERT
+`INSERT INTO` adds a new row:
+
+```
+INSERT INTO table VALUES (value1, value2, ...);
+```
+
+The values go in the same order as the columns. After your code runs, the check looks for your new pet.
+@@ex
+INSERT INTO pets VALUES (9, 'Pickle', 'frog', 1, 'Ana');
+SELECT * FROM pets;
+@@task
+Add a pet with id `10`, name `Ziggy`, type `lizard`, age `2`, owner `Kai`.
+@@sol
+INSERT INTO pets VALUES (10, 'Ziggy', 'lizard', 2, 'Kai');
+@@after
+SELECT * FROM pets WHERE name = 'Ziggy';
+
+@@lesson UPDATE
+`UPDATE` changes rows that already exist. Always use `WHERE`, or you'll change every row!
+@@ex
+UPDATE students SET house = 'Gold' WHERE name = 'Zed';
+SELECT * FROM students;
+@@task
+It's Rex's birthday! Set Rex's `age` to `6`.
+@@sol
+UPDATE pets SET age = 6 WHERE name = 'Rex';
+@@after
+SELECT name, age FROM pets ORDER BY id;
+
+@@lesson DELETE
+`DELETE FROM` removes rows. Again, use `WHERE`, or the whole table is emptied.
+@@ex
+DELETE FROM students WHERE grade = 9;
+SELECT * FROM students;
+@@task
+Delete the pet that is a `fish`.
+@@sol
+DELETE FROM pets WHERE type = 'fish';
+@@after
+SELECT name FROM pets ORDER BY id;
+
+@@lesson CREATE TABLE
+Make your own table by naming each column and its type:
+
+- `INTEGER` whole numbers
+- `TEXT` words
+- `REAL` decimals
+- `PRIMARY KEY` marks the column that gives each row a unique id
+@@ex
+CREATE TABLE games (id INTEGER PRIMARY KEY, title TEXT, rating INTEGER);
+INSERT INTO games VALUES (1, 'Tetris', 9);
+SELECT * FROM games;
+@@task
+Create a table `games` with columns `id`, `title` and `rating`. Add two games: `Minecraft` rated `10` and `Chess` rated `8`.
+@@sol
+CREATE TABLE games (id INTEGER PRIMARY KEY, title TEXT, rating INTEGER);
+INSERT INTO games VALUES (1, 'Minecraft', 10);
+INSERT INTO games VALUES (2, 'Chess', 8);
+@@after
+SELECT title, rating FROM games ORDER BY title;
+
+@@unit Joining tables
+@@review
+What does `JOIN ... ON` do?
+* Links rows from two tables that match
+- Adds two tables together into one file
+- Deletes matching rows
+
+In `students.name`, what is `students`?
+* The table the column comes from
+- A function
+- A row
+
+
+@@lesson JOIN
+Data is often split across tables. `scores` only has a `student_id`, not a name. `JOIN` links rows that match:
+
+```
+SELECT students.name, scores.score
+FROM students
+JOIN scores ON students.id = scores.student_id;
+```
+
+Write `table.column` to say which table a column comes from.
+@@ex
+SELECT students.name, scores.subject, scores.score
+FROM students
+JOIN scores ON students.id = scores.student_id;
+@@task
+Show each student's `name` with their `Math` score.
+@@sol
+SELECT students.name, scores.score
+FROM students
+JOIN scores ON students.id = scores.student_id
+WHERE scores.subject = 'Math';
+@@code
+(?i)join ;; Use JOIN.
+
+@@lesson Project: top of the class
+Time to mix it all together: join, filter, sort and limit.
+@@task
+Show the `name` and `score` of the 3 students with the highest `Science` scores, best first.
+@@sol
+SELECT students.name, scores.score
+FROM students
+JOIN scores ON students.id = scores.student_id
+WHERE scores.subject = 'Science'
+ORDER BY scores.score DESC
+LIMIT 3;
+@@hint
+JOIN the tables, use WHERE for Science, ORDER BY the score DESC, then LIMIT 3.
+
+@@unit Level up
+@@review
+What does `HAVING` filter?
+* Groups after GROUP BY
+- Rows before grouping
+- Columns
+
+What does `WHERE type IN ('cat', 'dog')` match?
+* Rows where the type is cat or dog
+- Rows where the type contains "in"
+- Nothing
+
+What is a subquery?
+* A query inside another query
+- A smaller table
+- A query that runs twice
+
+
+@@lesson IN and BETWEEN
+- `IN (...)` matches any value in a list: `WHERE type IN ('cat', 'dog')`
+- `BETWEEN a AND b` matches a range, including both ends
+@@ex
+SELECT name, age FROM pets WHERE age BETWEEN 2 AND 5;
+@@task
+Show the `name` of pets whose owner is `Ava` or `Mia`, using `IN`.
+@@sol
+SELECT name FROM pets WHERE owner IN ('Ava', 'Mia');
+@@code
+(?i)\bin\s*\( ;; Use IN ( ... )
+
+@@lesson HAVING
+`WHERE` filters rows **before** grouping. `HAVING` filters the groups **after** `GROUP BY`.
+@@ex
+SELECT house, COUNT(*) FROM students GROUP BY house HAVING COUNT(*) >= 2;
+@@task
+Show each `owner` who has more than 1 pet, with how many pets they have.
+@@sol
+SELECT owner, COUNT(*) FROM pets GROUP BY owner HAVING COUNT(*) > 1;
+@@code
+(?i)having ;; Use HAVING.
+
+@@lesson Rounding
+`ROUND(value, places)` rounds a number. It's handy with `AVG`, which can give long decimals.
+@@ex
+SELECT ROUND(10.0 / 3, 2);
+@@task
+Show each `subject` with its average score rounded to 1 decimal place.
+@@sol
+SELECT subject, ROUND(AVG(score), 1) FROM scores GROUP BY subject;
+@@code
+(?i)round ;; Use ROUND().
+
+@@lesson CASE
+`CASE` is SQL's if/else. It makes a new value for each row:
+
+```
+CASE WHEN condition THEN 'a' ELSE 'b' END
+```
+@@ex
+SELECT name, CASE WHEN age >= 5 THEN 'old' ELSE 'young' END AS label FROM pets;
+@@task
+For every `Math` score, show the `student_id`, the `score`, and `great` if the score is 80 or more, otherwise `ok`.
+@@sol
+SELECT student_id, score, CASE WHEN score >= 80 THEN 'great' ELSE 'ok' END FROM scores WHERE subject = 'Math';
+@@code
+(?i)case ;; Use CASE WHEN ... THEN ... ELSE ... END
+
+@@lesson Subqueries
+You can put a whole query inside another one, in brackets. The inner one runs first.
+@@ex
+SELECT name, grade FROM students WHERE grade = (SELECT MAX(grade) FROM students);
+@@task
+Show the `name` of every pet older than the average pet age. Use a subquery for the average.
+@@sol
+SELECT name FROM pets WHERE age > (SELECT AVG(age) FROM pets);
+@@code
+(?i)\(\s*select ;; Use a subquery: ( SELECT ... )

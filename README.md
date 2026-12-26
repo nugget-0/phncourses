@@ -67,3 +67,7 @@ Check passes when the learner's output is the same as the output of `@@sol`.
 
 `js` JavaScript · `ts` TypeScript · `python` · `lua` · `c` · `cpp` C++ · `sql` · `ps` PhantomScript · `psg` PhantomScript Games · `ws` Whitespace (write code with S, T and L) ·
 `html` · `css` · `three` 3D JavaScript (three.js) · `bm` bookmarklets · `esp32` Arduino C++ for ESP32 · `xml`, `java`, `gradle`, `yaml` (checked, not run)
+
+## App files (`apps/`)
+
+`apps/phantomcourses/` and `apps/nuggetlearn/` hold the apps' web files (app.js, the runners, the built-in lessons). The Android apps download updates from here on every start, and the website copies `apps/phantomcourses/`. They are copies of `app/src/main/assets` in the (private) app repos, so change both together.

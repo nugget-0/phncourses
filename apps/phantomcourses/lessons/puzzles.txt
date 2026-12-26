@@ -1,0 +1,512 @@
+@@course
+id: daily
+name: Daily puzzle
+lang: js
+hidden: yes
+icon: 🧩
+color: #FF8A3D
+blurb: One small puzzle a day.
+
+@@unit Puzzles
+
+@@lesson Backwards word
+A quick warm-up! Strings can be turned into arrays of letters and back again.
+@@task
+Print the word `nugget` backwards.
+@@start
+const word = "nugget";
+@@sol
+const word = "nugget";
+console.log(word.split("").reverse().join(""));
+@@hint
+`split("")` makes an array of letters, `reverse()` flips it, `join("")` glues it back.
+
+@@lesson Digit sum
+@@lang python
+Turn the number into a string to visit each digit.
+@@task
+Print the sum of the digits of `9875` (9 + 8 + 7 + 5).
+@@start
+n = 9875
+@@sol
+n = 9875
+total = 0
+for d in str(n):
+    total += int(d)
+print(total)
+@@code
+for|sum ;; Work it out with code, using a loop or sum().
+
+@@lesson Count the e's
+Count how many times one letter appears.
+@@task
+Print how many `e` letters are in `text`.
+@@start
+const text = "excellent elephants eat everything";
+@@sol
+const text = "excellent elephants eat everything";
+let count = 0;
+for (const ch of text) if (ch === "e") count++;
+console.log(count);
+
+@@lesson Biggest number
+@@lang python
+No `max()` allowed today!
+@@task
+Find the biggest number in `nums` with a loop (don't use `max`) and print it.
+@@start
+nums = [3, 41, 12, 9, 74, 15]
+@@sol
+nums = [3, 41, 12, 9, 74, 15]
+best = nums[0]
+for n in nums:
+    if n > best:
+        best = n
+print(best)
+@@check
+if (/max\s*\(/.test(code)) return 'No max() today! Use a loop.';
+return out.trim() === '74' || 'The biggest number is the one you should print.';
+
+@@lesson Odd or even
+@@lang lua
+The `%` operator gives the remainder after dividing.
+@@task
+For the numbers 1 to 6, print lines like `1 odd` and `2 even`.
+@@sol
+for i = 1, 6 do
+  if i % 2 == 0 then
+    print(i .. " even")
+  else
+    print(i .. " odd")
+  end
+end
+
+@@lesson Times table
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 5 = 35`.
+@@sol
+for (let i = 1; i <= 5; i++) {
+  console.log(`7 x ${i} = ${7 * i}`);
+}
+@@code
+for|while ;; Use a loop.
+
+@@lesson Title case
+@@lang python
+@@task
+Print `text` with the first letter of every word in capitals: `The Quick Brown Fox`.
+@@start
+text = "the quick brown fox"
+@@sol
+text = "the quick brown fox"
+print(" ".join(w[0].upper() + w[1:] for w in text.split()))
+@@hint
+`.title()` does it in one go, or loop through `text.split()`.
+
+@@lesson Star triangle
+@@task
+Print a triangle of stars, 4 rows tall: `*`, `**`, `***`, `****`.
+@@sol
+for (let i = 1; i <= 4; i++) {
+  console.log("*".repeat(i));
+}
+@@code
+for|while ;; Use a loop.
+
+@@lesson Average
+@@lang python
+@@task
+Print the average of `nums`.
+@@start
+nums = [4, 8, 15, 16, 23, 42]
+@@sol
+nums = [4, 8, 15, 16, 23, 42]
+print(sum(nums) / len(nums))
+
+@@lesson Vowel thief
+@@task
+Print `text` with all the vowels (a, e, i, o, u) removed.
+@@start
+const text = "programming is awesome";
+@@sol
+const text = "programming is awesome";
+let out = "";
+for (const ch of text) {
+  if (!"aeiou".includes(ch)) out += ch;
+}
+console.log(out);
+@@hint
+Build a new string, adding only the letters that aren't vowels. Or try `text.replace(/[aeiou]/g, "")`.
+
+@@lesson Count by threes
+@@lang lua
+@@task
+Print the numbers 3, 6, 9 ... up to 30, one per line.
+@@sol
+for i = 3, 30, 3 do
+  print(i)
+end
+
+@@lesson Palindromes
+@@lang python
+@@task
+For each word, print the word and whether it's a palindrome, like `level True`.
+@@start
+words = ["level", "rotor", "nugget"]
+@@sol
+words = ["level", "rotor", "nugget"]
+for w in words:
+    print(w, w == w[::-1])
+
+@@lesson Threes and fives
+@@task
+Add up all the numbers below 20 that divide by 3 or by 5, and print the total.
+@@sol
+let total = 0;
+for (let i = 1; i < 20; i++) {
+  if (i % 3 === 0 || i % 5 === 0) total += i;
+}
+console.log(total);
+@@code
+for|while ;; Use a loop.
+
+@@lesson Longest word
+@@lang python
+@@task
+Print the longest word in `text`.
+@@start
+text = "I love writing JavaScript code"
+@@sol
+text = "I love writing JavaScript code"
+longest = ""
+for w in text.split():
+    if len(w) > len(longest):
+        longest = w
+print(longest)
+
+@@lesson Countdown
+@@lang lua
+@@task
+Count down from 10 to 1, then print `Go!`
+@@sol
+for i = 10, 1, -1 do
+  print(i)
+end
+print("Go!")
+
+@@lesson Double them
+@@lang ts
+@@task
+Make `nums` a `number[]` of 1, 2, 3, 4. Make a new array with every number doubled, and print it.
+@@sol
+const nums: number[] = [1, 2, 3, 4];
+const doubled: number[] = nums.map(n => n * 2);
+console.log(doubled);
+@@code
+number\[\] ;; Use the type number[]
+
+@@lesson Leap years
+A year is a leap year if it divides by 4, except years that divide by 100, unless they also divide by 400.
+@@task
+Write `isLeap(year)` and print the result for 2024, 2023, 1900 and 2000.
+@@sol
+function isLeap(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+console.log(isLeap(2024));
+console.log(isLeap(2023));
+console.log(isLeap(1900));
+console.log(isLeap(2000));
+
+@@lesson Letter count
+@@lang python
+@@task
+Count each letter in `"banana"` with a dictionary, then print each one like `b: 1` in the order they first appear.
+@@sol
+counts = {}
+for ch in "banana":
+    counts[ch] = counts.get(ch, 0) + 1
+for ch, n in counts.items():
+    print(f"{ch}: {n}")
+
+@@lesson Swap
+Destructuring can swap two variables in one line: `[a, b] = [b, a]`.
+@@task
+Swap `a` and `b`, then print `a` and `b` on separate lines.
+@@start
+let a = "left";
+let b = "right";
+@@sol
+let a = "left";
+let b = "right";
+[a, b] = [b, a];
+console.log(a);
+console.log(b);
+
+@@lesson Square numbers
+@@lang python
+@@task
+Print a list of the squares of 1 to 10, using a list comprehension.
+@@sol
+print([n * n for n in range(1, 11)])
+@@code
+\[.*for ;; Use a list comprehension.
+
+@@lesson Smallest and biggest
+@@lang lua
+@@task
+Print the smallest and then the biggest number in `nums`, using a loop.
+@@start
+local nums = {12, 5, 33, 8, 21}
+@@sol
+local nums = {12, 5, 33, 8, 21}
+local lo, hi = nums[1], nums[1]
+for _, n in ipairs(nums) do
+  if n < lo then lo = n end
+  if n > hi then hi = n end
+end
+print(lo)
+print(hi)
+
+@@lesson Word count
+@@task
+Print how many words are in `text`.
+@@start
+const text = "the cat sat on the mat";
+@@sol
+const text = "the cat sat on the mat";
+console.log(text.split(" ").length);
+
+@@lesson Temperatures
+@@lang python
+To turn Celsius into Fahrenheit: `f = c * 9 / 5 + 32`.
+@@task
+Print each temperature in `temps` in Fahrenheit, one per line.
+@@start
+temps = [0, 25, 100]
+@@sol
+temps = [0, 25, 100]
+for c in temps:
+    print(c * 9 / 5 + 32)
+
+@@lesson Factorial
+@@task
+Print 6 factorial (6 × 5 × 4 × 3 × 2 × 1) using a loop.
+@@sol
+let result = 1;
+for (let i = 2; i <= 6; i++) result *= i;
+console.log(result);
+@@code
+for|while ;; Use a loop.
+
+@@lesson Fibonacci
+@@lang python
+Each Fibonacci number is the sum of the two before it: 0, 1, 1, 2, 3, 5...
+@@task
+Print the first 10 Fibonacci numbers, one per line.
+@@sol
+a, b = 0, 1
+for i in range(10):
+    print(a)
+    a, b = b, a + b
+
+@@lesson Initials
+@@task
+Print the initials of `name` like `A.L.`
+@@start
+const name = "Ada Lovelace";
+@@sol
+const name = "Ada Lovelace";
+console.log(name.split(" ").map(w => w[0] + ".").join(""));
+
+@@lesson Odd total
+@@lang lua
+@@task
+Add up all the odd numbers from 1 to 99 and print the total.
+@@sol
+local total = 0
+for i = 1, 99, 2 do
+  total = total + i
+end
+print(total)
+
+@@lesson No repeats
+@@lang python
+@@task
+Print `nums` without repeats, keeping the original order.
+@@start
+nums = [1, 2, 2, 3, 3, 3, 4]
+@@sol
+nums = [1, 2, 2, 3, 3, 3, 4]
+result = []
+for n in nums:
+    if n not in result:
+        result.append(n)
+print(result)
+
+@@lesson Tip calculator
+@@lang ts
+@@task
+Write `tip(bill: number, percent: number): number` that returns the tip. Print `tip(40, 15)`.
+@@sol
+function tip(bill: number, percent: number): number {
+  return bill * percent / 100;
+}
+console.log(tip(40, 15));
+@@code
+bill\s*:\s*number ;; Give bill the type number.
+
+@@lesson Secret code
+A Caesar cipher shifts every letter along the alphabet. `"a".charCodeAt(0)` is 97, and `String.fromCharCode(98)` is `"b"`.
+@@task
+Shift every letter in `msg` forward by 1 (`z` wraps round to `a`) and keep spaces. Print the result.
+@@start
+const msg = "abc xyz";
+@@sol
+const msg = "abc xyz";
+let out = "";
+for (const ch of msg) {
+  if (ch === " ") {
+    out += " ";
+  } else {
+    const n = (ch.charCodeAt(0) - 97 + 1) % 26;
+    out += String.fromCharCode(97 + n);
+  }
+}
+console.log(out);
+
+@@lesson Vowel counter
+Vowels are a, e, i, o and u.
+@@task
+Print how many vowels are in `"phantom courses"`. Count them with code.
+@@start
+const text = "phantom courses";
+@@sol
+const text = "phantom courses";
+let n = 0;
+for (const ch of text) if ("aeiou".includes(ch)) n++;
+console.log(n);
+@@code
+for|filter|match ;; Count with a loop (or filter / match).
+
+@@lesson Even sum
+@@lang python
+@@task
+Print the sum of all the even numbers from 1 to 20.
+@@sol
+total = 0
+for n in range(1, 21):
+    if n % 2 == 0:
+        total += n
+print(total)
+@@code
+for|sum\( ;; Add them up with code.
+
+@@lesson Backwards list
+@@lang ps
+@@task
+Say every item of `[1, 2, 3, 4, 5]` from the **last** to the first, one per line, **without** using `reverse()`.
+@@start
+set nums to [1, 2, 3, 4, 5]
+@@sol
+set nums to [1, 2, 3, 4, 5]
+count i from size(nums) to 1
+  say nums[i]
+end
+@@code
+^(?![\s\S]*reverse\() ;; No reverse() today!
+
+@@lesson Capital words
+@@task
+Turn `"make games every day"` into `Make Games Every Day` and print it.
+@@start
+const text = "make games every day";
+@@sol
+const text = "make games every day";
+console.log(text.split(" ").map(w => w[0].toUpperCase() + w.slice(1)).join(" "));
+@@code
+toUpperCase ;; Use toUpperCase on the first letters.
+
+@@lesson Biggest of three
+@@lang python
+@@task
+Read three numbers (one per line) and print the biggest, **without** using `max()`.
+@@stdin
+4
+19
+7
+@@sol
+a = int(input())
+b = int(input())
+c = int(input())
+big = a
+if b > big:
+    big = b
+if c > big:
+    big = c
+print(big)
+@@code
+^(?![\s\S]*max\() ;; No max() today!
+
+@@lesson Square table
+@@lang ps
+@@task
+Say `1 x 1 = 1`, `2 x 2 = 4` … up to `5 x 5 = 25`, one per line.
+@@sol
+count n from 1 to 5
+  say "{n} x {n} = {n * n}"
+end
+@@code
+\bcount\b|\brepeat\b ;; Use a loop.
+
+@@lesson Letter hunt
+@@task
+Print how many times the letter `s` appears in `"she sells sea shells"`.
+@@start
+const text = "she sells sea shells";
+@@sol
+const text = "she sells sea shells";
+console.log(text.split("").filter(ch => ch === "s").length);
+@@code
+for|filter|split|match ;; Count with code.
+
+@@lesson Liftoff countdown
+@@lang python
+@@task
+Print the numbers from 10 down to 1, then `Liftoff!`.
+@@sol
+for n in range(10, 0, -1):
+    print(n)
+print("Liftoff!")
+@@code
+for|while ;; Use a loop.
+
+@@lesson Swap without typing
+@@lang ps
+@@task
+`a` is 3 and `b` is 8. Swap them using a third variable, then say `a: 8, b: 3`. Don't type the numbers again, swap them!
+@@start
+set a to 3
+set b to 8
+@@sol
+set a to 3
+set b to 8
+set temp to a
+set a to b
+set b to temp
+say "a: {a}, b: {b}"
+@@code
+\{a\} ;; Say it with {a} and {b}.
+
+@@lesson Digits of 2026
+@@task
+Print the sum of the digits of `2026` (2 + 0 + 2 + 6) using code.
+@@start
+const n = 2026;
+@@sol
+const n = 2026;
+let sum = 0;
+for (const d of String(n)) sum += Number(d);
+console.log(sum);
+@@code
+String|toString|%|split ;; Work through the digits with code.

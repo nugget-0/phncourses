@@ -1,0 +1,432 @@
+@@course
+id: ts
+name: TypeScript
+lang: ts
+icon: TS
+color: #3178C6
+blurb: JavaScript with types, so mistakes get caught before your code runs.
+about: TypeScript is JavaScript plus **types**. You say what kind of value each thing holds, and TypeScript warns you about mistakes before the code even runs. Big games and apps use it. Your code is really type-checked here, so type errors show up in red. The first run takes a few seconds to load TypeScript.
+
+@@unit Types
+@@review
+What does TypeScript add to JavaScript?
+* Types that catch mistakes before the code runs
+- A faster computer
+- New HTML tags
+
+Which is a correct type annotation?
+* let score: number = 10;
+- let score = number 10;
+- number score = 10;
+
+What type is `["a", "b"]`?
+* string[]
+- string
+- array
+
+What does `?` mean in `(name: string, title?: string)`?
+* title is optional
+- title is a question
+- title can't be changed
+
+@@lesson Why TypeScript?
+TypeScript code is JavaScript with **type annotations**: after a variable's name you write `:` and its type.
+
+- `string` text
+- `number` any number
+- `boolean` true or false
+
+If you put the wrong kind of value in, TypeScript shows a **type error** before anything runs.
+@@ex
+let player: string = "Ava";
+let level: number = 7;
+let online: boolean = true;
+console.log(player, level, online);
+@@task
+Make `name` a `string` set to `"Ava"` and `level` a `number` set to `7`, then print `Ava is on level 7`.
+@@sol
+const name: string = "Ava";
+const level: number = 7;
+console.log(`${name} is on level ${level}`);
+@@code
+:\s*string ;; Give name the type : string
+:\s*number ;; Give level the type : number
+@@quiz
+What happens with `let lives: number = "three";`?
+* TypeScript shows a type error
+- lives becomes 3
+- It works fine
+
+@@lesson Fixing type errors
+Reading type errors is a big part of TypeScript. Press **Run** on the starting code. The red message tells you the line and what's wrong. "Type 'string' is not assignable to type 'number'" means you put text where a number should go.
+@@task
+Fix the type error so the program prints `3`. Keep the `: number` type.
+@@start
+let lives: number = "3";
+console.log(lives);
+@@sol
+let lives: number = 3;
+console.log(lives);
+@@code
+lives\s*:\s*number ;; Keep the : number type.
+
+@@lesson Type inference
+You don't always need to write the type. If you give a value straight away, TypeScript **infers** (works out) the type for you. `let coins = 50` is already a `number`, so `coins = "lots"` is an error.
+@@ex
+let coins = 50;
+coins = coins + 10;
+console.log(coins);
+@@task
+The code tries to put a string into a number variable. Fix it so `score` stays a number, then print `score` (it should print `15`).
+@@start
+let score = 10;
+score = score + "5";
+console.log(score);
+@@sol
+let score = 10;
+score = score + 5;
+console.log(score);
+@@hint
+`"5"` is a string. Remove the quotes to make it a number.
+
+@@lesson Arrays
+An array of numbers has the type `number[]`, an array of strings is `string[]`. TypeScript then knows every item's type.
+@@ex
+const names: string[] = ["Ana", "Ben"];
+names.push("Cy");
+console.log(names.join(", "));
+@@task
+Make `scores` a `number[]` with the values 4, 8, 15 and 16. Add them up with a loop and print the total.
+@@sol
+const scores: number[] = [4, 8, 15, 16];
+let total = 0;
+for (const s of scores) {
+  total += s;
+}
+console.log(total);
+@@code
+number\[\] ;; Give scores the type number[]
+
+@@lesson Typed functions
+Give each **parameter** a type, and put the **return type** after the brackets.
+@@ex
+function add(a: number, b: number): number {
+  return a + b;
+}
+console.log(add(2, 3));
+@@task
+Write `area(width: number, height: number): number` that returns width times height. Print `area(4, 5)`.
+@@sol
+function area(width: number, height: number): number {
+  return width * height;
+}
+console.log(area(4, 5));
+@@code
+width\s*:\s*number ;; Give width the type number.
+\)\s*:\s*number ;; Add the return type ): number
+
+@@lesson Optional parameters
+Add `?` after a parameter name to make it **optional**. If it's left out, its value is `undefined`. You can also give a default value with `=`.
+@@ex
+function greet(name: string, greeting: string = "Hello") {
+  console.log(`${greeting}, ${name}!`);
+}
+greet("Mia");
+greet("Leo", "Yo");
+@@task
+Write `cheer(name: string, times: number = 1)` that prints `Go, NAME!` that many times. Call `cheer("Ava")` and then `cheer("Zed", 2)`.
+@@sol
+function cheer(name: string, times: number = 1) {
+  for (let i = 0; i < times; i++) {
+    console.log(`Go, ${name}!`);
+  }
+}
+cheer("Ava");
+cheer("Zed", 2);
+@@code
+times\s*:\s*number\s*=\s*1 ;; Give times a default: times: number = 1
+
+@@unit Shaping data
+@@review
+What is an interface for?
+* Describing the shape of an object
+- Drawing buttons
+- Making loops
+
+What does `string | number` mean?
+* The value can be a string or a number
+- The value is both at once
+- A string divided by a number
+
+What does `??` do in `name ?? "Guest"`?
+* Uses "Guest" if name is null or undefined
+- Compares the two values
+- Joins the two strings
+
+@@lesson Object types
+Describe an object by listing each key and its type inside `{ }`.
+@@ex
+const pet: { name: string; age: number } = { name: "Rex", age: 5 };
+console.log(pet.name + " is " + pet.age);
+@@task
+Make `player` with the type `{ name: string; hp: number }`, set to name `"Zed"` and hp `100`. Take 30 off its hp, then print `Zed has 70 hp`.
+@@sol
+const player: { name: string; hp: number } = { name: "Zed", hp: 100 };
+player.hp -= 30;
+console.log(`${player.name} has ${player.hp} hp`);
+@@code
+\{\s*name\s*:\s*string ;; Give player an object type like { name: string; hp: number }
+
+@@lesson Interfaces
+An **interface** gives an object shape a name, so you can reuse it. If an object is missing something, TypeScript tells you.
+@@ex
+interface Pet {
+  name: string;
+  age: number;
+}
+const a: Pet = { name: "Rex", age: 5 };
+const b: Pet = { name: "Luna", age: 2 };
+console.log(a.name, b.name);
+@@task
+Make an `interface Player` with `name: string` and `score: number`. Make two players, Ava with 900 and Leo with 750, and print the name of the one with the higher score.
+@@sol
+interface Player {
+  name: string;
+  score: number;
+}
+const a: Player = { name: "Ava", score: 900 };
+const b: Player = { name: "Leo", score: 750 };
+console.log(a.score > b.score ? a.name : b.name);
+@@code
+interface\s+Player ;; Make an interface called Player.
+
+@@lesson Optional properties
+In an interface, `key?: type` means the key is optional. Before you use it, check it's there.
+@@ex
+interface User {
+  name: string;
+  nickname?: string;
+}
+const u: User = { name: "Alexander" };
+console.log(u.nickname ?? u.name);
+@@task
+Make `interface Item` with `name: string` and an optional `price?: number`, and give `items` the type `Item[]`. Then print each item like `Sword: 50`, or `Map: free` if it has no price.
+@@start
+// Make the Item interface here
+
+const items = [{ name: "Sword", price: 50 }, { name: "Map" }];
+@@sol
+interface Item {
+  name: string;
+  price?: number;
+}
+const items: Item[] = [{ name: "Sword", price: 50 }, { name: "Map" }];
+for (const it of items) {
+  console.log(`${it.name}: ${it.price ?? "free"}`);
+}
+@@out
+Sword: 50
+Map: free
+@@code
+price\?\s*:\s*number ;; Make price optional with price?: number
+Item\[\] ;; Give items the type Item[]
+@@hint
+`it.price ?? "free"` uses the price, or "free" when there isn't one.
+
+@@lesson Union types
+A **union** type means "one of these": `string | number`. Use `typeof` to check which one you have, and TypeScript understands it.
+@@ex
+function show(id: string | number) {
+  if (typeof id === "number") {
+    console.log("Number id: " + id.toFixed(1));
+  } else {
+    console.log("Text id: " + id.toUpperCase());
+  }
+}
+show(7);
+show("abc");
+@@task
+Write `describe(x: string | number)` that prints `text: X` for strings and `number: X` for numbers. Call it with `"hi"` and `42`.
+@@sol
+function describe(x: string | number) {
+  if (typeof x === "string") {
+    console.log("text: " + x);
+  } else {
+    console.log("number: " + x);
+  }
+}
+describe("hi");
+describe(42);
+@@code
+string\s*\|\s*number|number\s*\|\s*string ;; Use the union type string | number
+typeof ;; Check the type with typeof
+
+@@lesson Type aliases and literal types
+`type` gives any type a name. A **literal type** allows only exact values, which is perfect for things like directions.
+@@ex
+type Direction = "up" | "down" | "left" | "right";
+function move(d: Direction) {
+  console.log("Moving " + d);
+}
+move("left");
+@@task
+Make `type Size = "small" | "medium" | "large"`. Write `price(size: Size): number` that returns 2, 3 or 4. Print `price("medium")` and `price("large")`.
+@@sol
+type Size = "small" | "medium" | "large";
+function price(size: Size): number {
+  if (size === "small") return 2;
+  if (size === "medium") return 3;
+  return 4;
+}
+console.log(price("medium"));
+console.log(price("large"));
+@@code
+type\s+Size ;; Make a type called Size.
+
+@@lesson Null checks
+`prompt()` gives `string | null`, because the user might type nothing. TypeScript won't let you use it like a string until you've checked. Use `if (x !== null)` or `x ?? "default"`.
+@@ex
+const answer = prompt();
+if (answer !== null) {
+  console.log(answer.toUpperCase());
+} else {
+  console.log("No answer");
+}
+@@task
+Read a name with `prompt()`. Print `Hello, NAME!` with the name in capitals, or `Hello, nobody!` if it's null.
+@@stdin
+Kai
+@@sol
+const name = prompt();
+if (name !== null) {
+  console.log(`Hello, ${name.toUpperCase()}!`);
+} else {
+  console.log("Hello, nobody!");
+}
+@@code
+prompt ;; Use prompt()
+toUpperCase ;; Make it capitals with .toUpperCase()
+
+@@unit Going further
+@@review
+What does the `T` in `function first<T>(list: T[]): T` stand for?
+* A type that's decided when you call the function
+- The word "true"
+- A number
+
+Which member can only be used inside its class?
+* private
+- public
+- static
+
+What does an enum do?
+* Gives names to a set of fixed values
+- Makes a loop
+- Lists the files
+
+@@lesson Generics
+**Generics** let one function work with many types while keeping them safe. `<T>` is a type placeholder that's filled in when you call it.
+@@ex
+function first<T>(list: T[]): T {
+  return list[0];
+}
+console.log(first([10, 20, 30]));
+console.log(first(["a", "b"]));
+@@task
+Write a generic `last<T>(list: T[]): T` that returns the last item. Print `last([1, 2, 3])` and `last(["x", "y"])`.
+@@sol
+function last<T>(list: T[]): T {
+  return list[list.length - 1];
+}
+console.log(last([1, 2, 3]));
+console.log(last(["x", "y"]));
+@@code
+last\s*<\s*T\s*> ;; Make it generic with last<T>
+
+@@lesson Typed classes
+In TypeScript, you list a class's properties and their types at the top. `private` means only code inside the class can touch it.
+@@ex
+class Counter {
+  private count: number = 0;
+  add(): void {
+    this.count++;
+  }
+  get(): number {
+    return this.count;
+  }
+}
+const c = new Counter();
+c.add();
+c.add();
+console.log(c.get());
+@@task
+Make a class `Robot` with a `name: string` property set in the constructor, and a method `beep(): void` that prints `NAME goes beep`. Make `R2` and `Bolt` beep.
+@@sol
+class Robot {
+  name: string;
+  constructor(name: string) {
+    this.name = name;
+  }
+  beep(): void {
+    console.log(`${this.name} goes beep`);
+  }
+}
+new Robot("R2").beep();
+new Robot("Bolt").beep();
+@@code
+class\s+Robot ;; Make a class called Robot.
+name\s*:\s*string ;; Give name the type string.
+
+@@lesson Enums
+An **enum** gives names to a fixed set of values. Handy for game states, colours or directions.
+@@ex
+enum State {
+  Menu,
+  Playing,
+  GameOver
+}
+let state: State = State.Playing;
+if (state === State.Playing) {
+  console.log("Game is running");
+}
+@@task
+Make `enum Light { Red, Yellow, Green }`. Write `next(l: Light): Light` that goes Red to Green, Green to Yellow, Yellow to Red. Print `Light[next(Light.Red)]`, which shows the name.
+@@sol
+enum Light {
+  Red,
+  Yellow,
+  Green
+}
+function next(l: Light): Light {
+  if (l === Light.Red) return Light.Green;
+  if (l === Light.Green) return Light.Yellow;
+  return Light.Red;
+}
+console.log(Light[next(Light.Red)]);
+@@code
+enum\s+Light ;; Make an enum called Light.
+
+@@lesson Project: typed shop
+Put it all together: an interface, a typed array and typed functions.
+@@task
+Make `interface Item { name: string; price: number; qty: number }`. Make a cart with: Apple price 2 qty 3, Sword price 50 qty 1, Potion price 10 qty 2. Write `total(cart: Item[]): number` and print `Total: 76`.
+@@sol
+interface Item {
+  name: string;
+  price: number;
+  qty: number;
+}
+const cart: Item[] = [
+  { name: "Apple", price: 2, qty: 3 },
+  { name: "Sword", price: 50, qty: 1 },
+  { name: "Potion", price: 10, qty: 2 },
+];
+function total(cart: Item[]): number {
+  let sum = 0;
+  for (const it of cart) sum += it.price * it.qty;
+  return sum;
+}
+console.log(`Total: ${total(cart)}`);
+@@code
+interface\s+Item ;; Make an interface called Item.
+Item\[\] ;; Use the type Item[]

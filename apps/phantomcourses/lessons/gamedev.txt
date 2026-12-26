@@ -1,0 +1,920 @@
+@@course
+id: gamedev
+name: Game Dev
+lang: html
+icon: 🎮
+color: #FF6FAE
+blurb: Make your own 2D games with JavaScript and the canvas.
+about: Learn how real games work: drawing, the game loop, controls, collisions and score. By the end you'll build a full **Catch the Nugget** game. Each lesson is a small web page, and the preview shows your game running. Do the first JavaScript units before this course.
+
+@@unit Drawing
+@@review
+What gives you the drawing tools for a canvas?
+* canvas.getContext("2d")
+- canvas.draw()
+- new Canvas()
+
+Where is (0, 0) on a canvas?
+* The top-left corner
+- The middle
+- The bottom-left corner
+
+Which draws a filled rectangle?
+* ctx.fillRect(x, y, width, height)
+- ctx.rect(x, y)
+- ctx.square(size)
+
+@@lesson The canvas
+Games draw on a `<canvas>`. In JavaScript you get its **context** (`ctx`), which has all the drawing tools.
+
+- `ctx.fillStyle = "red"` picks the colour
+- `ctx.fillRect(x, y, width, height)` draws a filled rectangle
+
+`x` counts from the left, and `y` counts **down** from the top.
+@@ex
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  ctx.fillStyle = "#FFC61A";
+  ctx.fillRect(20, 20, 80, 40);
+  ctx.fillStyle = "teal";
+  ctx.fillRect(150, 100, 100, 60);
+</script>
+@@task
+Make a `300` by `200` canvas, and draw a `red` rectangle at x `50`, y `50` that is `100` wide and `60` tall.
+@@start
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  ctx.fillStyle = "red";
+  ctx.fillRect(50, 50, 100, 60);
+</script>
+@@check
+const cv = doc.querySelector('canvas');
+if (!cv) return 'Add a <canvas>.';
+const p = cv.getContext('2d').getImageData(100, 80, 1, 1).data;
+if (!(p[0] > 200 && p[1] < 60 && p[2] < 60 && p[3] > 200)) return 'Draw a red rectangle with ctx.fillRect(50, 50, 100, 60) after setting ctx.fillStyle = "red".';
+const q = cv.getContext('2d').getImageData(20, 20, 1, 1).data;
+if (q[3] > 0 && q[0] > 200 && q[1] < 60) return 'The rectangle is too big. It should start at x 50, y 50.';
+return true;
+
+@@lesson Circles and colours
+Circles use a **path**:
+
+```
+ctx.beginPath();
+ctx.arc(x, y, radius, 0, Math.PI * 2);
+ctx.fill();
+```
+
+`Math.PI * 2` means "all the way round". Colours can be names, hex codes like `#FFC61A`, or `rgb(255, 0, 0)`.
+@@ex
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  ctx.fillStyle = "tomato";
+  ctx.beginPath();
+  ctx.arc(80, 100, 50, 0, Math.PI * 2);
+  ctx.fill();
+</script>
+@@task
+Draw a `#FFC61A` circle in the middle of the canvas (x `150`, y `100`) with a radius of `40`.
+@@start
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  ctx.fillStyle = "#FFC61A";
+  ctx.beginPath();
+  ctx.arc(150, 100, 40, 0, Math.PI * 2);
+  ctx.fill();
+</script>
+@@check
+const cv = doc.querySelector('canvas');
+if (!cv) return 'Add a <canvas>.';
+if (!/arc\s*\(/.test(code)) return 'Draw the circle with ctx.arc(...)';
+const g = cv.getContext('2d');
+const p = g.getImageData(150, 100, 1, 1).data;
+if (!(p[0] > 230 && Math.abs(p[1] - 198) < 25 && p[2] < 70)) return 'The middle of the canvas should be #FFC61A. Use ctx.arc(150, 100, 40, 0, Math.PI * 2) and ctx.fill().';
+const e = g.getImageData(150, 100 + 34, 1, 1).data, o = g.getImageData(150, 100 + 48, 1, 1).data;
+if (e[3] === 0) return 'The circle is too small. Use a radius of 40.';
+if (o[3] > 0 && o[0] > 230) return 'The circle is too big. Use a radius of 40.';
+return true;
+
+@@lesson Backgrounds and text
+Most games paint the whole canvas first as a background, then draw everything on top. Text uses `fillText`.
+
+- `ctx.font = "20px sans-serif"` picks the size and font
+- `ctx.fillText("Hi", x, y)` writes text (y is the bottom of the letters)
+@@ex
+<canvas id="game" width="300" height="200"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  ctx.fillStyle = "navy";
+  ctx.fillRect(0, 0, 300, 200);
+  ctx.fillStyle = "white";
+  ctx.font = "24px sans-serif";
+  ctx.fillText("Level 1", 100, 110);
+</script>
+@@task
+Fill the whole canvas `black`, then write `Score: 0` in white at x `10`, y `30`.
+@@start
+<canvas id="game" width="300" height="200"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+
+</script>
+@@sol
+<canvas id="game" width="300" height="200"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, 300, 200);
+  ctx.fillStyle = "white";
+  ctx.font = "20px sans-serif";
+  ctx.fillText("Score: 0", 10, 30);
+</script>
+@@check
+const cv = doc.querySelector('canvas');
+if (!cv) return 'Add a <canvas>.';
+const g = cv.getContext('2d');
+const corner = g.getImageData(295, 195, 1, 1).data;
+if (!(corner[3] > 250 && corner[0] < 20 && corner[1] < 20 && corner[2] < 20)) return 'Fill the whole canvas black: ctx.fillRect(0, 0, 300, 200)';
+if (!/fillText\s*\(\s*["'`]Score: 0["'`]/.test(code)) return 'Write the text with ctx.fillText("Score: 0", 10, 30)';
+const d = g.getImageData(10, 10, 80, 22).data;
+let white = 0;
+for (let i = 0; i < d.length; i += 4) if (d[i] > 180 && d[i + 1] > 180 && d[i + 2] > 180) white++;
+if (white < 10) return 'Make the text white and put it at x 10, y 30.';
+return true;
+
+@@lesson Drawing with variables
+Games keep everything in **variables**, then draw from them. Change the variable and redraw, and the thing moves. A function for drawing keeps it tidy.
+@@ex
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  const player = { x: 40, y: 80, size: 30 };
+  function drawPlayer() {
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+  }
+  drawPlayer();
+</script>
+@@task
+Change `player.x` to `200` **in code**, before `drawPlayer()` is called, so the player is drawn further right.
+@@start
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  const player = { x: 40, y: 80, size: 30 };
+  function drawPlayer() {
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+  }
+
+  drawPlayer();
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  const player = { x: 40, y: 80, size: 30 };
+  function drawPlayer() {
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+  }
+  player.x = 200;
+  drawPlayer();
+</script>
+@@code
+player\.x\s*=\s*200 ;; Set player.x = 200 before drawing.
+@@check
+const g = doc.querySelector('canvas').getContext('2d');
+if (g.getImageData(215, 95, 1, 1).data[3] === 0) return 'The player should be drawn at x 200.';
+if (g.getImageData(55, 95, 1, 1).data[3] > 0) return 'The player is still at the old spot. Change player.x before calling drawPlayer().';
+return true;
+
+@@unit Making it move
+@@review
+What does requestAnimationFrame(loop) do?
+* Runs loop again before the next screen refresh, about 60 times a second
+- Runs loop once after 1 minute
+- Draws a frame on the canvas
+
+Why clear the canvas at the start of each frame?
+* So old drawings don't leave a trail
+- To save memory
+- To make it faster to type
+
+How do you know two boxes are touching?
+* Check their x and y ranges overlap
+- Check they have the same colour
+- Check if their names match
+
+@@lesson The game loop
+Every game has a **game loop**: update things, clear the screen, draw everything, repeat. `requestAnimationFrame(loop)` runs `loop` again on the next frame, about 60 times a second.
+@@ex
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  let x = 0;
+  function loop() {
+    x = x + 2;
+    if (x > 300) x = -40;
+    ctx.clearRect(0, 0, 300, 200);
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(x, 80, 40, 40);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@task
+Make a ball (circle) that falls **down** the screen and starts again at the top when it goes off the bottom. Use `requestAnimationFrame` and `clearRect`.
+@@start
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  let y = 0;
+
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  let y = 0;
+  function loop() {
+    y = y + 3;
+    if (y > 220) y = -20;
+    ctx.clearRect(0, 0, 300, 200);
+    ctx.fillStyle = "tomato";
+    ctx.beginPath();
+    ctx.arc(150, y, 15, 0, Math.PI * 2);
+    ctx.fill();
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@check
+if (!/requestAnimationFrame/.test(code)) return 'Use requestAnimationFrame(loop) to keep the loop going.';
+if (!/clearRect/.test(code)) return 'Clear the canvas each frame with ctx.clearRect(0, 0, 300, 200).';
+const cv = doc.querySelector('canvas');
+const a = cv.toDataURL();
+await new Promise(r => setTimeout(r, 700));
+if (cv.toDataURL() === a) return 'Nothing is moving yet. Change y in the loop, then draw the ball at the new y.';
+return true;
+
+@@lesson Controls
+Players need to control things! On a phone, on-screen buttons work best. On a computer, listen for `keydown`. Both just change the player's position. The game loop draws it in the new place.
+@@ex
+<canvas id="game" width="300" height="160" style="background:#222"></canvas>
+<div><button id="left">◀</button> <button id="right">▶</button></div>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  let x = 130;
+  document.getElementById("left").onclick = () => { x -= 20; };
+  document.getElementById("right").onclick = () => { x += 20; };
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") x -= 20;
+    if (e.key === "ArrowRight") x += 20;
+  });
+  function loop() {
+    ctx.clearRect(0, 0, 300, 160);
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(x, 120, 40, 20);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@task
+Make a player that moves left and right. Add buttons with `id="left"` and `id="right"` that move it 20 pixels, and make the arrow keys work too with `keydown`.
+@@start
+<canvas id="game" width="300" height="160" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  let x = 130;
+  function loop() {
+    ctx.clearRect(0, 0, 300, 160);
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(x, 120, 40, 20);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@sol
+<canvas id="game" width="300" height="160" style="background:#222"></canvas>
+<div><button id="left">◀</button> <button id="right">▶</button></div>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  let x = 130;
+  document.getElementById("left").onclick = () => { x -= 20; };
+  document.getElementById("right").onclick = () => { x += 20; };
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") x -= 20;
+    if (e.key === "ArrowRight") x += 20;
+  });
+  function loop() {
+    ctx.clearRect(0, 0, 300, 160);
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(x, 120, 40, 20);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@check
+const L = doc.getElementById('left'), R = doc.getElementById('right');
+if (!L || !R) return 'Add buttons with id="left" and id="right".';
+if (!/keydown/.test(code)) return 'Make the arrow keys work with addEventListener("keydown", ...).';
+const cv = doc.querySelector('canvas');
+await new Promise(r => setTimeout(r, 100));
+const a = cv.toDataURL();
+R.click(); R.click(); R.click();
+await new Promise(r => setTimeout(r, 200));
+if (cv.toDataURL() === a) return 'Clicking the right button should move the player.';
+return true;
+
+@@lesson Falling things
+Lots of games drop things from the sky. When something falls off the bottom, put it back at the top at a **random** x, so it's never the same.
+@@ex
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  const drop = { x: 100, y: 0 };
+  function loop() {
+    drop.y += 4;
+    if (drop.y > 200) {
+      drop.y = -10;
+      drop.x = Math.random() * 290;
+    }
+    ctx.clearRect(0, 0, 300, 200);
+    ctx.fillStyle = "skyblue";
+    ctx.fillRect(drop.x, drop.y, 6, 14);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@task
+Make a yellow `nugget` square (16 by 16) fall down. When it goes past the bottom, move it back to the top at a random x using `Math.random()`.
+@@start
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  const nugget = { x: 140, y: 0, size: 16 };
+
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  const nugget = { x: 140, y: 0, size: 16 };
+  function loop() {
+    nugget.y += 3;
+    if (nugget.y > 200) {
+      nugget.y = -nugget.size;
+      nugget.x = Math.random() * (300 - nugget.size);
+    }
+    ctx.clearRect(0, 0, 300, 200);
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(nugget.x, nugget.y, nugget.size, nugget.size);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@check
+if (!/Math\.random/.test(code)) return 'Use Math.random() for the new x.';
+if (!/requestAnimationFrame/.test(code)) return 'Use a game loop with requestAnimationFrame.';
+const cv = doc.querySelector('canvas');
+const a = cv.toDataURL();
+await new Promise(r => setTimeout(r, 600));
+if (cv.toDataURL() === a) return 'The nugget isn\'t moving. Add to nugget.y in the loop.';
+return true;
+
+@@lesson Collisions
+How does a game know when two things touch? For boxes, check that they overlap on **both** x and y:
+
+```
+a.x < b.x + b.w && a.x + a.w > b.x &&
+a.y < b.y + b.h && a.y + a.h > b.y
+```
+
+If all four are true, they're touching. This is called **AABB collision** and loads of games use it.
+@@ex
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  const a = { x: 50, y: 50, w: 60, h: 60 };
+  const b = { x: 90, y: 80, w: 60, h: 60 };
+  const touching = a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  ctx.fillStyle = touching ? "tomato" : "#FFC61A";
+  ctx.fillRect(a.x, a.y, a.w, a.h);
+  ctx.fillRect(b.x, b.y, b.w, b.h);
+</script>
+@@task
+Write a function `hits(a, b)` that returns `true` if boxes `a` and `b` (each with `x`, `y`, `w`, `h`) overlap, and `false` if they don't.
+@@hint
+Write it as `function hits(a, b) { return ...; }` (not an arrow function), so the checker can find it.
+@@start
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  function hits(a, b) {
+
+  }
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  function hits(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+</script>
+@@check
+if (typeof win.hits !== 'function') return 'Write a function called hits(a, b).';
+const box = (x, y) => ({ x, y, w: 20, h: 20 });
+if (win.hits(box(0, 0), box(10, 10)) !== true) return 'Boxes at (0,0) and (10,10) overlap, so hits should return true.';
+if (win.hits(box(0, 0), box(50, 0)) !== false) return 'Boxes far apart on x should give false.';
+if (win.hits(box(0, 0), box(0, 50)) !== false) return 'Boxes far apart on y should give false.';
+if (win.hits(box(30, 30), box(15, 15)) !== true) return 'It should also work the other way round.';
+return true;
+
+@@lesson Score and lives
+Games need a score and a way to lose. Keep them in variables and draw them as text every frame. Write small functions for the things that happen, so the rest of the game can use them.
+@@task
+Make `let score = 0` and `let lives = 3`. Write `addPoint()` (adds 1 to score), `loseLife()` (takes 1 life) and `getScore()` and `getLives()` that return them. Draw `Score: X  Lives: Y` on the canvas each frame.
+@@hint
+Use normal `function addPoint() { ... }` style functions so the checker can call them.
+@@start
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  let score = 0;
+  let lives = 3;
+  function addPoint() { score++; }
+  function loseLife() { lives--; }
+  function getScore() { return score; }
+  function getLives() { return lives; }
+  function loop() {
+    ctx.clearRect(0, 0, 300, 200);
+    ctx.fillStyle = "white";
+    ctx.font = "16px sans-serif";
+    ctx.fillText("Score: " + score + "  Lives: " + lives, 10, 24);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@check
+for (const f of ['addPoint', 'loseLife', 'getScore', 'getLives']) if (typeof win[f] !== 'function') return 'Write a function called ' + f + '().';
+const s0 = win.getScore(), l0 = win.getLives();
+if (s0 !== 0 || l0 !== 3) return 'Start with score 0 and 3 lives.';
+win.addPoint(); win.addPoint(); win.loseLife();
+if (win.getScore() !== 2) return 'addPoint() should add 1 to the score.';
+if (win.getLives() !== 2) return 'loseLife() should take away 1 life.';
+if (!/fillText/.test(code)) return 'Draw the score with ctx.fillText(...).';
+return true;
+
+@@unit Final game
+@@review
+In Catch the Nugget, what should happen when the nugget hits the basket?
+* Add a point and reset the nugget to the top
+- Lose a life
+- End the game
+
+What makes a game get harder over time?
+* Slowly raising the speed as the score goes up
+- Making the canvas bigger
+- Using more colours
+
+@@lesson Catch the Nugget
+Time to build a whole game! Put together everything from this course:
+
+- a basket at the bottom that moves with `◀` `▶` buttons and arrow keys
+- a nugget that falls from a random place
+- `hits()` to see if the basket caught it: **+1 score**, and it falls a little faster
+- if it reaches the bottom: **lose a life**
+- at 0 lives, show `Game over`
+
+Press **Run** to play the answer if you get stuck, then try changing it: colours, speeds, more nuggets... It's your game!
+@@task
+Build Catch the Nugget, with buttons `id="left"` and `id="right"`, a `hits(a, b)` function, score, lives and a `Game over` message.
+@@start
+<canvas id="game" width="300" height="200" style="background:#111"></canvas>
+<div><button id="left">◀</button> <button id="right">▶</button></div>
+<script>
+  const cv = document.getElementById("game");
+  const ctx = cv.getContext("2d");
+  const basket = { x: 120, y: 180, w: 60, h: 12 };
+  const nugget = { x: 140, y: 0, w: 16, h: 16, speed: 2 };
+  let score = 0;
+  let lives = 3;
+  let over = false;
+
+  // Your game here!
+
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#111"></canvas>
+<div><button id="left">◀</button> <button id="right">▶</button></div>
+<script>
+  const cv = document.getElementById("game");
+  const ctx = cv.getContext("2d");
+  const basket = { x: 120, y: 180, w: 60, h: 12 };
+  const nugget = { x: 140, y: 0, w: 16, h: 16, speed: 2 };
+  let score = 0;
+  let lives = 3;
+  let over = false;
+
+  function hits(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+  function resetNugget() {
+    nugget.x = Math.random() * (cv.width - nugget.w);
+    nugget.y = -20;
+  }
+  function move(dx) {
+    basket.x = Math.max(0, Math.min(cv.width - basket.w, basket.x + dx));
+  }
+  document.getElementById("left").onclick = () => move(-30);
+  document.getElementById("right").onclick = () => move(30);
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") move(-20);
+    if (e.key === "ArrowRight") move(20);
+  });
+
+  function loop() {
+    if (!over) {
+      nugget.y += nugget.speed;
+      if (hits(nugget, basket)) {
+        score++;
+        nugget.speed += 0.2;
+        resetNugget();
+      } else if (nugget.y > cv.height) {
+        lives--;
+        resetNugget();
+        if (lives === 0) over = true;
+      }
+    }
+    ctx.fillStyle = "#111";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(nugget.x, nugget.y, nugget.w, nugget.h);
+    ctx.fillStyle = "white";
+    ctx.fillRect(basket.x, basket.y, basket.w, basket.h);
+    ctx.font = "16px sans-serif";
+    ctx.fillText("Score: " + score + "  Lives: " + lives, 8, 20);
+    if (over) {
+      ctx.font = "28px sans-serif";
+      ctx.fillText("Game over", 85, 105);
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@check
+const L = doc.getElementById('left'), R = doc.getElementById('right');
+if (!L || !R) return 'Keep the buttons with id="left" and id="right".';
+if (typeof win.hits !== 'function') return 'Write a function called hits(a, b) for collisions.';
+if (win.hits({ x: 0, y: 0, w: 20, h: 20 }, { x: 10, y: 10, w: 20, h: 20 }) !== true || win.hits({ x: 0, y: 0, w: 20, h: 20 }, { x: 60, y: 0, w: 20, h: 20 }) !== false) return 'hits(a, b) doesn\'t give the right answers yet.';
+if (!/requestAnimationFrame/.test(code)) return 'Use a game loop with requestAnimationFrame.';
+if (!/Math\.random/.test(code)) return 'Drop the nugget from a random place with Math.random().';
+if (!/Game over/i.test(code)) return 'Show a "Game over" message when lives run out.';
+if (!/lives/.test(code) || !/score/.test(code)) return 'Keep track of score and lives.';
+const cv = doc.querySelector('canvas');
+const a = cv.toDataURL();
+await new Promise(r => setTimeout(r, 600));
+if (cv.toDataURL() === a) return 'Nothing is moving. Make the nugget fall in the game loop.';
+return true;
+
+@@unit More game tricks
+@@review
+How do you draw an emoji on a canvas?
+* ctx.font = "40px sans-serif" then ctx.fillText("👻", x, y)
+- ctx.emoji("👻")
+- ctx.drawImage("👻")
+
+What makes a jumping player fall back down?
+* Adding a little gravity to vy every frame
+- Setting y to 0
+- A timer
+
+Particles are usually kept…
+* In an array, and removed when they fade out
+- In separate variables p1, p2, p3…
+- Inside the canvas tag
+
+
+@@lesson Emoji sprites
+Emoji are text, so `ctx.fillText` can draw them. Set the size with `ctx.font`. It's the fastest way to get game characters without drawing anything!
+@@ex
+<canvas id="game" width="300" height="200" style="background:#1b1030"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  ctx.font = "60px sans-serif";
+  ctx.fillText("👻", 40, 120);
+  ctx.font = "30px sans-serif";
+  ctx.fillText("🍗", 200, 100);
+  ctx.fillText("⭐", 240, 60);
+</script>
+@@task
+Draw a player emoji in size 50 and at least two other emoji items (any size) on the canvas.
+@@start
+<canvas id="game" width="300" height="200" style="background:#1b1030"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  // draw emoji here
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#1b1030"></canvas>
+<script>
+  const ctx = document.getElementById("game").getContext("2d");
+  ctx.font = "50px sans-serif";
+  ctx.fillText("🧙", 30, 130);
+  ctx.font = "30px sans-serif";
+  ctx.fillText("💎", 180, 90);
+  ctx.fillText("🔥", 230, 150);
+</script>
+@@code
+50px ;; Set the player's size with ctx.font = "50px sans-serif".
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const n = (code.match(/fillText\s*\(/g) || []).length;
+if (n < 3) return 'Draw at least 3 emoji with ctx.fillText(...).';
+return true;
+
+@@lesson Gravity and jumping
+Platform games use an up-and-down speed called `vy`:
+- every frame, add gravity to `vy`, then add `vy` to `y`
+- jumping sets `vy` to a **negative** number (up is minus on a canvas)
+- when the player reaches the floor, stop them and set `vy = 0`
+@@ex
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<p>Tap the game (or press space) to jump.</p>
+<script>
+  const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  const p = { x: 40, y: 150, vy: 0 };
+  const floor = 170;
+  function jump() { if (p.y >= floor - 20) p.vy = -9; }
+  cv.addEventListener("pointerdown", jump);
+  addEventListener("keydown", e => { if (e.key === " ") jump(); });
+  function loop() {
+    p.vy += 0.5;
+    p.y += p.vy;
+    if (p.y > floor - 20) { p.y = floor - 20; p.vy = 0; }
+    ctx.fillStyle = "#222"; ctx.fillRect(0, 0, 300, 200);
+    ctx.fillStyle = "#555"; ctx.fillRect(0, floor, 300, 30);
+    ctx.fillStyle = "#FFC61A"; ctx.fillRect(p.x, p.y, 20, 20);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@task
+Make the jump **higher** (vy -12) and add left/right movement with the arrow keys **while jumping**. Use a `keys` object.
+@@start
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  const p = { x: 40, y: 150, vy: 0 };
+  const floor = 170;
+  const keys = {};
+  addEventListener("keydown", e => keys[e.key] = true);
+  addEventListener("keyup", e => keys[e.key] = false);
+  function loop() {
+    if (keys[" "] && p.y >= floor - 20) p.vy = -9;
+    // move left and right here
+    p.vy += 0.5;
+    p.y += p.vy;
+    if (p.y > floor - 20) { p.y = floor - 20; p.vy = 0; }
+    ctx.fillStyle = "#222"; ctx.fillRect(0, 0, 300, 200);
+    ctx.fillStyle = "#555"; ctx.fillRect(0, floor, 300, 30);
+    ctx.fillStyle = "#FFC61A"; ctx.fillRect(p.x, p.y, 20, 20);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#222"></canvas>
+<script>
+  const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  const p = { x: 40, y: 150, vy: 0 };
+  const floor = 170;
+  const keys = {};
+  addEventListener("keydown", e => keys[e.key] = true);
+  addEventListener("keyup", e => keys[e.key] = false);
+  function loop() {
+    if (keys[" "] && p.y >= floor - 20) p.vy = -12;
+    if (keys.ArrowLeft) p.x -= 3;
+    if (keys.ArrowRight) p.x += 3;
+    p.vy += 0.5;
+    p.y += p.vy;
+    if (p.y > floor - 20) { p.y = floor - 20; p.vy = 0; }
+    ctx.fillStyle = "#222"; ctx.fillRect(0, 0, 300, 200);
+    ctx.fillStyle = "#555"; ctx.fillRect(0, floor, 300, 30);
+    ctx.fillStyle = "#FFC61A"; ctx.fillRect(p.x, p.y, 20, 20);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@code
+-12 ;; Make the jump vy -12.
+ArrowLeft ;; Move left with keys.ArrowLeft.
+ArrowRight ;; Move right with keys.ArrowRight.
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+const p = win.eval('typeof p !== "undefined" ? p : null');
+if (!p) return 'Keep the player object p.';
+const x = p.x;
+win.dispatchEvent(new win.KeyboardEvent('keydown', { key: ' ' }));
+win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight' }));
+await new Promise(r => setTimeout(r, 250));
+win.dispatchEvent(new win.KeyboardEvent('keyup', { key: ' ' }));
+const air = p.y < 140, moved = p.x > x;
+win.dispatchEvent(new win.KeyboardEvent('keyup', { key: 'ArrowRight' }));
+if (!air) return 'Space should make the player jump.';
+if (!moved) return 'The right arrow should move the player, even while jumping.';
+return true;
+
+@@lesson Particles
+**Particles** are lots of tiny dots that fly out and fade: explosions, sparkles, dust. Each one is an object in an array with a position, a speed and a `life`. When `life` runs out, it gets removed.
+@@ex
+<canvas id="game" width="300" height="200" style="background:#111"></canvas>
+<p>Tap the canvas!</p>
+<script>
+  const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  let parts = [];
+  cv.addEventListener("pointerdown", e => {
+    const r = cv.getBoundingClientRect();
+    for (let i = 0; i < 30; i++) {
+      parts.push({ x: e.clientX - r.left, y: e.clientY - r.top, vx: Math.random() * 6 - 3, vy: Math.random() * 6 - 3, life: 40 });
+    }
+  });
+  function loop() {
+    ctx.fillStyle = "#111"; ctx.fillRect(0, 0, 300, 200);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.life--;
+      ctx.fillStyle = "rgba(255, 198, 26, " + p.life / 40 + ")";
+      ctx.fillRect(p.x, p.y, 4, 4);
+    }
+    parts = parts.filter(p => p.life > 0);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@task
+Make the particles fall with **gravity** (add 0.15 to each `vy` every frame) and make them **red** instead of yellow.
+@@start
+<canvas id="game" width="300" height="200" style="background:#111"></canvas>
+<script>
+  const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  let parts = [];
+  cv.addEventListener("pointerdown", e => {
+    const r = cv.getBoundingClientRect();
+    for (let i = 0; i < 30; i++) {
+      parts.push({ x: e.clientX - r.left, y: e.clientY - r.top, vx: Math.random() * 6 - 3, vy: Math.random() * 6 - 3, life: 40 });
+    }
+  });
+  function loop() {
+    ctx.fillStyle = "#111"; ctx.fillRect(0, 0, 300, 200);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.life--;
+      ctx.fillStyle = "rgba(255, 198, 26, " + p.life / 40 + ")";
+      ctx.fillRect(p.x, p.y, 4, 4);
+    }
+    parts = parts.filter(p => p.life > 0);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@sol
+<canvas id="game" width="300" height="200" style="background:#111"></canvas>
+<script>
+  const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  let parts = [];
+  cv.addEventListener("pointerdown", e => {
+    const r = cv.getBoundingClientRect();
+    for (let i = 0; i < 30; i++) {
+      parts.push({ x: e.clientX - r.left, y: e.clientY - r.top, vx: Math.random() * 6 - 3, vy: Math.random() * 6 - 3, life: 40 });
+    }
+  });
+  function loop() {
+    ctx.fillStyle = "#111"; ctx.fillRect(0, 0, 300, 200);
+    for (const p of parts) {
+      p.vy += 0.15;
+      p.x += p.vx; p.y += p.vy; p.life--;
+      ctx.fillStyle = "rgba(255, 40, 40, " + p.life / 40 + ")";
+      ctx.fillRect(p.x, p.y, 4, 4);
+    }
+    parts = parts.filter(p => p.life > 0);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+@@code
+vy\s*\+=\s*0\.15 ;; Add gravity: p.vy += 0.15
+rgba\(\s*255\s*,\s*[0-9]{1,2}\s*,\s*[0-9]{1,2}\s*, ;; Make them red: rgba(255, 40, 40, ...)
+@@check
+await new Promise(r => setTimeout(r, 300));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+return true;
+
+@@lesson Project: Dodge
+Make a full game! Blocks fall from the top. Move left and right to **dodge** them. Every second you survive is a point. If a block hits you, it's game over.
+
+You'll need: a player, an array of blocks, a timer score, collision checks (like the Collisions lesson), arrow keys **and** on-screen buttons for phones, and a way to restart.
+@@task
+Build **Dodge**. It needs falling blocks, left/right movement with keys and two on-screen buttons, a score, and a game over message.
+@@start
+<canvas id="game" width="300" height="400" style="background:#101018;display:block;margin:auto"></canvas>
+<script>
+  const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  // your game here
+</script>
+@@sol
+<canvas id="game" width="300" height="400" style="background:#101018;display:block;margin:auto"></canvas>
+<div style="text-align:center">
+  <button id="left" style="font-size:24px;width:70px;height:50px">◀</button>
+  <button id="right" style="font-size:24px;width:70px;height:50px">▶</button>
+</div>
+<script>
+  const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  const keys = {};
+  addEventListener("keydown", e => keys[e.key] = true);
+  addEventListener("keyup", e => keys[e.key] = false);
+  function hold(id, key) {
+    const b = document.getElementById(id);
+    b.onpointerdown = () => keys[key] = true;
+    b.onpointerup = b.onpointerleave = () => keys[key] = false;
+  }
+  hold("left", "ArrowLeft");
+  hold("right", "ArrowRight");
+
+  let player, blocks, score, over, last;
+  function start() {
+    player = { x: 135, y: 360, w: 30, h: 30 };
+    blocks = [];
+    score = 0;
+    over = false;
+    last = performance.now();
+  }
+  cv.addEventListener("pointerdown", () => { if (over) start(); });
+  start();
+
+  function hit(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+  function loop(now) {
+    if (!over) {
+      score += (now - last) / 1000;
+      last = now;
+      if (keys.ArrowLeft) player.x = Math.max(0, player.x - 5);
+      if (keys.ArrowRight) player.x = Math.min(270, player.x + 5);
+      if (Math.random() < 0.03 + score / 1500) blocks.push({ x: Math.random() * 270, y: -30, w: 30, h: 30, v: 2 + Math.random() * 3 });
+      for (const b of blocks) {
+        b.y += b.v;
+        if (hit(player, b)) over = true;
+      }
+      blocks = blocks.filter(b => b.y < 420);
+    }
+    ctx.fillStyle = "#101018"; ctx.fillRect(0, 0, 300, 400);
+    ctx.fillStyle = "#e5232e";
+    for (const b of blocks) ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = "#FFC61A";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+    ctx.fillStyle = "white";
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText("Score: " + Math.floor(score), 10, 28);
+    if (over) {
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText("Game over!", 70, 190);
+      ctx.font = "16px sans-serif";
+      ctx.fillText("Tap to play again", 85, 220);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+@@code
+requestAnimationFrame ;; Use a game loop with requestAnimationFrame.
+ArrowLeft ;; Move with the arrow keys.
+(?i)game over ;; Show a game over message.
+@@check
+await new Promise(r => setTimeout(r, 400));
+if (win.__err) return 'Fix the error first: ' + win.__err;
+if (doc.querySelectorAll('button').length < 2) return 'Add two on-screen buttons (left and right) for phones.';
+if (!doc.querySelector('canvas')) return 'Keep the canvas.';
+return true;

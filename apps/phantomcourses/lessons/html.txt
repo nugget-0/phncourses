@@ -1,0 +1,505 @@
+@@course
+id: html
+name: HTML
+lang: html
+icon: </>
+color: #E44D26
+blurb: The building blocks of every web page.
+about: HTML describes what's on a web page: headings, text, pictures, links and buttons. You write **tags** like `<h1>` and the preview shows the page. Press Run any time to see your page.
+
+@@unit Your first page
+@@review
+Which tag makes the biggest heading?
+* <h1>
+- <h6>
+- <head>
+
+Which attribute says where a link goes?
+* href
+- src
+- link
+
+What is the `alt` text on an image for?
+* Describing the picture for people who can't see it
+- Making it bigger
+- The file name
+
+
+@@lesson Tags
+HTML is made of **tags**. Most come in pairs: an opening tag `<p>` and a closing tag `</p>` with a slash. The content goes between them.
+
+- `<h1>` is a big heading
+- `<p>` is a paragraph of text
+@@ex
+<h1>Welcome!</h1>
+<p>This is my very first web page.</p>
+@@task
+Make an `<h1>` heading that says `My Page`, and under it a `<p>` paragraph with any text you like.
+@@check
+const h = doc.querySelector('h1');
+if (!h) return 'Add an <h1> heading.';
+if (h.textContent.trim() !== 'My Page') return 'Your <h1> should say exactly: My Page';
+const p = doc.querySelector('p');
+if (!p || !p.textContent.trim()) return 'Add a <p> paragraph with some text in it.';
+return true;
+@@hint
+`<h1>My Page</h1>` then `<p>Hello!</p>`
+@@sol
+<h1>My Page</h1>
+<p>Welcome to my page!</p>
+
+@@lesson Headings
+There are six heading sizes, from `<h1>` (biggest) to `<h6>` (smallest). Use `<h1>` for the main title and smaller ones for sections.
+@@ex
+<h1>Big title</h1>
+<h2>Section</h2>
+<h3>Smaller part</h3>
+<h6>Tiny heading</h6>
+@@task
+Make an `<h2>` that says `Games` and an `<h3>` that says `Favourites`.
+@@check
+const h2 = doc.querySelector('h2'), h3 = doc.querySelector('h3');
+if (!h2 || h2.textContent.trim() !== 'Games') return 'Add <h2>Games</h2>';
+if (!h3 || h3.textContent.trim() !== 'Favourites') return 'Add <h3>Favourites</h3>';
+return true;
+@@sol
+<h2>Games</h2>
+<h3>Favourites</h3>
+
+@@lesson Bold, italic and breaks
+Tags can go inside other tags. This is called **nesting**.
+
+- `<strong>` makes text bold and important
+- `<em>` makes text italic (emphasis)
+- `<br>` is a line break. It has no closing tag!
+- `<hr>` draws a line across the page
+@@ex
+<p>This is <strong>very</strong> important.</p>
+<p>I <em>love</em> pizza.<br>And pasta too.</p>
+<hr>
+@@task
+Write a paragraph where the word `never` is inside `<strong>` and the word `really` is inside `<em>`.
+@@check
+const s = doc.querySelector('p strong'), e = doc.querySelector('p em');
+if (!s || s.textContent.trim() !== 'never') return 'Put the word never inside <strong> inside a <p>.';
+if (!e || e.textContent.trim() !== 'really') return 'Put the word really inside <em> inside a <p>.';
+return true;
+@@quiz
+Which tag has no closing tag?
+- <p>
+* <br>
+- <strong>
+@@sol
+<p>I <strong>never</strong> give up. I <em>really</em> mean it.</p>
+
+@@lesson Links
+`<a>` makes a link. The `href` **attribute** says where it goes. Attributes go inside the opening tag: `name="value"`.
+@@ex
+<p>Check out <a href="https://example.com">this site</a>!</p>
+@@task
+Make a link to `https://example.com` with the text `Visit`.
+@@check
+const a = doc.querySelector('a');
+if (!a) return 'Add an <a> link.';
+if (!(a.getAttribute('href') || '').includes('example.com')) return 'Set href="https://example.com"';
+if (a.textContent.trim() !== 'Visit') return 'The link text should be: Visit';
+return true;
+@@sol
+<a href="https://example.com">Visit</a>
+
+@@lesson Images
+`<img>` shows a picture. It has no closing tag.
+
+- `src` is where the picture is
+- `alt` describes the picture, for people who can't see it (and shows if the picture can't load)
+@@ex
+<img src="cat.png" alt="A sleepy orange cat" width="200">
+@@task
+Add an `<img>` with any `src` and the alt text `A cute cat`.
+@@check
+const img = doc.querySelector('img');
+if (!img) return 'Add an <img> tag.';
+if (!img.getAttribute('src')) return 'Give the image a src.';
+if ((img.getAttribute('alt') || '').trim() !== 'A cute cat') return 'Set alt="A cute cat"';
+return true;
+
+@@unit Organising content
+@@review
+Which tag makes a numbered list?
+* <ol>
+- <ul>
+- <li>
+
+In a table, what is `<tr>`?
+* A row
+- A cell
+- The title
+
+What's the difference between `id` and `class`?
+* An id is for one element, a class can be shared by many
+- They are exactly the same
+- A class is only for tables
+
+@@sol
+<img src="cat.png" alt="A cute cat">
+
+@@lesson Lists
+- `<ul>` is a bullet list (unordered)
+- `<ol>` is a numbered list (ordered)
+- each item goes in an `<li>`
+@@ex
+<ul>
+  <li>Milk</li>
+  <li>Eggs</li>
+</ul>
+<ol>
+  <li>Wake up</li>
+  <li>Code</li>
+</ol>
+@@task
+Make a bullet list (`<ul>`) with at least 3 games you like.
+@@check
+const ul = doc.querySelector('ul');
+if (!ul) return 'Add a <ul> list.';
+const items = ul.querySelectorAll('li');
+if (items.length < 3) return 'Put at least 3 <li> items in the list.';
+return true;
+@@sol
+<ul>
+  <li>Minecraft</li>
+  <li>Chess</li>
+  <li>Tetris</li>
+</ul>
+
+@@lesson Tables
+Tables show data in rows and columns.
+
+- `<table>` wraps it all
+- `<tr>` is a row
+- `<th>` is a heading cell, `<td>` is a normal cell
+@@ex
+<table border="1">
+  <tr><th>Fruit</th><th>Price</th></tr>
+  <tr><td>Apple</td><td>2</td></tr>
+  <tr><td>Melon</td><td>5</td></tr>
+</table>
+@@task
+Make a table with headings `Name` and `Score`, and 2 rows of players under them.
+@@check
+const t = doc.querySelector('table');
+if (!t) return 'Add a <table>.';
+const th = Array.from(t.querySelectorAll('th')).map(x => x.textContent.trim());
+if (th[0] !== 'Name' || th[1] !== 'Score') return 'The headings (<th>) should be Name and Score.';
+const rows = Array.from(t.querySelectorAll('tr')).filter(r => r.querySelector('td'));
+if (rows.length < 2) return 'Add 2 rows with <td> cells.';
+return true;
+@@sol
+<table border="1">
+  <tr><th>Name</th><th>Score</th></tr>
+  <tr><td>Ava</td><td>90</td></tr>
+  <tr><td>Leo</td><td>75</td></tr>
+</table>
+
+@@lesson Divs, classes and ids
+`<div>` is a box that groups things together. `<span>` is the same idea for a few words inside text.
+
+- `id="..."` gives one element a unique name
+- `class="..."` gives a group name that many elements can share
+
+CSS and JavaScript use these names to find elements.
+@@ex
+<div id="profile">
+  <h2>Ava</h2>
+  <p class="info">Level 7</p>
+  <p class="info">Score: <span class="big">900</span></p>
+</div>
+@@task
+Make a `<div>` with `id="box"`. Inside it put a `<p>` with `class="note"`.
+@@check
+const box = doc.getElementById('box');
+if (!box) return 'Add a <div id="box">';
+if (box.tagName !== 'DIV') return 'The element with id="box" should be a <div>.';
+if (!box.querySelector('p.note')) return 'Put a <p class="note"> inside the div.';
+return true;
+@@sol
+<div id="box">
+  <p class="note">This is a note.</p>
+</div>
+
+@@lesson Page layout tags
+These tags work like `<div>` but say what the part is for. They help search engines and screen readers.
+
+- `<header>` top of the page
+- `<nav>` menu links
+- `<main>` the main content
+- `<footer>` bottom of the page
+@@ex
+<header><h1>Nugget Games</h1></header>
+<nav><a href="#">Home</a> | <a href="#">Games</a></nav>
+<main><p>Welcome!</p></main>
+<footer>Made by me</footer>
+@@task
+Build a page with a `<header>`, a `<main>` and a `<footer>`, each with some text inside.
+@@check
+for (const t of ['header', 'main', 'footer']) {
+  const el = doc.querySelector(t);
+  if (!el) return 'Add a <' + t + '>.';
+  if (!el.textContent.trim()) return 'Put some text inside the <' + t + '>.';
+}
+return true;
+
+@@unit Forms and buttons
+@@review
+Which tag makes a text box?
+* <input>
+- <textbox>
+- <text>
+
+What does a label's `for` attribute match?
+* The id of an input
+- The class of an input
+- The name of the page
+
+Where should a `<script>` that changes the page usually go?
+* After the elements it changes
+- Before the <html> tag
+- Inside the <title>
+
+@@sol
+<header><h1>My Site</h1></header>
+<main><p>Main stuff goes here.</p></main>
+<footer>Made by me</footer>
+
+@@lesson Inputs and buttons
+Forms let people type and click.
+
+- `<input>` is a text box (no closing tag). `placeholder` shows grey hint text.
+- `<button>` is a button
+@@ex
+<input type="text" placeholder="Search...">
+<button>Go</button>
+@@task
+Make a text `<input>` with the placeholder `Your name`, and a `<button>` that says `Send`.
+@@check
+const i = doc.querySelector('input');
+if (!i) return 'Add an <input>.';
+if ((i.getAttribute('placeholder') || '').trim() !== 'Your name') return 'Set placeholder="Your name"';
+const b = doc.querySelector('button');
+if (!b || b.textContent.trim() !== 'Send') return 'Add <button>Send</button>';
+return true;
+@@sol
+<input type="text" placeholder="Your name">
+<button>Send</button>
+
+@@lesson More input types
+`<input>` can be lots of things with `type`: `checkbox`, `number`, `password`, `color`, `range`, `date`...
+
+A `<label>` describes an input. Its `for` matches the input's `id`, so tapping the label ticks the box.
+@@ex
+<input type="checkbox" id="music">
+<label for="music">Play music</label>
+<br>
+<input type="range" min="0" max="10">
+<input type="color">
+@@task
+Make a checkbox with `id="agree"` and a `<label>` for it that says `I agree`.
+@@check
+const c = doc.getElementById('agree');
+if (!c || c.type !== 'checkbox') return 'Add <input type="checkbox" id="agree">';
+const l = doc.querySelector('label[for="agree"]');
+if (!l) return 'Add a <label for="agree">';
+if (l.textContent.trim() !== 'I agree') return 'The label should say: I agree';
+return true;
+@@sol
+<input type="checkbox" id="agree">
+<label for="agree">I agree</label>
+
+@@lesson Inline styles
+You can style one element with the `style` attribute. It uses CSS (there's a whole CSS course for this!).
+@@ex
+<p style="color: red;">Red text</p>
+<p style="font-size: 30px; background: yellow;">Big text</p>
+@@task
+Make a paragraph whose text is blue, using `style="color: blue;"`.
+@@check
+const p = Array.from(doc.querySelectorAll('p')).find(x => win.getComputedStyle(x).color === 'rgb(0, 0, 255)');
+if (!p) return 'Add a <p> with style="color: blue;"';
+return true;
+@@sol
+<p style="color: blue;">Blue text</p>
+
+@@lesson Adding JavaScript
+A `<script>` tag runs JavaScript inside the page. It can change the page with `document.getElementById(...)`.
+
+Put the script after the elements it changes, so they exist when it runs.
+@@ex
+<p id="time">...</p>
+<script>
+  document.getElementById("time").textContent = "Page loaded!";
+</script>
+@@task
+Make a `<p id="msg">`, then a `<script>` that sets its text to `Hello from JS`.
+@@check
+if (!/<script/i.test(code)) return 'Add a <script> tag.';
+const p = doc.getElementById('msg');
+if (!p) return 'Add <p id="msg"></p>';
+if (p.textContent.trim() !== 'Hello from JS') return 'Your script should set the text to: Hello from JS';
+return true;
+@@sol
+<p id="msg"></p>
+<script>
+  document.getElementById("msg").textContent = "Hello from JS";
+</script>
+
+@@lesson Buttons that do things
+`onclick` runs code when something is clicked. You can put a little code right in the attribute, or call a function from a `<script>`.
+@@ex
+<h2 id="count">0</h2>
+<button onclick="add()">+1</button>
+<script>
+  let n = 0;
+  function add() {
+    n++;
+    document.getElementById("count").textContent = n;
+  }
+</script>
+@@task
+Make an `<h1>` and a button with `id="btn"`. When the button is clicked, the h1 should say `Clicked!`
+@@check
+const b = doc.getElementById('btn');
+if (!b) return 'Add a button with id="btn"';
+if (!doc.querySelector('h1')) return 'Add an <h1>.';
+b.click();
+const h = doc.querySelector('h1');
+if (h.textContent.trim() !== 'Clicked!') return 'Clicking the button should change the h1 to: Clicked!';
+return true;
+@@hint
+`<button id="btn" onclick="document.querySelector('h1').textContent = 'Clicked!'">Click</button>`
+@@sol
+<h1>Not yet</h1>
+<button id="btn" onclick="clicked()">Click me</button>
+<script>
+  function clicked() {
+    document.querySelector("h1").textContent = "Clicked!";
+  }
+</script>
+
+
+@@unit More elements
+@@review
+Which tag makes a dropdown?
+* <select>
+- <dropdown>
+- <list>
+
+How do you show a < sign as text?
+* &lt;
+- <<
+- \<
+
+What does `<details>` do?
+* Hides content until you tap the summary
+- Makes text bold
+- Adds a footer
+
+
+@@lesson Dropdowns
+`<select>` makes a dropdown menu. Each choice is an `<option>`.
+@@ex
+<label for="pet">Favourite pet:</label>
+<select id="pet">
+  <option>Cat</option>
+  <option>Dog</option>
+  <option>Hamster</option>
+</select>
+@@task
+Make a `<select>` with `id="color"` that has at least 3 colour options.
+@@check
+const s = doc.getElementById('color');
+if (!s || s.tagName !== 'SELECT') return 'Add <select id="color">';
+if (s.querySelectorAll('option').length < 3) return 'Give it at least 3 <option>s.';
+return true;
+@@sol
+<select id="color">
+  <option>Red</option>
+  <option>Green</option>
+  <option>Blue</option>
+</select>
+
+@@lesson Text areas
+`<input>` is one line. For longer writing use `<textarea>`, which has a closing tag. `rows` sets how tall it is.
+@@ex
+<textarea rows="3" placeholder="Write a story..."></textarea>
+@@task
+Make a `<textarea>` with `rows="4"` and the placeholder `Your message`.
+@@check
+const t = doc.querySelector('textarea');
+if (!t) return 'Add a <textarea>.';
+if (t.getAttribute('rows') !== '4') return 'Set rows="4"';
+if ((t.getAttribute('placeholder') || '').trim() !== 'Your message') return 'Set placeholder="Your message"';
+return true;
+@@sol
+<textarea rows="4" placeholder="Your message"></textarea>
+
+@@lesson Details and summary
+`<details>` hides content until you tap it. The `<summary>` is the part you always see. No JavaScript needed!
+@@ex
+<details>
+  <summary>What's 2 + 2?</summary>
+  <p>It's 4!</p>
+</details>
+@@task
+Make a `<details>` whose `<summary>` says `Show answer`, with a `<p>` inside that holds the answer.
+@@check
+const d = doc.querySelector('details');
+if (!d) return 'Add a <details>.';
+const s = d.querySelector('summary');
+if (!s || s.textContent.trim() !== 'Show answer') return 'Add <summary>Show answer</summary> inside the details.';
+const p = d.querySelector('p');
+if (!p || !p.textContent.trim()) return 'Put a <p> with the answer inside the details.';
+return true;
+@@sol
+<details>
+  <summary>Show answer</summary>
+  <p>The answer is 42.</p>
+</details>
+
+@@lesson Special characters
+Some characters mean something in HTML, like `<`. To show them as text, use **entities**:
+
+- `&lt;` is <, `&gt;` is >
+- `&amp;` is &
+- `&copy;` is ©
+@@ex
+<p>5 &lt; 10 &amp; 10 &gt; 5</p>
+<p>&copy; 2026 Nugget</p>
+@@task
+Make a paragraph that shows `1 < 2` (use `&lt;`), and another that shows `© Me` (use `&copy;`).
+@@check
+const ps = Array.from(doc.querySelectorAll('p')).map(p => p.textContent.trim());
+if (!ps.includes('1 < 2')) return 'Add a <p> that shows 1 < 2 using &lt;';
+if (!ps.includes('© Me')) return 'Add a <p> that shows © Me using &copy;';
+if (!/&lt;/.test(code) || !/&copy;/.test(code)) return 'Use the entities &lt; and &copy;';
+return true;
+@@sol
+<p>1 &lt; 2</p>
+<p>&copy; Me</p>
+
+@@lesson Project: profile card
+Put it all together! Build a little profile card.
+@@task
+Make a `<div class="card">` with an `<img>` (with alt text), an `<h2>` with a name, a `<p>` about them, and an `<a>` link.
+@@check
+const c = doc.querySelector('div.card');
+if (!c) return 'Add <div class="card">';
+const img = c.querySelector('img');
+if (!img || !(img.getAttribute('alt') || '').trim()) return 'Put an <img> with alt text in the card.';
+for (const t of ['h2', 'p', 'a']) if (!c.querySelector(t)) return 'Put an <' + t + '> in the card.';
+return true;
+@@sol
+<div class="card">
+  <img src="me.png" alt="My avatar" width="80">
+  <h2>Nugget</h2>
+  <p>I make games and websites.</p>
+  <a href="https://example.com">My games</a>
+</div>

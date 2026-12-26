@@ -1,0 +1,576 @@
+@@course
+id: cpp
+name: C++
+lang: cpp
+icon: C++
+color: #00599C
+blurb: C with superpowers. Used for big games and game engines.
+about: C++ powers engines like Unreal, plus lots of big games and apps. These starter lessons cover the basics. The built-in interpreter in this app doesn't support strings, vectors or classes yet, so take the C course too for arrays and pointers.
+
+@@unit Basics
+@@review
+Which prints in C++?
+* cout << "Hi";
+- print("Hi");
+- cin >> "Hi";
+
+What does `cin >> x` do?
+* Reads a value into x
+- Prints x
+- Deletes x
+
+What are the two values a bool can have?
+* true and false
+- 0 and 100
+- yes and no
+
+What is a default parameter?
+* A value used when you leave that argument out
+- The first parameter
+- A parameter that can't change
+
+
+@@lesson Hello, C++
+C++ prints with `cout` and the `<<` arrows. `endl` ends the line.
+
+`using namespace std;` lets you write `cout` instead of `std::cout`.
+@@ex
+#include <iostream>
+using namespace std;
+
+int main() {
+  cout << "Hello, world!" << endl;
+  cout << "C++ is " << 100 << "% fun" << endl;
+  return 0;
+}
+@@task
+Print exactly `Hello, Nugget!`
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  cout << "Hello, Nugget!" << endl;
+  return 0;
+}
+@@code
+cout ;; Use cout.
+
+@@lesson Variables and bool
+C++ has the same types as C (`int`, `double`, `char`) plus `bool`, which is `true` or `false`. With `cout` you don't need placeholders, just chain values with `<<`.
+@@ex
+#include <iostream>
+using namespace std;
+
+int main() {
+  int level = 7;
+  double speed = 2.5;
+  bool alive = true;
+  cout << "Level " << level << ", speed " << speed << endl;
+  if (alive) {
+    cout << "Still alive!" << endl;
+  }
+  return 0;
+}
+@@task
+Make `int coins = 50`, add 25, then print `Coins: 75` using `cout`.
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  int coins = 50;
+  coins += 25;
+  cout << "Coins: " << coins << endl;
+  return 0;
+}
+@@code
+int\s+coins ;; Make an int called coins.
+
+@@lesson Reading input with cin
+`cin >>` reads from the user (the **Input** box in this app). The arrows point the other way: the value flows **into** the variable.
+@@ex
+#include <iostream>
+using namespace std;
+
+int main() {
+  int age;
+  cin >> age;
+  cout << "Next year you'll be " << age + 1 << endl;
+  return 0;
+}
+@@task
+Read two numbers with `cin` and print their sum.
+@@stdin
+7
+5
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+  int a, b;
+
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  int a, b;
+  cin >> a >> b;
+  cout << a + b << endl;
+  return 0;
+}
+@@code
+cin ;; Use cin.
+
+@@lesson If and else
+Same as C and JavaScript: `if`, `else if`, `else`, with `&&`, `||` and `!`.
+@@ex
+#include <iostream>
+using namespace std;
+
+int main() {
+  int hp = 40;
+  if (hp > 50) {
+    cout << "Healthy" << endl;
+  } else if (hp > 0) {
+    cout << "Hurt" << endl;
+  } else {
+    cout << "Game over" << endl;
+  }
+  return 0;
+}
+@@task
+Print the grade for `score`: 90+ is `A`, 70+ is `B`, 50+ is `C`, otherwise `F`.
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+  int score = 72;
+
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  int score = 72;
+  if (score >= 90) {
+    cout << "A" << endl;
+  } else if (score >= 70) {
+    cout << "B" << endl;
+  } else if (score >= 50) {
+    cout << "C" << endl;
+  } else {
+    cout << "F" << endl;
+  }
+  return 0;
+}
+@@code
+else\s+if ;; Use else if.
+
+@@lesson Loops
+`for` and `while` loops work just like in C.
+@@ex
+#include <iostream>
+using namespace std;
+
+int main() {
+  for (int i = 3; i > 0; i--) {
+    cout << i << "..." << endl;
+  }
+  cout << "Go!" << endl;
+  return 0;
+}
+@@task
+Print the 5 times table from `5 x 1 = 5` to `5 x 10 = 50`, one per line.
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  for (int i = 1; i <= 10; i++) {
+    cout << "5 x " << i << " = " << 5 * i << endl;
+  }
+  return 0;
+}
+@@code
+for|while ;; Use a loop.
+
+@@lesson Functions
+Functions work like in C. C++ also lets parameters have **default values**, used when you leave them out.
+@@ex
+#include <iostream>
+using namespace std;
+
+int add(int a, int b = 10) {
+  return a + b;
+}
+
+int main() {
+  cout << add(1, 2) << endl;
+  cout << add(5) << endl;
+  return 0;
+}
+@@task
+Write `int power(int base, int exp = 2)` that multiplies `base` by itself `exp` times and returns it. Print `power(5)` and `power(2, 10)`.
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int power(int base, int exp = 2) {
+  int result = 1;
+  for (int i = 0; i < exp; i++) {
+    result *= base;
+  }
+  return result;
+}
+
+int main() {
+  cout << power(5) << endl;
+  cout << power(2, 10) << endl;
+  return 0;
+}
+@@code
+int\s+power ;; Write a function called power.
+
+@@lesson Arrays
+Arrays hold many values of one type, counting from 0.
+@@ex
+#include <iostream>
+using namespace std;
+
+int main() {
+  int nums[3] = {7, 8, 9};
+  for (int i = 0; i < 3; i++) {
+    cout << "nums[" << i << "] = " << nums[i] << endl;
+  }
+  return 0;
+}
+@@task
+Find the biggest number in `nums` with a loop and print it.
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+  int nums[6] = {12, 45, 7, 88, 23, 61};
+
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  int nums[6] = {12, 45, 7, 88, 23, 61};
+  int best = nums[0];
+  for (int i = 1; i < 6; i++) {
+    if (nums[i] > best) {
+      best = nums[i];
+    }
+  }
+  cout << best << endl;
+  return 0;
+}
+@@code
+for|while ;; Use a loop.
+
+@@lesson Project: FizzBuzz
+Count from 1 to 15. Print `FizzBuzz` for numbers that divide by 3 and 5, `Fizz` for 3, `Buzz` for 5, otherwise the number.
+@@task
+Write FizzBuzz for 1 to 15 with `cout`.
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  for (int i = 1; i <= 15; i++) {
+    if (i % 15 == 0) {
+      cout << "FizzBuzz" << endl;
+    } else if (i % 3 == 0) {
+      cout << "Fizz" << endl;
+    } else if (i % 5 == 0) {
+      cout << "Buzz" << endl;
+    } else {
+      cout << i << endl;
+    }
+  }
+  return 0;
+}
+@@code
+for|while ;; Use a loop.
+
+@@unit More practice
+@@review
+In nested loops, how often does the inner loop run?
+* Fully, for every round of the outer loop
+- Only once
+- Only when the outer loop ends
+
+Which header gives sqrt and pow in C++?
+* cmath
+- iostream
+- string
+
+What does a recursive function do?
+* Calls itself
+- Loops forever
+- Runs in reverse
+
+
+@@lesson Switch
+`switch` checks one value against many `case`s. Remember `break`!
+@@ex
+#include <iostream>
+using namespace std;
+
+int main() {
+  int choice = 2;
+  switch (choice) {
+    case 1:
+      cout << "Start game" << endl;
+      break;
+    case 2:
+      cout << "Settings" << endl;
+      break;
+    default:
+      cout << "Quit" << endl;
+  }
+  return 0;
+}
+@@task
+Use `switch` on `day` (1 to 7). Print `Weekend!` for 6 and 7, and `School day` for anything else.
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+  int day = 7;
+  
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  int day = 7;
+  switch (day) {
+    case 6:
+    case 7:
+      cout << "Weekend!" << endl;
+      break;
+    default:
+      cout << "School day" << endl;
+  }
+  return 0;
+}
+@@code
+switch ;; Use switch.
+
+@@lesson Do while
+`do { ... } while (condition);` runs at least once before checking.
+@@ex
+#include <iostream>
+using namespace std;
+
+int main() {
+  int n = 1;
+  do {
+    cout << n << endl;
+    n *= 3;
+  } while (n < 50);
+  return 0;
+}
+@@task
+Count down from 5 to 1 with a do-while loop, then print `Liftoff!`
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+  int n = 5;
+  
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  int n = 5;
+  do {
+    cout << n << endl;
+    n--;
+  } while (n > 0);
+  cout << "Liftoff!" << endl;
+  return 0;
+}
+@@code
+do\s*\{ ;; Use do { ... } while
+
+@@lesson Nested loops
+A loop inside a loop! The inner loop runs completely for every round of the outer loop. Great for grids and patterns.
+@@ex
+#include <iostream>
+using namespace std;
+
+int main() {
+  for (int row = 1; row <= 3; row++) {
+    for (int col = 1; col <= 4; col++) {
+      cout << "#";
+    }
+    cout << endl;
+  }
+  return 0;
+}
+@@task
+Print a triangle of stars: 1 star on the first line, 2 on the second, up to 5.
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+  
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int main() {
+  for (int row = 1; row <= 5; row++) {
+    for (int i = 0; i < row; i++) {
+      cout << "*";
+    }
+    cout << endl;
+  }
+  return 0;
+}
+@@code
+for[\s\S]*for ;; Use a loop inside a loop.
+
+@@lesson Recursion
+A **recursive** function calls itself, with a **base case** that stops it.
+@@ex
+#include <iostream>
+using namespace std;
+
+int sumTo(int n) {
+  if (n == 0) return 0;
+  return n + sumTo(n - 1);
+}
+
+int main() {
+  cout << sumTo(4) << endl;
+  return 0;
+}
+@@task
+Write a recursive `int factorial(int n)`: return 1 if `n` is 1 or less, otherwise `n * factorial(n - 1)`. Print `factorial(5)` and `factorial(10)`.
+@@start
+#include <iostream>
+using namespace std;
+
+int main() {
+  
+  return 0;
+}
+@@sol
+#include <iostream>
+using namespace std;
+
+int factorial(int n) {
+  if (n <= 1) return 1;
+  return n * factorial(n - 1);
+}
+
+int main() {
+  cout << factorial(5) << endl;
+  cout << factorial(10) << endl;
+  return 0;
+}
+@@code
+factorial\s*\(\s*n\s*-\s*1\s*\) ;; Call factorial(n - 1) inside the function.
+
+@@lesson Math functions
+`#include <cmath>` gives you `sqrt`, `pow`, `abs` and more.
+@@ex
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+  cout << sqrt(81) << endl;
+  cout << pow(2, 8) << endl;
+  return 0;
+}
+@@task
+A square has an area of 144. Print its side length with `sqrt`, then print 3 to the power of 4 with `pow`.
+@@start
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+  
+  return 0;
+}
+@@sol
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+  cout << sqrt(144) << endl;
+  cout << pow(3, 4) << endl;
+  return 0;
+}
+@@code
+sqrt ;; Use sqrt.
+pow ;; Use pow.

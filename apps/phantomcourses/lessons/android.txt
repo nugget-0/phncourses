@@ -1,0 +1,779 @@
+@@course
+id: android
+name: Making APKs
+lang: xml
+icon: APK
+color: #3DDC84
+blurb: How Android apps are built, from manifest to a real APK made on GitHub.
+about: Learn how Android apps (APKs) are put together, the same way PhantomCourses itself is made: a **WebView app** (your HTML and JavaScript inside an Android app), built for free by **GitHub Actions**. XML is really checked here. Java, Gradle and GitHub files can't run on the phone, so the Check button reads over your code instead. Know some HTML and JavaScript first.
+
+@@unit How Android apps work
+@@review
+What is an APK?
+* The file that installs an Android app
+- A kind of Java variable
+- A website
+
+Which file tells Android your app's name, screens and permissions?
+* AndroidManifest.xml
+- build.gradle
+- index.html
+
+What makes an activity show up as an icon on the home screen?
+* An intent-filter with MAIN and LAUNCHER
+- Calling it HomeActivity
+- The INTERNET permission
+
+Why does XML need `xmlns:android="..."` on the root tag?
+* To declare the android: prefix before using it
+- To connect to the internet
+- To make the text green
+
+@@lesson What's inside an APK
+An **APK** (Android Package) is the file that installs an app. It's really a zip file holding:
+
+- **AndroidManifest.xml**: the app's ID card (name, icon, screens, permissions)
+- **compiled code**: your Java or Kotlin turned into a format called DEX
+- **resources**: icons, colours, text, layouts
+- **assets**: any other files, like the HTML and JavaScript of a WebView app
+
+Android files use **XML**, which looks a lot like HTML: tags with attributes. But XML is strict: every tag must be closed, attribute values need quotes, and there must be one outer tag around everything.
+@@ex
+<pet name="Rex" type="dog">
+  <toy name="ball" />
+  <toy name="bone" />
+</pet>
+@@task
+Write XML with an outer `<app>` tag that has `name="Nugget"`. Inside it, put two self-closing `<screen />` tags with the names `home` and `settings`.
+@@start
+@@sol
+<app name="Nugget">
+  <screen name="home" />
+  <screen name="settings" />
+</app>
+@@check
+const root = doc.documentElement;
+if (root.tagName !== 'app') return 'The outer tag should be <app>.';
+if (root.getAttribute('name') !== 'Nugget') return 'Give <app> the attribute name="Nugget".';
+const names = Array.from(root.getElementsByTagName('screen')).map(s => s.getAttribute('name'));
+if (!names.includes('home') || !names.includes('settings')) return 'Add <screen name="home" /> and <screen name="settings" /> inside <app>.';
+return true;
+@@quiz
+What is an APK really?
+* A zip file with the app's code, resources and manifest
+- A single Java file
+- A web link
+
+@@lesson The manifest
+Every app has an **AndroidManifest.xml**. Its outer tag is `<manifest>`, which declares the `android:` prefix. Inside it:
+
+- `<application>` holds the app's name (`android:label`) and icon
+- each screen is an `<activity>`
+- an `<intent-filter>` with `MAIN` and `LAUNCHER` makes that activity show up as an icon on the home screen
+@@ex
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:label="My App">
+    <activity android:name=".MainActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
+@@task
+This manifest's activity has no `<intent-filter>`, so the app wouldn't appear on the home screen. Add one with the `MAIN` action and the `LAUNCHER` category. Also change the label to `Nugget Notes`.
+@@start
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:label="My App">
+    <activity android:name=".MainActivity" android:exported="true">
+    </activity>
+  </application>
+</manifest>
+@@sol
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:label="Nugget Notes">
+    <activity android:name=".MainActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
+@@check
+const app = doc.querySelector('application');
+if (!app) return 'Keep the <application> tag.';
+if (app.getAttribute('android:label') !== 'Nugget Notes') return 'Set android:label="Nugget Notes" on <application>.';
+const f = doc.querySelector('activity intent-filter');
+if (!f) return 'Add an <intent-filter> inside the <activity>.';
+const a = f.querySelector('action'), c = f.querySelector('category');
+if (!a || a.getAttribute('android:name') !== 'android.intent.action.MAIN') return 'Add <action android:name="android.intent.action.MAIN" /> in the intent-filter.';
+if (!c || c.getAttribute('android:name') !== 'android.intent.category.LAUNCHER') return 'Add <category android:name="android.intent.category.LAUNCHER" /> in the intent-filter.';
+return true;
+
+@@lesson Permissions
+Apps must ask for **permissions** to use things like the internet or the camera. Each one is a `<uses-permission>` tag inside `<manifest>` (not inside `<application>`).
+
+- `android.permission.INTERNET` to go online
+- `android.permission.CAMERA` for the camera
+- `android.permission.VIBRATE` to buzz the phone
+
+Some permissions, like the camera, also pop up a question for the user when the app first uses them.
+@@ex
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <application android:label="Buzz" />
+</manifest>
+@@task
+Give this app the `INTERNET` and `CAMERA` permissions.
+@@start
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <application android:label="Photo Share" />
+</manifest>
+@@sol
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <application android:label="Photo Share" />
+</manifest>
+@@check
+const perms = Array.from(doc.getElementsByTagName('uses-permission'));
+const names = perms.map(p => p.getAttribute('android:name'));
+if (!names.includes('android.permission.INTERNET')) return 'Add <uses-permission android:name="android.permission.INTERNET" />';
+if (!names.includes('android.permission.CAMERA')) return 'Add <uses-permission android:name="android.permission.CAMERA" />';
+if (perms.some(p => p.parentNode.tagName !== 'manifest')) return 'Put the <uses-permission> tags directly inside <manifest>, not inside <application>.';
+return true;
+
+@@lesson Resources
+Apps keep their text and colours in **resource files** in the `res/values` folder, so they're easy to change and translate. Then the manifest points at them with `@`:
+
+- `@string/app_name` means the string called app_name in `strings.xml`
+- `@color/brand` means the colour called brand in `colors.xml`
+@@ex
+<resources>
+  <string name="app_name">Nugget Notes</string>
+  <string name="hello">Welcome back!</string>
+  <color name="brand">#FFC61A</color>
+</resources>
+@@task
+Make a `<resources>` file with a string `app_name` that says `My First App`, and a colour `brand` set to `#3DDC84`.
+@@sol
+<resources>
+  <string name="app_name">My First App</string>
+  <color name="brand">#3DDC84</color>
+</resources>
+@@check
+if (doc.documentElement.tagName !== 'resources') return 'The outer tag should be <resources>.';
+const s = doc.querySelector('string[name="app_name"]');
+if (!s || s.textContent.trim() !== 'My First App') return 'Add <string name="app_name">My First App</string>';
+const c = doc.querySelector('color[name="brand"]');
+if (!c || c.textContent.trim().toUpperCase() !== '#3DDC84') return 'Add <color name="brand">#3DDC84</color>';
+return true;
+
+@@unit Java for Android
+@@review
+Which line prints in Java?
+* System.out.println("Hi");
+- console.log("Hi");
+- print("Hi")
+
+In Java, what must every variable have?
+* A type, like int or String
+- A capital letter
+- A dollar sign
+
+Which method runs when an activity starts?
+* onCreate
+- onStart
+- main
+
+@@lesson Java basics
+Android apps are written in **Java** or **Kotlin**. Java looks a lot like JavaScript, but every variable has a **type**, and all code lives inside a **class**.
+
+- `int` whole numbers, `double` decimals, `boolean` true/false, `String` text
+- every statement ends with `;`
+- `System.out.println(...)` prints
+@@lang java
+@@ex
+public class Main {
+  public static void main(String[] args) {
+    String name = "Ava";
+    int level = 7;
+    System.out.println(name + " is on level " + level);
+  }
+}
+@@task
+Inside `main`, make a `String` called `app` set to `"Nugget"` and an `int` called `version` set to `2`. Then print them with `System.out.println`.
+@@start
+public class Main {
+  public static void main(String[] args) {
+
+  }
+}
+@@sol
+public class Main {
+  public static void main(String[] args) {
+    String app = "Nugget";
+    int version = 2;
+    System.out.println(app + " version " + version);
+  }
+}
+@@check
+if (!/String\s+app\s*=\s*"Nugget"\s*;/.test(code)) return 'Make String app = "Nugget"; (don\'t forget the ;)';
+if (!/int\s+version\s*=\s*2\s*;/.test(code)) return 'Make int version = 2;';
+if (!/System\.out\.println\s*\(/.test(code)) return 'Print with System.out.println(...);';
+return true;
+
+@@lesson Methods
+In Java, functions are called **methods**. You write the **return type** before the name (`void` if it returns nothing), and a type before every parameter.
+@@lang java
+@@ex
+public class Main {
+  static int add(int a, int b) {
+    return a + b;
+  }
+  public static void main(String[] args) {
+    System.out.println(add(2, 3));
+  }
+}
+@@task
+Write a method `static int square(int n)` that returns `n * n`, and call it in `main` with `System.out.println(square(9));`
+@@start
+public class Main {
+
+  public static void main(String[] args) {
+
+  }
+}
+@@sol
+public class Main {
+  static int square(int n) {
+    return n * n;
+  }
+  public static void main(String[] args) {
+    System.out.println(square(9));
+  }
+}
+@@check
+if (!/int\s+square\s*\(\s*int\s+n\s*\)/.test(code)) return 'Write static int square(int n) { ... }';
+if (!/return\s+n\s*\*\s*n\s*;/.test(code)) return 'Return n * n;';
+if (!/println\s*\(\s*square\s*\(\s*9\s*\)\s*\)/.test(code)) return 'Call it: System.out.println(square(9));';
+return true;
+
+@@lesson Activities
+Each screen of an app is an **Activity**: a Java class that `extends Activity`. Android calls its `onCreate` method when the screen starts. That's where you set up what's shown, with `setContentView(...)`.
+
+`@Override` says "I'm replacing a method from the parent class". `super.onCreate(...)` lets Android do its own setup first.
+@@lang java
+@@ex
+public class MainActivity extends Activity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    TextView text = new TextView(this);
+    text.setText("Hello, Android!");
+    setContentView(text);
+  }
+}
+@@task
+Finish `onCreate`: call `super.onCreate(savedInstanceState);`, make a `TextView` that says `My first app`, and show it with `setContentView`.
+@@start
+public class MainActivity extends Activity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+
+  }
+}
+@@sol
+public class MainActivity extends Activity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    TextView text = new TextView(this);
+    text.setText("My first app");
+    setContentView(text);
+  }
+}
+@@check
+if (!/super\.onCreate\s*\(\s*savedInstanceState\s*\)\s*;/.test(code)) return 'Start with super.onCreate(savedInstanceState);';
+if (!/new\s+TextView\s*\(\s*this\s*\)/.test(code)) return 'Make a TextView: TextView text = new TextView(this);';
+if (!/setText\s*\(\s*"My first app"\s*\)/.test(code)) return 'Set its text: text.setText("My first app");';
+if (!/setContentView\s*\(/.test(code)) return 'Show it with setContentView(text);';
+return true;
+
+@@unit WebView apps
+@@review
+What does a WebView do?
+* Shows a web page inside an Android app
+- Builds the APK
+- Checks your Java for errors
+
+Where do a WebView app's HTML files usually go?
+* In the assets folder
+- In the manifest
+- In build.gradle
+
+How can a web page call Java code in the app?
+* Through addJavascriptInterface and an @JavascriptInterface method
+- With console.log
+- It's impossible
+
+@@lesson The WebView
+The easiest way to make an app if you already know HTML and JavaScript: a **WebView**. It's a mini web browser filling the whole screen, showing **your** web page. PhantomCourses, Nugget Toolbox and Phantom Browser all work like this!
+
+- `new WebView(this)` makes it
+- `getSettings().setJavaScriptEnabled(true)` turns JavaScript on (it's off by default!)
+- `loadUrl("file:///android_asset/index.html")` loads `index.html` from the app's **assets** folder
+@@lang java
+@@ex
+public class MainActivity extends Activity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    WebView web = new WebView(this);
+    web.loadUrl("https://example.com");
+    setContentView(web);
+  }
+}
+@@task
+Make a WebView, turn JavaScript on, load `file:///android_asset/index.html`, and show it.
+@@start
+public class MainActivity extends Activity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+
+  }
+}
+@@sol
+public class MainActivity extends Activity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    WebView web = new WebView(this);
+    web.getSettings().setJavaScriptEnabled(true);
+    web.loadUrl("file:///android_asset/index.html");
+    setContentView(web);
+  }
+}
+@@check
+if (!/new\s+WebView\s*\(\s*this\s*\)/.test(code)) return 'Make it with new WebView(this)';
+if (!/setJavaScriptEnabled\s*\(\s*true\s*\)/.test(code)) return 'Turn JavaScript on: web.getSettings().setJavaScriptEnabled(true);';
+if (!/loadUrl\s*\(\s*"file:\/\/\/android_asset\/index\.html"\s*\)/.test(code)) return 'Load the page: web.loadUrl("file:///android_asset/index.html");';
+if (!/setContentView\s*\(/.test(code)) return 'Show it with setContentView(web);';
+return true;
+
+@@lesson The app's web page
+The page in your WebView is a normal HTML file. Two things make it feel like a real app on a phone:
+
+- the **viewport** meta tag, so it isn't zoomed out tiny
+- big, easy-to-tap buttons and no page margins
+
+This part runs for real: press Run to see your app's screen.
+@@lang html
+@@ex
+<!doctype html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #121212; color: white; }
+    header { background: #FFC61A; color: #121212; padding: 16px; font-size: 20px; font-weight: bold; }
+    button { width: 100%; padding: 16px; font-size: 18px; border: 0; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>My App</header>
+  <button>Start</button>
+</body>
+</html>
+@@task
+Make an app page with the viewport meta tag, a `<header>` with your app's name, and a `<button id="go">` that changes the header's text to `Started!` when tapped.
+@@start
+<!doctype html>
+<html>
+<head>
+
+</head>
+<body>
+
+</body>
+</html>
+@@sol
+<!doctype html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    header { background: #FFC61A; padding: 16px; font-size: 20px; }
+    button { width: 100%; padding: 16px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <header>Nugget Notes</header>
+  <button id="go" onclick="document.querySelector('header').textContent = 'Started!'">Start</button>
+</body>
+</html>
+@@check
+const m = doc.querySelector('meta[name="viewport"]');
+if (!m || !/width=device-width/.test(m.getAttribute('content') || '')) return 'Add <meta name="viewport" content="width=device-width, initial-scale=1"> in the <head>.';
+const h = doc.querySelector('header');
+if (!h || !h.textContent.trim()) return 'Add a <header> with your app\'s name.';
+const b = doc.getElementById('go');
+if (!b) return 'Add <button id="go">';
+b.click();
+if (doc.querySelector('header').textContent.trim() !== 'Started!') return 'Tapping the button should change the header to: Started!';
+return true;
+
+@@lesson Talking to Android
+A web page can't buzz the phone or show an Android pop-up on its own. But your Java can give it a **bridge**: `addJavascriptInterface(object, "Android")`. Every method marked `@JavascriptInterface` can then be called from JavaScript, like `Android.toast("Hi")`.
+@@lang java
+@@ex
+public class Bridge {
+  Context ctx;
+  Bridge(Context c) { ctx = c; }
+
+  @JavascriptInterface
+  public void toast(String msg) {
+    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show();
+  }
+}
+
+// in onCreate:
+web.addJavascriptInterface(new Bridge(this), "Android");
+
+// and in your page's JavaScript:
+// Android.toast("Saved!");
+@@task
+In `onCreate`, add the bridge to the WebView with the name `"Android"`. Then finish the `Bridge` class: add a `@JavascriptInterface` method `public void toast(String msg)` that shows a Toast.
+@@start
+public class MainActivity extends Activity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    WebView web = new WebView(this);
+    web.getSettings().setJavaScriptEnabled(true);
+    // add the bridge here
+
+    web.loadUrl("file:///android_asset/index.html");
+    setContentView(web);
+  }
+}
+
+class Bridge {
+  Context ctx;
+  Bridge(Context c) { ctx = c; }
+
+}
+@@sol
+public class MainActivity extends Activity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    WebView web = new WebView(this);
+    web.getSettings().setJavaScriptEnabled(true);
+    web.addJavascriptInterface(new Bridge(this), "Android");
+    web.loadUrl("file:///android_asset/index.html");
+    setContentView(web);
+  }
+}
+
+class Bridge {
+  Context ctx;
+  Bridge(Context c) { ctx = c; }
+
+  @JavascriptInterface
+  public void toast(String msg) {
+    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show();
+  }
+}
+@@check
+if (!/addJavascriptInterface\s*\(\s*new\s+Bridge\s*\(\s*this\s*\)\s*,\s*"Android"\s*\)/.test(code)) return 'Add the bridge: web.addJavascriptInterface(new Bridge(this), "Android");';
+if (!/@JavascriptInterface\s+public\s+void\s+toast\s*\(\s*String\s+\w+\s*\)/.test(code)) return 'Add @JavascriptInterface right before public void toast(String msg)';
+if (!/Toast\.makeText\s*\([^)]*\)\s*\.show\s*\(\s*\)/.test(code)) return 'Show the toast: Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show();';
+return true;
+
+@@lesson The back button
+By default, Android's back button closes your whole app, even if you've moved to another page in the WebView. Real apps go back a page first. Override `onBackPressed`: if the WebView `canGoBack()`, call `goBack()`, otherwise let Android close the app.
+@@lang java
+@@task
+Write `onBackPressed()` so the back button goes back in the WebView when it can, and otherwise does the normal thing with `super.onBackPressed();`.
+@@start
+public class MainActivity extends Activity {
+  WebView web;
+
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    web = new WebView(this);
+    web.getSettings().setJavaScriptEnabled(true);
+    web.loadUrl("file:///android_asset/index.html");
+    setContentView(web);
+  }
+
+}
+@@sol
+public class MainActivity extends Activity {
+  WebView web;
+
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    web = new WebView(this);
+    web.getSettings().setJavaScriptEnabled(true);
+    web.loadUrl("file:///android_asset/index.html");
+    setContentView(web);
+  }
+
+  @Override
+  public void onBackPressed() {
+    if (web.canGoBack()) {
+      web.goBack();
+    } else {
+      super.onBackPressed();
+    }
+  }
+}
+@@check
+if (!/void\s+onBackPressed\s*\(\s*\)/.test(code)) return 'Write public void onBackPressed() { ... }';
+if (!/web\.canGoBack\s*\(\s*\)/.test(code)) return 'Check web.canGoBack() first.';
+if (!/web\.goBack\s*\(\s*\)\s*;/.test(code)) return 'Call web.goBack(); when it can.';
+if (!/super\.onBackPressed\s*\(\s*\)\s*;/.test(code)) return 'Otherwise call super.onBackPressed();';
+return true;
+
+@@unit Building the APK
+@@review
+What must go up every time you release an update?
+* versionCode
+- minSdk
+- applicationId
+
+Why sign every build with the same keystore?
+* So new versions install over the old one
+- To make the APK smaller
+- So it works offline
+
+What does GitHub Actions do for you here?
+* Builds the APK on GitHub's computers whenever you push
+- Writes your Java for you
+- Installs the app on your phone automatically
+
+@@lesson build.gradle
+`app/build.gradle` tells the build tools how to make your APK:
+
+- `applicationId` is the app's unique ID, like `com.nugget.notes`. Never change it after release, or Android treats it as a different app!
+- `minSdk` is the oldest Android version it runs on (26 is Android 8)
+- `versionCode` is a whole number that **must go up** with every update
+- `versionName` is the version people see, like `1.2`
+@@lang gradle
+@@ex
+android {
+    namespace 'com.nugget.notes'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.nugget.notes'
+        minSdk 26
+        targetSdk 34
+        versionCode 3
+        versionName '1.2'
+    }
+}
+@@task
+You're releasing an update. Change `versionCode` to `5` and `versionName` to `'1.4'`. Set `applicationId` to `'com.nugget.notes'`.
+@@start
+android {
+    namespace 'com.nugget.notes'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.example.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 4
+        versionName '1.3'
+    }
+}
+@@sol
+android {
+    namespace 'com.nugget.notes'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.nugget.notes'
+        minSdk 26
+        targetSdk 34
+        versionCode 5
+        versionName '1.4'
+    }
+}
+@@check
+if (!/applicationId\s+['"]com\.nugget\.notes['"]/.test(code)) return "Set applicationId 'com.nugget.notes'";
+if (!/versionCode\s+5\b/.test(code)) return 'Set versionCode 5';
+if (!/versionName\s+['"]1\.4['"]/.test(code)) return "Set versionName '1.4'";
+if ((code.match(/\{/g) || []).length !== (code.match(/\}/g) || []).length) return 'Your { and } don\'t match up.';
+return true;
+
+@@lesson Signing
+Android only installs APKs that are **signed** with a key. A **keystore** file holds your key. The important rule: **sign every version with the same keystore**, or phones refuse to install the update over the old app.
+
+You make a keystore once, with this command on a computer (or Termux):
+
+```
+keytool -genkey -keystore nugget.keystore -alias nugget -keyalg RSA -validity 10000
+```
+
+Then `build.gradle` uses it in `signingConfigs`.
+@@lang gradle
+@@task
+Add a `signingConfigs` block with a config called `nugget` that uses `storeFile file('nugget.keystore')`, `keyAlias 'nugget'`, and passwords. Then make the `release` build type use it with `signingConfig signingConfigs.nugget`.
+@@start
+android {
+    namespace 'com.nugget.notes'
+    compileSdk 34
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
+@@sol
+android {
+    namespace 'com.nugget.notes'
+    compileSdk 34
+
+    signingConfigs {
+        nugget {
+            storeFile file('nugget.keystore')
+            storePassword 'mypassword'
+            keyAlias 'nugget'
+            keyPassword 'mypassword'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.nugget
+        }
+    }
+}
+@@check
+if (!/signingConfigs\s*\{[\s\S]*nugget\s*\{/.test(code)) return 'Add signingConfigs { nugget { ... } }';
+if (!/storeFile\s+file\s*\(\s*['"]nugget\.keystore['"]\s*\)/.test(code)) return "Add storeFile file('nugget.keystore')";
+if (!/keyAlias\s+['"]nugget['"]/.test(code)) return "Add keyAlias 'nugget'";
+if (!/storePassword\s+['"]/.test(code) || !/keyPassword\s+['"]/.test(code)) return 'Add storePassword and keyPassword.';
+if (!/release\s*\{[\s\S]*signingConfig\s+signingConfigs\.nugget/.test(code)) return 'Use it in release: signingConfig signingConfigs.nugget';
+return true;
+
+@@lesson Building with GitHub Actions
+You don't need a computer to build APKs! **GitHub Actions** can build it on GitHub's computers every time you push. The instructions go in a **workflow** file, `.github/workflows/build.yml`, written in **YAML** (indentation matters, like Python).
+
+Each `step` either `uses` a ready-made action or `run`s a command:
+
+- `actions/checkout@v4` gets your code
+- `actions/setup-java@v4` installs Java
+- `gradle/actions/setup-gradle@v4` installs Gradle
+- `gradle assembleRelease` builds the APK
+- `actions/upload-artifact@v4` saves the APK so you can download it
+@@lang yaml
+@@task
+Fill in the missing steps: set up Java (with `distribution: temurin` and `java-version: '17'`), and upload `app/build/outputs/apk/release/app-release.apk` with `actions/upload-artifact@v4`.
+@@start
+name: Build APK
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - run: gradle :app:assembleRelease --no-daemon
+
+@@sol
+name: Build APK
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - run: gradle :app:assembleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyApp
+          path: app/build/outputs/apk/release/app-release.apk
+@@check
+if (/\t/.test(code)) return 'YAML can\'t use tabs. Use spaces for indenting.';
+if (!/uses:\s*actions\/setup-java@v\d/.test(code)) return 'Add a step: - uses: actions/setup-java@v4';
+if (!/distribution:\s*['"]?temurin/.test(code)) return 'Give setup-java distribution: temurin (under with:)';
+if (!/java-version:\s*['"]?17/.test(code)) return "Give setup-java java-version: '17'";
+if (!/uses:\s*actions\/upload-artifact@v\d/.test(code)) return 'Add a step: - uses: actions/upload-artifact@v4';
+if (!/path:\s*app\/build\/outputs\/apk\/release\/app-release\.apk/.test(code)) return 'Give upload-artifact the path: app/build/outputs/apk/release/app-release.apk';
+const iJava = code.search(/actions\/setup-java/), iBuild = code.search(/assembleRelease/), iUp = code.search(/upload-artifact/);
+if (!(iJava < iBuild && iBuild < iUp)) return 'Order matters: set up Java before building, and upload after building.';
+return true;
+
+@@lesson Project: your own APK
+You now know every piece! To make a real app:
+
+- Make a new repo on GitHub
+- Add `app/src/main/AndroidManifest.xml`, `app/src/main/java/.../MainActivity.java`, `app/src/main/assets/index.html`, `app/build.gradle`, plus the small `build.gradle`, `settings.gradle` and `gradle.properties` files at the top, and your keystore
+- Add `.github/workflows/build.yml`
+- Push, wait a couple of minutes, then download the APK from the **Actions** tab (or a Release)
+- On your phone, tap the APK and allow installing from that app
+
+**Tip:** PhantomCourses' own repo is a working example of all of this. Open it on GitHub and read each file. You'll recognise everything now!
+@@task
+Last check before you build your own: write the full manifest for a WebView app called `Nugget Notes`. It needs the `INTERNET` permission, an `<application>` with that label, and a `.MainActivity` (with `android:exported="true"`) that appears on the home screen.
+@@start
+@@sol
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <application android:label="Nugget Notes">
+    <activity android:name=".MainActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
+@@check
+const root = doc.documentElement;
+if (root.tagName !== 'manifest') return 'The outer tag should be <manifest>.';
+if (!Array.from(doc.getElementsByTagName('uses-permission')).some(p => p.getAttribute('android:name') === 'android.permission.INTERNET')) return 'Add the INTERNET permission.';
+const app = doc.querySelector('application');
+if (!app || app.getAttribute('android:label') !== 'Nugget Notes') return 'Add <application android:label="Nugget Notes">';
+const act = Array.from(doc.getElementsByTagName('activity')).find(a => a.getAttribute('android:name') === '.MainActivity');
+if (!act) return 'Add <activity android:name=".MainActivity">';
+if (act.getAttribute('android:exported') !== 'true') return 'Add android:exported="true" to the activity (needed for launcher activities).';
+const f = act.querySelector('intent-filter');
+if (!f || !Array.from(f.getElementsByTagName('category')).some(c => c.getAttribute('android:name') === 'android.intent.category.LAUNCHER')) return 'Give the activity an intent-filter with the MAIN action and LAUNCHER category.';
+if (!Array.from(f.getElementsByTagName('action')).some(a => a.getAttribute('android:name') === 'android.intent.action.MAIN')) return 'The intent-filter needs <action android:name="android.intent.action.MAIN" />';
+return true;

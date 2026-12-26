@@ -1,0 +1,676 @@
+@@course
+id: css
+name: CSS
+lang: css
+icon: CSS
+color: #2965F1
+blurb: Colours, layouts and style for your web pages.
+about: CSS decides how HTML looks: colours, sizes, spacing and layout. In these lessons the HTML page is already made for you. You write the CSS, and the preview shows the result.
+
+@@html
+<h1 id="title">Nugget Café</h1>
+<p class="intro">Fresh food every day.</p>
+<div class="card"><h2>Pizza</h2><p>Cheesy and hot.</p><button>Order</button></div>
+<div class="card"><h2>Pasta</h2><p>Lots of sauce.</p><button>Order</button></div>
+
+@@unit Styling text
+@@review
+In `h1 { color: red; }`, what is `h1`?
+* The selector
+- The property
+- The value
+
+Which selector picks `class="intro"`?
+* .intro
+- #intro
+- intro
+
+How many digits are in a short hex colour like `#fff`?
+* 3
+- 6
+- 8
+
+
+@@lesson Selectors and colour
+A CSS **rule** has a **selector** (what to style) and **declarations** in curly braces (how to style it):
+
+```
+h1 {
+  color: red;
+}
+```
+
+Each declaration is `property: value;`. The selector `h1` styles every `<h1>` on the page. Colours can be names like `red`, `tomato` or `teal`.
+@@ex
+h1 {
+  color: teal;
+}
+p {
+  color: purple;
+}
+@@task
+Make the `h1` text colour `tomato`.
+@@check
+const h = doc.querySelector('h1');
+if (win.getComputedStyle(h).color !== 'rgb(255, 99, 71)') return 'Give h1 the rule color: tomato;';
+return true;
+@@sol
+h1 {
+  color: tomato;
+}
+
+@@lesson Backgrounds and hex colours
+`background-color` colours the area behind an element. Colours can also be **hex codes** like `#FFC61A`: two digits each for red, green and blue.
+@@ex
+body {
+  background-color: #222;
+  color: white;
+}
+@@task
+Make the page (`body`) background `#FFC61A`.
+@@check
+if (win.getComputedStyle(doc.body).backgroundColor !== 'rgb(255, 198, 26)') return 'Set background-color: #FFC61A; on body';
+return true;
+@@sol
+body {
+  background-color: #FFC61A;
+}
+
+@@lesson Fonts
+- `font-size` sets how big text is, e.g. `24px`
+- `font-weight` can be `bold` or `normal`
+- `font-family` picks the font: `sans-serif`, `serif`, `monospace`...
+- `font-style: italic;`
+@@ex
+h1 {
+  font-family: monospace;
+}
+p {
+  font-size: 22px;
+  font-style: italic;
+}
+@@task
+Make every `p` `20px`, and give the `h1` the font `monospace`.
+@@check
+const p = doc.querySelector('p');
+if (win.getComputedStyle(p).fontSize !== '20px') return 'Set font-size: 20px; on p';
+if (!/monospace/.test(win.getComputedStyle(doc.querySelector('h1')).fontFamily)) return 'Set font-family: monospace; on h1';
+return true;
+@@sol
+p {
+  font-size: 20px;
+}
+h1 {
+  font-family: monospace;
+}
+
+@@lesson Classes and ids
+- `.name` selects everything with `class="name"`
+- `#name` selects the one element with `id="name"`
+
+Look at the HTML: the heading has `id="title"`, the first paragraph has `class="intro"`.
+@@ex
+.card {
+  color: navy;
+}
+#title {
+  color: crimson;
+}
+@@task
+Make `.intro` the colour `gray`, and make `#title` `40px` big.
+@@check
+if (win.getComputedStyle(doc.querySelector('.intro')).color !== 'rgb(128, 128, 128)') return 'Use .intro { color: gray; }';
+if (win.getComputedStyle(doc.getElementById('title')).fontSize !== '40px') return 'Use #title { font-size: 40px; }';
+if (!/\.intro/.test(code) || !/#title/.test(code)) return 'Use the .intro and #title selectors.';
+return true;
+@@sol
+.intro {
+  color: gray;
+}
+#title {
+  font-size: 40px;
+}
+
+@@lesson Text alignment
+- `text-align` can be `left`, `center` or `right`
+- `text-transform: uppercase;` makes CAPITALS
+- `letter-spacing` spreads letters apart
+@@ex
+h1 {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+}
+@@task
+Center the `h1`, and make the `.intro` text uppercase.
+@@check
+if (win.getComputedStyle(doc.querySelector('h1')).textAlign !== 'center') return 'Use text-align: center; on h1';
+if (win.getComputedStyle(doc.querySelector('.intro')).textTransform !== 'uppercase') return 'Use text-transform: uppercase; on .intro';
+return true;
+@@sol
+h1 {
+  text-align: center;
+}
+.intro {
+  text-transform: uppercase;
+}
+
+@@unit Boxes
+@@review
+What is padding?
+* Space inside the box, around the content
+- Space outside the box
+- The border
+
+What does `border-radius` do?
+* Rounds the corners
+- Makes the border thicker
+- Rotates the box
+
+What does `margin: 0 auto;` do to a box with a width?
+* Centres it
+- Hides it
+- Makes it full width
+
+
+@@lesson Padding
+Every element is a box. **Padding** is the space inside the box, between the content and the edge. Add a background to see it.
+@@ex
+.card {
+  background: #eee;
+  padding: 30px;
+}
+@@task
+Give `.card` a background colour (any) and `16px` of padding.
+@@check
+const c = win.getComputedStyle(doc.querySelector('.card'));
+if (c.paddingTop !== '16px' || c.paddingLeft !== '16px') return 'Use padding: 16px; on .card';
+if (c.backgroundColor === 'rgba(0, 0, 0, 0)') return 'Give .card a background colour too.';
+return true;
+@@sol
+.card {
+  background: #fff3c4;
+  padding: 16px;
+}
+
+@@lesson Borders and round corners
+- `border: 2px solid black;` is width, style and colour
+- styles include `solid`, `dashed` and `dotted`
+- `border-radius` rounds the corners
+@@ex
+.card {
+  border: 3px dashed teal;
+  border-radius: 20px;
+}
+@@task
+Give `.card` a `2px solid` border (any colour) and a `12px` border-radius.
+@@check
+const c = win.getComputedStyle(doc.querySelector('.card'));
+if (c.borderTopWidth !== '2px' || c.borderTopStyle !== 'solid') return 'Use border: 2px solid black; (any colour)';
+if (c.borderTopLeftRadius !== '12px') return 'Use border-radius: 12px;';
+return true;
+@@sol
+.card {
+  border: 2px solid black;
+  border-radius: 12px;
+}
+
+@@lesson Margin and width
+**Margin** is space outside the box, pushing other things away. `width` and `height` set the size.
+
+`margin: 0 auto;` centres a box that has a width.
+@@ex
+.card {
+  width: 150px;
+  margin: 20px auto;
+  background: lavender;
+}
+@@task
+Make `.card` `200px` wide with a `10px` margin.
+@@check
+const el = doc.querySelector('.card'), c = win.getComputedStyle(el);
+if (c.width !== '200px') return 'Use width: 200px; on .card';
+if (c.marginTop !== '10px' || c.marginBottom !== '10px') return 'Use margin: 10px; on .card';
+return true;
+@@sol
+.card {
+  width: 200px;
+  margin: 10px;
+}
+
+@@lesson Hover effects
+A **pseudo-class** styles an element in a certain state. `:hover` applies when the mouse is over it (or while you press it on a phone).
+@@ex
+button {
+  background: white;
+}
+button:hover {
+  background: black;
+  color: white;
+}
+@@task
+Give `button` the background `#FFC61A`. Then add a `button:hover` rule that makes the background `black`.
+@@check
+if (win.getComputedStyle(doc.querySelector('button')).backgroundColor !== 'rgb(255, 198, 26)') return 'Give button the background #FFC61A';
+if (!/button:hover\s*\{[^}]*background[^}]*black/.test(code)) return 'Add button:hover { background: black; }';
+return true;
+@@sol
+button {
+  background: #FFC61A;
+}
+button:hover {
+  background: black;
+  color: white;
+}
+
+@@unit Layout
+@@review
+What does `display: flex;` do?
+* Lines up the children in a row
+- Hides the element
+- Makes text bold
+
+Which centres items up and down in a flexbox?
+* align-items: center
+- justify-content: center
+- text-align: center
+
+What does `repeat(3, 1fr)` mean?
+* 3 equal columns
+- 3 rows
+- Repeat the style 3 times
+
+
+@@lesson Flexbox
+`display: flex;` lines up the children of a box in a row.
+
+- `gap` puts space between them
+- `justify-content` moves them along the row: `center`, `space-between`, `flex-end`...
+@@html
+<div class="row">
+  <div class="box">1</div>
+  <div class="box">2</div>
+  <div class="box">3</div>
+</div>
+@@ex
+.row {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+}
+.box {
+  background: #FFC61A;
+  padding: 20px;
+}
+@@task
+Make `.row` a flexbox with a `10px` gap, and center the boxes with `justify-content`.
+@@start
+.box {
+  background: #FFC61A;
+  padding: 20px;
+}
+@@check
+const c = win.getComputedStyle(doc.querySelector('.row'));
+if (c.display !== 'flex') return 'Use display: flex; on .row';
+if (c.columnGap !== '10px' && c.gap !== '10px') return 'Use gap: 10px;';
+if (c.justifyContent !== 'center') return 'Use justify-content: center;';
+return true;
+@@sol
+.box {
+  background: #FFC61A;
+  padding: 20px;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+@@lesson Centering anything
+The classic trick to put something right in the middle of a box:
+
+```
+display: flex;
+justify-content: center;
+align-items: center;
+```
+
+`align-items` works up and down, `justify-content` works left and right.
+@@html
+<div class="stage"><div class="ball"></div></div>
+@@ex
+.stage {
+  height: 200px;
+  background: #222;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.ball {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: tomato;
+}
+@@task
+Center the `.ball` in the middle of `.stage` (both ways).
+@@start
+.stage {
+  height: 200px;
+  background: #222;
+}
+.ball {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #FFC61A;
+}
+@@check
+const c = win.getComputedStyle(doc.querySelector('.stage'));
+if (c.display !== 'flex') return 'Use display: flex; on .stage';
+if (c.justifyContent !== 'center') return 'Use justify-content: center;';
+if (c.alignItems !== 'center') return 'Use align-items: center;';
+return true;
+@@sol
+.stage {
+  height: 200px;
+  background: #222;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.ball {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #FFC61A;
+}
+
+@@lesson Grid
+`display: grid;` makes rows and columns. `grid-template-columns` says how many columns and how wide.
+
+`repeat(3, 1fr)` means 3 equal columns (`fr` = a fraction of the space).
+@@html
+<div class="grid">
+  <div>A</div><div>B</div><div>C</div>
+  <div>D</div><div>E</div><div>F</div>
+</div>
+@@ex
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.grid div {
+  background: #FFC61A;
+  padding: 16px;
+}
+@@task
+Make `.grid` a grid with 3 equal columns and a `8px` gap.
+@@start
+.grid div {
+  background: #FFC61A;
+  padding: 16px;
+}
+@@check
+const c = win.getComputedStyle(doc.querySelector('.grid'));
+if (c.display !== 'grid') return 'Use display: grid;';
+if (c.gridTemplateColumns.split(' ').length !== 3) return 'Use grid-template-columns: repeat(3, 1fr);';
+if (c.columnGap !== '8px') return 'Use gap: 8px;';
+return true;
+@@sol
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.grid div {
+  background: #FFC61A;
+  padding: 16px;
+}
+
+@@lesson Animations
+Make things move with `@keyframes`! Name an animation, say what happens from start (`from`) to end (`to`), then attach it with `animation`.
+@@html
+<div class="spinner"></div>
+@@ex
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spinner {
+  width: 60px;
+  height: 60px;
+  background: #FFC61A;
+  animation: spin 2s linear infinite;
+}
+@@task
+Make a `@keyframes` animation called `grow` that changes `transform` from `scale(1)` to `scale(1.5)`, and use it on `.spinner` with `animation: grow 1s infinite alternate;`.
+@@start
+.spinner {
+  width: 60px;
+  height: 60px;
+  margin: 40px;
+  background: #FFC61A;
+}
+@@check
+if (!/@keyframes\s+grow/.test(code)) return 'Make @keyframes grow { ... }';
+if (win.getComputedStyle(doc.querySelector('.spinner')).animationName !== 'grow') return 'Use animation: grow 1s infinite alternate; on .spinner';
+return true;
+@@sol
+@keyframes grow {
+  from { transform: scale(1); }
+  to { transform: scale(1.5); }
+}
+.spinner {
+  width: 60px;
+  height: 60px;
+  margin: 40px;
+  background: #FFC61A;
+  animation: grow 1s infinite alternate;
+}
+
+@@unit Extra style
+@@review
+Which makes an element half see-through?
+* opacity: 0.5
+- visible: half
+- color: 50%
+
+How do you use a CSS variable called --brand?
+* var(--brand)
+- $brand
+- --brand()
+
+What does `li:nth-child(odd)` pick?
+* The 1st, 3rd, 5th... items
+- The 2nd, 4th, 6th... items
+- Only the last item
+
+
+@@lesson Shadows and see-through
+- `box-shadow: 0 4px 12px rgba(0,0,0,0.3);` adds a shadow: x, y, blur, colour
+- `rgba(...)` is a colour with see-through-ness (the last number, from 0 to 1)
+- `opacity: 0.5;` makes a whole element half see-through
+@@ex
+.card {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  padding: 10px;
+}
+.intro {
+  opacity: 0.5;
+}
+@@task
+Give `.card` a `box-shadow` (any), and make `.intro` have `opacity: 0.6`.
+@@check
+if (win.getComputedStyle(doc.querySelector('.card')).boxShadow === 'none') return 'Give .card a box-shadow.';
+if (win.getComputedStyle(doc.querySelector('.intro')).opacity !== '0.6') return 'Use opacity: 0.6; on .intro';
+return true;
+@@sol
+.card {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.intro {
+  opacity: 0.6;
+}
+
+@@lesson Gradients
+A **gradient** blends colours together. It's a kind of background image:
+
+```
+background: linear-gradient(to right, red, yellow);
+```
+
+Try directions like `to bottom` or `45deg`.
+@@ex
+body {
+  background: linear-gradient(45deg, #FFC61A, tomato);
+}
+@@task
+Give `body` a `linear-gradient` background with any two colours.
+@@check
+if (!/linear-gradient/.test(win.getComputedStyle(doc.body).backgroundImage)) return 'Use background: linear-gradient(...); on body';
+return true;
+@@sol
+body {
+  background: linear-gradient(to bottom, #FFC61A, white);
+}
+
+@@lesson Position
+- `position: relative;` on a parent makes it the reference box
+- `position: absolute;` on a child lets you place it exactly with `top`, `right`, `bottom` and `left`, inside that parent
+@@html
+<div class="stage"><div class="badge">NEW</div><p>Cool item</p></div>
+@@ex
+.stage {
+  position: relative;
+  height: 120px;
+  background: #eee;
+}
+.badge {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: tomato;
+  color: white;
+  padding: 4px 8px;
+}
+@@task
+Make `.stage` `position: relative`, and put `.badge` in its top right corner with `position: absolute; top: 10px; right: 10px;`.
+@@start
+.stage {
+  height: 120px;
+  background: #eee;
+}
+.badge {
+  background: tomato;
+  color: white;
+  padding: 4px 8px;
+}
+@@check
+if (win.getComputedStyle(doc.querySelector('.stage')).position !== 'relative') return 'Use position: relative; on .stage';
+const b = win.getComputedStyle(doc.querySelector('.badge'));
+if (b.position !== 'absolute') return 'Use position: absolute; on .badge';
+if (b.top !== '10px' || b.right !== '10px') return 'Use top: 10px; and right: 10px; on .badge';
+return true;
+@@sol
+.stage {
+  position: relative;
+  height: 120px;
+  background: #eee;
+}
+.badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: tomato;
+  color: white;
+  padding: 4px 8px;
+}
+
+@@lesson Transitions
+`transition` makes changes happen smoothly instead of instantly. Say what property changes and how long it takes.
+@@ex
+button {
+  background: white;
+  transition: background 0.5s;
+}
+button:hover {
+  background: #FFC61A;
+}
+@@task
+Give `button` the rule `transition: background 0.3s;`, and make `button:hover` have the background `tomato`.
+@@check
+if (win.getComputedStyle(doc.querySelector('button')).transitionDuration !== '0.3s') return 'Use transition: background 0.3s; on button';
+if (!/button:hover\s*\{[^}]*background[^}]*tomato/.test(code)) return 'Add button:hover { background: tomato; }';
+return true;
+@@sol
+button {
+  transition: background 0.3s;
+}
+button:hover {
+  background: tomato;
+}
+
+@@lesson CSS variables
+Save a value once and reuse it everywhere with a **variable**. Variables start with `--` and you read them with `var()`. Change one line, and your whole theme changes!
+@@ex
+:root {
+  --brand: teal;
+}
+h1 {
+  color: var(--brand);
+}
+button {
+  background: var(--brand);
+  color: white;
+}
+@@task
+Make a variable `--brand` set to `#FFC61A` in `:root`. Use it for the `h1` colour and the `button` background.
+@@check
+if (!/--brand\s*:/.test(code)) return 'Make the variable in :root { --brand: #FFC61A; }';
+if (!/var\(\s*--brand\s*\)/.test(code)) return 'Use it with var(--brand)';
+if (win.getComputedStyle(doc.querySelector('h1')).color !== 'rgb(255, 198, 26)') return 'Use color: var(--brand); on h1';
+if (win.getComputedStyle(doc.querySelector('button')).backgroundColor !== 'rgb(255, 198, 26)') return 'Use background: var(--brand); on button';
+return true;
+@@sol
+:root {
+  --brand: #FFC61A;
+}
+h1 {
+  color: var(--brand);
+}
+button {
+  background: var(--brand);
+}
+
+@@lesson Picking children
+`:nth-child()` picks items by their position:
+
+- `li:nth-child(2)` the second one
+- `li:nth-child(odd)` the 1st, 3rd, 5th...
+- `li:first-child` and `li:last-child`
+@@html
+<ul class="list">
+  <li>Apple</li><li>Banana</li><li>Cherry</li>
+  <li>Date</li><li>Fig</li><li>Grape</li>
+</ul>
+@@ex
+li:nth-child(even) {
+  background: #FFC61A;
+}
+li:last-child {
+  font-weight: bold;
+}
+@@task
+Give the odd list items (1st, 3rd, 5th) the background `#eee`.
+@@check
+const li = doc.querySelectorAll('li');
+const bg = i => win.getComputedStyle(li[i]).backgroundColor;
+if (bg(0) !== 'rgb(238, 238, 238)' || bg(2) !== 'rgb(238, 238, 238)') return 'Use li:nth-child(odd) { background: #eee; }';
+if (bg(1) === 'rgb(238, 238, 238)') return 'Only the odd items should be grey.';
+return true;
+@@sol
+li:nth-child(odd) {
+  background: #eee;
+}

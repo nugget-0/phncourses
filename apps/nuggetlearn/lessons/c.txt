@@ -1,0 +1,925 @@
+@@course
+id: c
+name: C
+lang: c
+icon: C
+color: #A8B9CC
+blurb: The classic language behind operating systems and engines.
+about: C is old but still everywhere: operating systems, game engines, tiny chips in gadgets. It makes you think about how computers really work. This app runs C on a small built-in interpreter, so stick to the basics shown in the lessons.
+
+@@unit First steps
+@@review
+Where does every C program start running?
+* In the main function
+- At the first #include
+- In the last function
+
+Which placeholder prints an int?
+* %d
+- %f
+- %s
+
+What is `7 / 2` with ints in C?
+* 3
+- 3.5
+- 4
+
+Why does scanf need `&` before the variable?
+* It needs the variable's address so it can change it
+- It means "and"
+- It makes the number bigger
+
+
+@@lesson Hello, C
+Every C program starts running in a function called `main`.
+
+- `#include <stdio.h>` brings in `printf`, which prints text
+- `\n` inside the text means "new line"
+- every statement ends with `;`
+- `return 0;` says the program finished fine
+@@ex
+#include <stdio.h>
+
+int main() {
+  printf("Hello, world!\n");
+  printf("C is fast\n");
+  return 0;
+}
+@@task
+Print exactly `Hello, Nugget!`
+@@start
+#include <stdio.h>
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  printf("Hello, Nugget!\n");
+  return 0;
+}
+@@quiz
+What does `\n` do inside printf?
+* Starts a new line
+- Prints the letter n
+- Ends the program
+
+@@lesson Variables and types
+In C you must say what **type** a variable is:
+
+- `int` whole numbers
+- `double` decimals
+- `char` one character, in single quotes like `'A'`
+
+To print them, `printf` uses placeholders: `%d` for int, `%f` for double, `%c` for char.
+@@ex
+#include <stdio.h>
+
+int main() {
+  int lives = 3;
+  double speed = 2.5;
+  char grade = 'A';
+  printf("Lives: %d\n", lives);
+  printf("Speed: %f\n", speed);
+  printf("Grade: %c\n", grade);
+  return 0;
+}
+@@task
+Make an `int` called `coins` set to 50, add 25 to it, then print `Coins: 75` using `%d`.
+@@start
+#include <stdio.h>
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int coins = 50;
+  coins = coins + 25;
+  printf("Coins: %d\n", coins);
+  return 0;
+}
+@@code
+int\s+coins ;; Make an int called coins.
+%d ;; Print it with %d.
+
+@@lesson printf formats
+- `%.2f` prints a decimal with 2 places
+- `%s` prints text
+- `%5d` pads a number to 5 characters wide
+- `%%` prints a percent sign
+@@ex
+#include <stdio.h>
+
+int main() {
+  double price = 3.5;
+  printf("Price: %.2f\n", price);
+  printf("Name: %s\n", "Ava");
+  printf("Done: %d%%\n", 80);
+  return 0;
+}
+@@task
+Using the variables, print `Price: 4.99` and then `Sale: 25%`.
+@@start
+#include <stdio.h>
+
+int main() {
+  double price = 4.99;
+  int sale = 25;
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  double price = 4.99;
+  int sale = 25;
+  printf("Price: %.2f\n", price);
+  printf("Sale: %d%%\n", sale);
+  return 0;
+}
+@@code
+%\.2f ;; Use %.2f for the price.
+%% ;; Use %% to print a percent sign.
+
+@@lesson Math
+Careful: when you divide two `int`s, C throws away the decimal part. `7 / 2` is `3`! Use `%` for the remainder. If you want decimals, use a `double`.
+@@ex
+#include <stdio.h>
+
+int main() {
+  printf("%d\n", 7 / 2);
+  printf("%d\n", 7 % 2);
+  printf("%.1f\n", 7.0 / 2);
+  return 0;
+}
+@@task
+Share 50 sweets between 6 friends. Print how many each gets, then how many are left over (two lines).
+@@start
+#include <stdio.h>
+
+int main() {
+  int sweets = 50;
+  int friends = 6;
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int sweets = 50;
+  int friends = 6;
+  printf("%d\n", sweets / friends);
+  printf("%d\n", sweets % friends);
+  return 0;
+}
+@@code
+/ ;; Divide with /
+% ;; Use %
+
+@@lesson Reading input
+`scanf` reads what the user types. In this app it reads from the **Input** box. Give it a placeholder and the **address** of the variable, with `&`.
+@@ex
+#include <stdio.h>
+
+int main() {
+  int age;
+  scanf("%d", &age);
+  printf("Next year you'll be %d\n", age + 1);
+  return 0;
+}
+@@task
+Read two numbers and print their sum.
+@@stdin
+7
+5
+@@start
+#include <stdio.h>
+
+int main() {
+  int a, b;
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int a, b;
+  scanf("%d", &a);
+  scanf("%d", &b);
+  printf("%d\n", a + b);
+  return 0;
+}
+@@code
+scanf ;; Use scanf.
+
+@@unit Decisions and loops
+@@review
+In C, what number means false?
+* 0
+- 1
+- -1
+
+What does `i++` do?
+* Adds 1 to i
+- Doubles i
+- Prints i
+
+What does `continue` do in a loop?
+* Skips to the next round
+- Ends the loop
+- Ends the program
+
+
+@@lesson If and else
+`if (condition) { ... } else { ... }` works like in JavaScript. Use `else if` for more choices.
+@@ex
+#include <stdio.h>
+
+int main() {
+  int hp = 40;
+  if (hp > 50) {
+    printf("Healthy\n");
+  } else if (hp > 0) {
+    printf("Hurt\n");
+  } else {
+    printf("Game over\n");
+  }
+  return 0;
+}
+@@task
+Print the grade for `score`: 90+ is `A`, 70+ is `B`, 50+ is `C`, otherwise `F`.
+@@start
+#include <stdio.h>
+
+int main() {
+  int score = 72;
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int score = 72;
+  if (score >= 90) {
+    printf("A\n");
+  } else if (score >= 70) {
+    printf("B\n");
+  } else if (score >= 50) {
+    printf("C\n");
+  } else {
+    printf("F\n");
+  }
+  return 0;
+}
+@@code
+else\s+if ;; Use else if.
+
+@@lesson True and false
+C uses numbers for true and false: `0` is false, anything else is true.
+
+- `==` equal, `!=` not equal
+- `&&` and, `||` or, `!` not
+@@ex
+#include <stdio.h>
+
+int main() {
+  int hasTicket = 1;
+  int age = 13;
+  if (age >= 12 && hasTicket) {
+    printf("You can ride\n");
+  }
+  if (!(age > 18)) {
+    printf("Not an adult yet\n");
+  }
+  return 0;
+}
+@@task
+If `hasKey` and `doorLocked` are both true, print `You can unlock the door`. Then if it's NOT `isRaining`, print `Go outside`.
+@@start
+#include <stdio.h>
+
+int main() {
+  int hasKey = 1;
+  int doorLocked = 1;
+  int isRaining = 0;
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int hasKey = 1;
+  int doorLocked = 1;
+  int isRaining = 0;
+  if (hasKey && doorLocked) {
+    printf("You can unlock the door\n");
+  }
+  if (!isRaining) {
+    printf("Go outside\n");
+  }
+  return 0;
+}
+@@code
+&& ;; Use &&
+!isRaining ;; Use !isRaining
+
+@@lesson While loops
+`while (condition) { ... }` repeats while the condition is true.
+@@ex
+#include <stdio.h>
+
+int main() {
+  int fuel = 3;
+  while (fuel > 0) {
+    printf("Fuel %d\n", fuel);
+    fuel--;
+  }
+  printf("Landed\n");
+  return 0;
+}
+@@task
+Start with `n = 1`. While `n` is less than 100, print `n` and double it.
+@@start
+#include <stdio.h>
+
+int main() {
+  int n = 1;
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int n = 1;
+  while (n < 100) {
+    printf("%d\n", n);
+    n = n * 2;
+  }
+  return 0;
+}
+@@code
+while ;; Use a while loop.
+
+@@lesson For loops
+`for (start; keep going while; step)` is the counting loop. `i++` adds 1.
+@@ex
+#include <stdio.h>
+
+int main() {
+  for (int i = 1; i <= 3; i++) {
+    printf("Lap %d\n", i);
+  }
+  return 0;
+}
+@@task
+Print the even numbers from 2 to 10 with a for loop.
+@@start
+#include <stdio.h>
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  for (int i = 2; i <= 10; i += 2) {
+    printf("%d\n", i);
+  }
+  return 0;
+}
+@@code
+for\s*\( ;; Use a for loop.
+
+@@lesson Break and continue
+`continue` jumps to the next round of the loop; `break` leaves the loop.
+@@ex
+#include <stdio.h>
+
+int main() {
+  for (int i = 1; i <= 6; i++) {
+    if (i == 2) continue;
+    if (i == 5) break;
+    printf("%d\n", i);
+  }
+  return 0;
+}
+@@task
+Loop from 1 to 10. Skip 3 with `continue`, and stop at 8 with `break` (8 shouldn't print).
+@@start
+#include <stdio.h>
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  for (int i = 1; i <= 10; i++) {
+    if (i == 3) continue;
+    if (i == 8) break;
+    printf("%d\n", i);
+  }
+  return 0;
+}
+@@code
+continue ;; Use continue.
+break ;; Use break.
+
+@@unit Functions, arrays and pointers
+@@review
+What does `void` mean for a function?
+* It doesn't return a value
+- It has no name
+- It's empty and does nothing
+
+What does `*p` mean if p is a pointer?
+* The value p points at
+- p times something
+- The address of p
+
+How does a C string end?
+* With a hidden '\0' character
+- With a newline
+- It has no end marker
+
+
+@@lesson Functions
+A C function says what type it returns, then its name and parameters. `void` means it returns nothing. Write functions above `main` so `main` knows about them.
+@@ex
+#include <stdio.h>
+
+int add(int a, int b) {
+  return a + b;
+}
+
+void hello() {
+  printf("Hello!\n");
+}
+
+int main() {
+  hello();
+  printf("%d\n", add(2, 3));
+  return 0;
+}
+@@task
+Write `int square(int n)` that returns `n * n`. Print `square(4)` and `square(9)`.
+@@start
+#include <stdio.h>
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int square(int n) {
+  return n * n;
+}
+
+int main() {
+  printf("%d\n", square(4));
+  printf("%d\n", square(9));
+  return 0;
+}
+@@code
+int\s+square\s*\( ;; Write an int function called square.
+
+@@lesson Void functions
+A `void` function just does a job. Write `line(n)` that prints `n` dashes and then a new line.
+@@ex
+#include <stdio.h>
+
+void stars(int n) {
+  for (int i = 0; i < n; i++) {
+    printf("*");
+  }
+  printf("\n");
+}
+
+int main() {
+  stars(3);
+  stars(6);
+  return 0;
+}
+@@task
+Write `void line(int n)` that prints `n` dashes (`-`) then a new line. Call `line(5)` then `line(3)`.
+@@start
+#include <stdio.h>
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+void line(int n) {
+  for (int i = 0; i < n; i++) {
+    printf("-");
+  }
+  printf("\n");
+}
+
+int main() {
+  line(5);
+  line(3);
+  return 0;
+}
+@@code
+void\s+line ;; Write a void function called line.
+
+@@lesson Arrays
+An **array** holds many values of the same type. Its size is fixed. Counting starts at 0.
+@@ex
+#include <stdio.h>
+
+int main() {
+  int nums[4] = {10, 20, 30, 40};
+  printf("%d\n", nums[0]);
+  printf("%d\n", nums[3]);
+  for (int i = 0; i < 4; i++) {
+    printf("%d ", nums[i]);
+  }
+  printf("\n");
+  return 0;
+}
+@@task
+Add up all the scores in a loop and print the total.
+@@start
+#include <stdio.h>
+
+int main() {
+  int scores[6] = {4, 8, 15, 16, 23, 42};
+  int total = 0;
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int scores[6] = {4, 8, 15, 16, 23, 42};
+  int total = 0;
+  for (int i = 0; i < 6; i++) {
+    total += scores[i];
+  }
+  printf("%d\n", total);
+  return 0;
+}
+@@code
+for|while ;; Use a loop.
+
+@@lesson Strings
+In C, a string is an **array of chars**. `strlen` (from `string.h`) counts its letters. You can look at each letter like an array item.
+@@ex
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+  char word[] = "pizza";
+  printf("%s has %d letters\n", word, strlen(word));
+  printf("First letter: %c\n", word[0]);
+  return 0;
+}
+@@task
+Print `name`, then its length using `strlen`, then its last letter.
+@@start
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+  char name[] = "Nugget";
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+  char name[] = "Nugget";
+  printf("%s\n", name);
+  printf("%d\n", strlen(name));
+  printf("%c\n", name[strlen(name) - 1]);
+  return 0;
+}
+@@code
+strlen ;; Use strlen.
+
+@@lesson Pointers
+A **pointer** stores the address of another variable.
+
+- `&x` gives the address of `x`
+- `int *p` makes a pointer to an int
+- `*p` reads or changes the value it points at
+@@ex
+#include <stdio.h>
+
+int main() {
+  int x = 5;
+  int *p = &x;
+  *p = 99;
+  printf("%d\n", x);
+  return 0;
+}
+@@task
+Write `void addTen(int *n)` that adds 10 to the value its pointer points at. Call it on `coins` (pass `&coins`), then print `coins`.
+@@start
+#include <stdio.h>
+
+int main() {
+  int coins = 5;
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+void addTen(int *n) {
+  *n = *n + 10;
+}
+
+int main() {
+  int coins = 5;
+  addTen(&coins);
+  printf("%d\n", coins);
+  return 0;
+}
+@@code
+&coins ;; Pass &coins to the function.
+
+@@lesson Project: FizzBuzz
+Count from 1 to 15. Print `FizzBuzz` for numbers that divide by 3 and 5, `Fizz` for 3, `Buzz` for 5, otherwise the number.
+@@task
+Write FizzBuzz for 1 to 15.
+@@start
+#include <stdio.h>
+
+int main() {
+
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  for (int i = 1; i <= 15; i++) {
+    if (i % 15 == 0) {
+      printf("FizzBuzz\n");
+    } else if (i % 3 == 0) {
+      printf("Fizz\n");
+    } else if (i % 5 == 0) {
+      printf("Buzz\n");
+    } else {
+      printf("%d\n", i);
+    }
+  }
+  return 0;
+}
+@@code
+for|while ;; Use a loop.
+
+@@unit Level up
+@@review
+What's special about `do { } while ();`?
+* It runs at least once
+- It never stops
+- It only runs once
+
+Which header has sqrt and pow?
+* math.h
+- stdio.h
+- string.h
+
+What happens if a switch case has no `break`?
+* It falls through into the next case
+- The program crashes
+- Nothing
+
+
+@@lesson Switch
+`switch` compares one value with many `case`s. End each case with `break`, or it falls through into the next one.
+@@ex
+#include <stdio.h>
+
+int main() {
+  int choice = 2;
+  switch (choice) {
+    case 1:
+      printf("Start game\n");
+      break;
+    case 2:
+      printf("Settings\n");
+      break;
+    default:
+      printf("Quit\n");
+  }
+  return 0;
+}
+@@task
+Use `switch` on `day` (1 to 7). Print `Weekend!` for 6 and 7, and `School day` for anything else.
+@@start
+#include <stdio.h>
+
+int main() {
+  int day = 6;
+  
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int day = 6;
+  switch (day) {
+    case 6:
+    case 7:
+      printf("Weekend!\n");
+      break;
+    default:
+      printf("School day\n");
+  }
+  return 0;
+}
+@@code
+switch ;; Use switch.
+
+@@lesson Do while
+`do { ... } while (condition);` always runs at least once, then checks the condition at the end.
+@@ex
+#include <stdio.h>
+
+int main() {
+  int tries = 0;
+  do {
+    tries++;
+    printf("Try %d\n", tries);
+  } while (tries < 3);
+  return 0;
+}
+@@task
+Count down from 5 to 1 with a do-while loop, then print `Liftoff!`
+@@start
+#include <stdio.h>
+
+int main() {
+  int n = 5;
+  
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  int n = 5;
+  do {
+    printf("%d\n", n);
+    n--;
+  } while (n > 0);
+  printf("Liftoff!\n");
+  return 0;
+}
+@@code
+do\s*\{ ;; Use do { ... } while
+while ;; End it with while (...);
+
+@@lesson Recursion
+A **recursive** function calls itself, with a **base case** that stops it.
+@@ex
+#include <stdio.h>
+
+void countdown(int n) {
+  if (n == 0) {
+    printf("Go!\n");
+    return;
+  }
+  printf("%d\n", n);
+  countdown(n - 1);
+}
+
+int main() {
+  countdown(3);
+  return 0;
+}
+@@task
+Write a recursive `int factorial(int n)`: return 1 if `n` is 1 or less, otherwise `n * factorial(n - 1)`. Print `factorial(5)` and `factorial(10)`.
+@@start
+#include <stdio.h>
+
+int main() {
+  
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int factorial(int n) {
+  if (n <= 1) return 1;
+  return n * factorial(n - 1);
+}
+
+int main() {
+  printf("%d\n", factorial(5));
+  printf("%d\n", factorial(10));
+  return 0;
+}
+@@code
+factorial\s*\(\s*n\s*-\s*1\s*\) ;; Call factorial(n - 1) inside the function.
+
+@@lesson Counting letters
+C strings end with a hidden character `'\0'`. You can loop until you reach it, checking each letter.
+@@ex
+#include <stdio.h>
+
+int main() {
+  char word[] = "banana";
+  int count = 0;
+  for (int i = 0; word[i] != '\0'; i++) {
+    if (word[i] == 'a') count++;
+  }
+  printf("%d\n", count);
+  return 0;
+}
+@@task
+Count how many vowels (a, e, i, o, u) are in `text` and print the number.
+@@start
+#include <stdio.h>
+
+int main() {
+  char text[] = "programming is fun";
+  
+  return 0;
+}
+@@sol
+#include <stdio.h>
+
+int main() {
+  char text[] = "programming is fun";
+  int count = 0;
+  for (int i = 0; text[i] != '\0'; i++) {
+    char c = text[i];
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') count++;
+  }
+  printf("%d\n", count);
+  return 0;
+}
+@@code
+for|while ;; Loop through the letters.
+
+@@lesson Math functions
+`math.h` has maths tools:
+
+- `sqrt(x)` square root
+- `pow(a, b)` a to the power b
+- `abs(x)` (from `stdlib.h`) makes a number positive
+
+They give back `double`s, so print them with `%f` (or `%.0f` for no decimals).
+@@ex
+#include <stdio.h>
+#include <math.h>
+
+int main() {
+  printf("%.1f\n", sqrt(81));
+  printf("%.0f\n", pow(2, 8));
+  return 0;
+}
+@@task
+A square has an area of 144. Print its side length with `sqrt`, then print 3 to the power of 4 with `pow`. Show no decimals (`%.0f`).
+@@start
+#include <stdio.h>
+#include <math.h>
+
+int main() {
+  
+  return 0;
+}
+@@sol
+#include <stdio.h>
+#include <math.h>
+
+int main() {
+  printf("%.0f\n", sqrt(144));
+  printf("%.0f\n", pow(3, 4));
+  return 0;
+}
+@@code
+sqrt ;; Use sqrt.
+pow ;; Use pow.
