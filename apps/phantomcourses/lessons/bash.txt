@@ -1,0 +1,372 @@
+@@course
+id: bash
+name: Bash
+lang: bash
+icon: $_
+color: #4EAA25
+blurb: Command line superpowers: files, scripts and automation.
+about: **Bash** is the language of the **terminal** on Linux and Mac (and Termux on Android). You type commands to work with files, and put them in a **script** to automate boring jobs. This app has a pretend computer with its own files and folders, starting in `/home/you`. Variables, if, loops, case, functions, arrays, pipes `|` and redirects `>` work like the real thing.
+
+@@unit Commands and files
+@@review
+What does pwd show?
+* The folder you're in
+- Your password
+- The files in a folder
+
+What does echo "hi" > note.txt do?
+* Writes hi into note.txt (replacing what was there)
+- Prints note.txt
+- Adds hi to the end of note.txt
+
+What does ls show?
+* The files and folders here
+- The last command
+- A list of users
+
+
+@@lesson Hello, Bash
+`echo` prints text. Each line is a **command**. Comments start with `#`.
+@@ex
+# My first script
+echo "Hello, Bash!"
+echo "I run on Linux, Mac and Termux"
+@@task
+Print `Hello, Bash!` and then `I am learning Bash`.
+@@sol
+echo "Hello, Bash!"
+echo "I am learning Bash"
+@@code
+echo ;; Use echo.
+
+@@lesson Files and folders
+- `pwd` shows where you are, `ls` lists what's here
+- `mkdir games` makes a folder, `cd games` goes into it, `cd ..` goes back up
+- `touch notes.txt` makes an empty file
+@@ex
+pwd
+mkdir games
+cd games
+touch snake.txt pong.txt
+ls
+cd ..
+pwd
+@@task
+Make a folder `music`, go into it, make files `song1.txt` and `song2.txt`, then `ls` and `pwd`.
+@@sol
+mkdir music
+cd music
+touch song1.txt song2.txt
+ls
+pwd
+@@code
+mkdir\s+music ;; Make the music folder.
+cd\s+music ;; Go into it with cd.
+
+@@lesson Writing and reading files
+- `echo "text" > file.txt` **writes** a file (replacing it)
+- `echo "more" >> file.txt` **adds** to the end
+- `cat file.txt` shows what's inside
+- `cp a b` copies, `mv a b` moves or renames, `rm a` deletes
+@@ex
+echo "eggs" > shopping.txt
+echo "milk" >> shopping.txt
+echo "bread" >> shopping.txt
+cat shopping.txt
+cp shopping.txt backup.txt
+mv backup.txt old.txt
+ls
+@@task
+Write `apples` into `fruit.txt`, then add `kiwis` and `plums` on new lines with `>>`. Show it with `cat`.
+@@sol
+echo "apples" > fruit.txt
+echo "kiwis" >> fruit.txt
+echo "plums" >> fruit.txt
+cat fruit.txt
+@@code
+>> ;; Use >> to add lines.
+
+@@lesson Pipes
+A **pipe** `|` sends one command's output into the next:
+- `wc -l` counts lines, `sort` sorts, `uniq` removes repeats next to each other
+- `grep word` keeps lines with a word, `head -n 2` keeps the first 2
+@@ex
+echo "pear" > fruit.txt
+echo "apple" >> fruit.txt
+echo "pear" >> fruit.txt
+echo "fig" >> fruit.txt
+cat fruit.txt | sort
+sort fruit.txt | uniq
+grep "pea" fruit.txt
+wc -l < fruit.txt
+@@task
+Make `pets.txt` with lines `dog`, `cat`, `dog`, `bird`. Print it sorted with repeats removed, then print how many lines have `dog` using `grep -c dog pets.txt`.
+@@sol
+echo "dog" > pets.txt
+echo "cat" >> pets.txt
+echo "dog" >> pets.txt
+echo "bird" >> pets.txt
+sort pets.txt | uniq
+grep -c dog pets.txt
+@@code
+\| ;; Use a pipe |
+
+@@unit Variables and decisions
+@@review
+How do you make a variable in Bash?
+* name="Ava"  (no spaces around =)
+- name = "Ava"
+- $name = "Ava"
+
+What does $((5 + 3)) give?
+* 8
+- 5 + 3
+- 53
+
+Which test checks if two numbers are equal?
+* [ $a -eq $b ]
+- [ $a = $b ]  only
+- ( a == b )
+
+
+@@lesson Variables
+Make a variable with `name="Ava"`: **no spaces** around `=`! Use it with `$name` or `${name}`.
+
+Put variables in **double quotes** so they expand: `"Hi $name"`. Single quotes keep text exactly as it is.
+@@ex
+name="Ava"
+level=3
+echo "Hi $name, you're level $level"
+echo 'Single quotes: $name'
+echo "${name}'s game"
+@@task
+Make `hero="Kai"` and `coins=25`, then print `Kai has 25 coins`.
+@@sol
+hero="Kai"
+coins=25
+echo "$hero has $coins coins"
+@@code
+hero=\S ;; Make hero with no spaces around =
+
+@@lesson Maths and $( )
+- `$(( ))` does whole-number maths: `$((7 / 2))` is `3`
+- `((count++))` changes a number variable
+- `$(command)` puts a command's output into your text
+@@ex
+a=17
+b=5
+echo "Sum: $((a + b))"
+echo "Divide: $((a / b)) remainder $((a % b))"
+count=1
+((count++))
+echo "Count: $count"
+echo "Files here: $(ls | wc -l)"
+@@task
+Make `price=12` and `qty=3`. Print `Total: 36`, then `Half: 18`.
+@@sol
+price=12
+qty=3
+total=$((price * qty))
+echo "Total: $total"
+echo "Half: $((total / 2))"
+@@code
+\$\(\( ;; Use $(( )) for the maths.
+
+@@lesson Reading input
+`read name` reads a line of input into a variable. `read -p "Name? " name` shows a question first.
+@@ex
+read -p "Name? " name
+read -p "Age? " age
+echo "$name will be $((age + 1)) next year"
+@@stdin
+Zed
+12
+@@task
+Read two numbers into `a` and `b`, then print `Sum: 12`.
+@@stdin
+7
+5
+@@sol
+read a
+read b
+echo "Sum: $((a + b))"
+@@code
+read ;; Use read.
+
+@@lesson If and test
+`if [ condition ]; then ... fi`. Spaces inside `[ ]` matter!
+- numbers: `-eq` `-ne` `-lt` `-gt` `-le` `-ge`
+- text: `=` and `!=`; files: `-f file`, folders: `-d dir`
+- `[[ ]]` is the newer version that also allows `&&` and `||`
+@@ex
+hp=25
+if [ $hp -le 0 ]; then
+  echo "Game over"
+elif [ $hp -lt 30 ]; then
+  echo "Low health!"
+else
+  echo "Healthy"
+fi
+touch save.txt
+if [ -f save.txt ]; then echo "Found the save"; fi
+@@task
+Set `score=72`. Print `pass` if it's at least 50, otherwise `fail`.
+@@sol
+score=72
+if [ $score -ge 50 ]; then
+  echo "pass"
+else
+  echo "fail"
+fi
+@@code
+\bif\b ;; Use if.
+-ge ;; Use -ge for "at least".
+
+@@lesson Case
+`case` picks by pattern. `|` means "or", `*` matches anything. Each choice ends with `;;`, and the whole thing ends with `esac`.
+@@ex
+day="sat"
+case $day in
+  sat|sun) echo "Weekend!" ;;
+  *) echo "School day" ;;
+esac
+@@task
+Set `dice=3`. Use `case` to print `Ouch` for 1, `Meh` for 2 or 3, `Good` for 4 or 5, and `Six!` for anything else.
+@@sol
+dice=3
+case $dice in
+  1) echo "Ouch" ;;
+  2|3) echo "Meh" ;;
+  4|5) echo "Good" ;;
+  *) echo "Six!" ;;
+esac
+@@code
+case ;; Use case.
+
+@@unit Loops, functions and scripts
+@@review
+What does {1..5} make?
+* 1 2 3 4 5
+- 1 and 5
+- {1..5}
+
+How do you use the first input inside a function?
+* $1
+- $first
+- @1
+
+What does ${#arr[@]} give?
+* How many items are in arr
+- The first item
+- The last item
+
+
+@@lesson For loops
+- `for x in a b c; do ...; done` goes over a list
+- `{1..5}` makes the numbers 1 to 5
+- `for f in *.txt` goes over files
+@@ex
+for pet in cat dog bird; do
+  echo "I love my $pet"
+done
+for i in {1..3}; do
+  echo "Round $i"
+done
+touch a.txt b.txt
+for f in *.txt; do
+  echo "File: $f"
+done
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 10 = 70`.
+@@sol
+for i in {1..10}; do
+  echo "7 x $i = $((7 * i))"
+done
+@@code
+\bfor\b ;; Use a for loop.
+
+@@lesson While loops
+`while [ condition ]; do ... done` repeats while it's true.
+@@ex
+fuel=3
+while [ $fuel -gt 0 ]; do
+  echo "Fuel: $fuel"
+  ((fuel--))
+done
+echo "Empty!"
+@@task
+Start `money=1` and keep doubling it while it's below 500. Then print it.
+@@sol
+money=1
+while [ $money -lt 500 ]; do
+  money=$((money * 2))
+done
+echo $money
+@@code
+while ;; Use while.
+
+@@lesson Functions
+Make a function with `name() { ... }`. Inside, `$1`, `$2` are its inputs. Use `local` for variables that belong only to the function, and `echo` to give back a result.
+@@ex
+greet() {
+  echo "Hi $1!"
+}
+add() {
+  local sum=$(( $1 + $2 ))
+  echo $sum
+}
+greet "Ava"
+result=$(add 2 3)
+echo "2 + 3 = $result"
+@@task
+Write `area()` that echoes `$1 * $2`. Print `Area: 12` using `$(area 3 4)`.
+@@sol
+area() {
+  echo $(( $1 * $2 ))
+}
+echo "Area: $(area 3 4)"
+@@code
+area\s*\(\s*\) ;; Write area() { ... }
+
+@@lesson Arrays
+`pets=(cat dog bird)` makes an array.
+- `${pets[0]}` is the first (counting from 0)
+- `${pets[@]}` is all of them, `${#pets[@]}` is how many
+- `pets+=(fish)` adds one
+@@ex
+pets=(cat dog bird)
+pets+=(fish)
+echo "First: ${pets[0]}"
+echo "Count: ${#pets[@]}"
+for p in "${pets[@]}"; do
+  echo "- $p"
+done
+@@task
+Make `scores=(55 72 90 64)`. Loop over them to find the biggest, then print `Best: 90`.
+@@sol
+scores=(55 72 90 64)
+best=0
+for s in "${scores[@]}"; do
+  if [ $s -gt $best ]; then
+    best=$s
+  fi
+done
+echo "Best: $best"
+@@code
+\$\{scores\[@\]\} ;; Loop over "${scores[@]}"
+
+@@lesson Project: backup script
+Real scripts automate jobs like backups. Put together folders, files, a loop and if.
+@@task
+Make files `a.txt`, `b.txt` and `c.log`. Make a folder `backup`. For every `.txt` file, copy it into `backup` and print `Backed up a.txt` (and so on). Then print `Done: 2 files` using `ls backup | wc -l`.
+@@sol
+touch a.txt b.txt c.log
+mkdir backup
+for f in *.txt; do
+  cp "$f" backup/
+  echo "Backed up $f"
+done
+echo "Done: $(ls backup | wc -l) files"
+@@code
+\*\.txt ;; Loop over *.txt
+cp ;; Copy with cp.

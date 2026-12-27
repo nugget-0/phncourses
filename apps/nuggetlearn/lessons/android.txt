@@ -5,7 +5,7 @@ lang: xml
 icon: APK
 color: #3DDC84
 blurb: How Android apps are built, from manifest to a real APK made on GitHub.
-about: Learn how Android apps (APKs) are put together, the same way Nugget Learn itself is made: a **WebView app** (your HTML and JavaScript inside an Android app), built for free by **GitHub Actions**. XML is really checked here. Java, Gradle and GitHub files can't run on the phone, so the Check button reads over your code instead. Know some HTML and JavaScript first.
+about: Learn how Android apps (APKs) are put together, the same way this app itself is made: a **WebView app** (your HTML and JavaScript inside an Android app), built for free by **GitHub Actions**. XML is really checked here. Java, Gradle and GitHub files can't run on the phone, so the Check button reads over your code instead. Know some HTML and JavaScript first.
 
 @@unit How Android apps work
 @@review
@@ -195,7 +195,7 @@ Android apps are written in **Java** or **Kotlin**. Java looks a lot like JavaSc
 - `int` whole numbers, `double` decimals, `boolean` true/false, `String` text
 - every statement ends with `;`
 - `System.out.println(...)` prints
-@@lang java
+@@lang ajava
 @@ex
 public class Main {
   public static void main(String[] args) {
@@ -228,7 +228,7 @@ return true;
 
 @@lesson Methods
 In Java, functions are called **methods**. You write the **return type** before the name (`void` if it returns nothing), and a type before every parameter.
-@@lang java
+@@lang ajava
 @@ex
 public class Main {
   static int add(int a, int b) {
@@ -266,7 +266,7 @@ return true;
 Each screen of an app is an **Activity**: a Java class that `extends Activity`. Android calls its `onCreate` method when the screen starts. That's where you set up what's shown, with `setContentView(...)`.
 
 `@Override` says "I'm replacing a method from the parent class". `super.onCreate(...)` lets Android do its own setup first.
-@@lang java
+@@lang ajava
 @@ex
 public class MainActivity extends Activity {
   @Override
@@ -321,12 +321,12 @@ How can a web page call Java code in the app?
 - It's impossible
 
 @@lesson The WebView
-The easiest way to make an app if you already know HTML and JavaScript: a **WebView**. It's a mini web browser filling the whole screen, showing **your** web page. Nugget Learn, Nugget Toolbox and Phantom Browser all work like this!
+The easiest way to make an app if you already know HTML and JavaScript: a **WebView**. It's a mini web browser filling the whole screen, showing **your** web page. This app, Nugget Toolbox and Phantom Browser all work like this!
 
 - `new WebView(this)` makes it
 - `getSettings().setJavaScriptEnabled(true)` turns JavaScript on (it's off by default!)
 - `loadUrl("file:///android_asset/index.html")` loads `index.html` from the app's **assets** folder
-@@lang java
+@@lang ajava
 @@ex
 public class MainActivity extends Activity {
   @Override
@@ -430,7 +430,7 @@ return true;
 
 @@lesson Talking to Android
 A web page can't buzz the phone or show an Android pop-up on its own. But your Java can give it a **bridge**: `addJavascriptInterface(object, "Android")`. Every method marked `@JavascriptInterface` can then be called from JavaScript, like `Android.toast("Hi")`.
-@@lang java
+@@lang ajava
 @@ex
 public class Bridge {
   Context ctx;
@@ -498,7 +498,7 @@ return true;
 
 @@lesson The back button
 By default, Android's back button closes your whole app, even if you've moved to another page in the WebView. Real apps go back a page first. Override `onBackPressed`: if the WebView `canGoBack()`, call `goBack()`, otherwise let Android close the app.
-@@lang java
+@@lang ajava
 @@task
 Write `onBackPressed()` so the back button goes back in the WebView when it can, and otherwise does the normal thing with `super.onBackPressed();`.
 @@start
@@ -680,7 +680,7 @@ Each `step` either `uses` a ready-made action or `run`s a command:
 - `gradle/actions/setup-gradle@v4` installs Gradle
 - `gradle assembleRelease` builds the APK
 - `actions/upload-artifact@v4` saves the APK so you can download it
-@@lang yaml
+@@lang ayaml
 @@task
 Fill in the missing steps: set up Java (with `distribution: temurin` and `java-version: '17'`), and upload `app/build/outputs/apk/release/app-release.apk` with `actions/upload-artifact@v4`.
 @@start
@@ -748,7 +748,7 @@ You now know every piece! To make a real app:
 - Push, wait a couple of minutes, then download the APK from the **Actions** tab (or a Release)
 - On your phone, tap the APK and allow installing from that app
 
-**Tip:** Nugget Learn's own repo is a working example of all of this. Open it on GitHub and read each file. You'll recognise everything now!
+**Tip:** This app's own repo (nugget-0/rjvbwkejfodhsbcn) is a working example of all of this. Open it on GitHub and read each file. You'll recognise everything now!
 @@task
 Last check before you build your own: write the full manifest for a WebView app called `Nugget Notes`. It needs the `INTERNET` permission, an `<application>` with that label, and a `.MainActivity` (with `android:exported="true"`) that appears on the home screen.
 @@start

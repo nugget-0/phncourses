@@ -1,0 +1,286 @@
+@@course
+id: json
+name: JSON
+lang: json
+icon: { }
+color: #CBA730
+blurb: The format apps and websites use to send data.
+about: **JSON** is how apps, games and websites store and send **data**: save files, settings, high scores, API answers. It's just text with a few strict rules. Press Run and the app checks your JSON: if it's valid you'll see it neatly laid out, and if not you'll see which line is wrong and why. Lessons check that your data matches the task exactly.
+
+@@unit The basics
+@@review
+What goes around JSON text and keys?
+* "double quotes"
+- 'single quotes'
+- Nothing
+
+Can JSON have a comma after the last item?
+* No
+- Yes
+- Only in lists
+
+How do you write true/false in JSON?
+* true and false (lowercase)
+- True and False
+- "true" and "false" only
+
+
+@@lesson Your first JSON
+An **object** is `{ }` holding `"key": value` pairs, separated by commas. Keys always use **double quotes**.
+@@ex
+{
+  "name": "Ava",
+  "level": 3
+}
+@@task
+Make an object with `"game"` set to `"Snake"` and `"players"` set to `2`.
+@@sol
+{
+  "game": "Snake",
+  "players": 2
+}
+
+@@lesson Value types
+JSON has 6 kinds of value:
+- text: `"hello"` (double quotes!)
+- numbers: `42`, `3.5`, `-7` (no quotes)
+- `true` / `false`
+- `null` (nothing)
+- objects `{ }` and lists `[ ]`
+@@ex
+{
+  "name": "Ava",
+  "age": 12,
+  "height": 1.52,
+  "online": true,
+  "nickname": null
+}
+@@task
+Make a player: `"name"` is `"Kai"`, `"hp"` is `100`, `"speed"` is `2.5`, `"alive"` is `true`, and `"team"` is `null`.
+@@sol
+{
+  "name": "Kai",
+  "hp": 100,
+  "speed": 2.5,
+  "alive": true,
+  "team": null
+}
+
+@@lesson Lists
+A **list** (array) is `[ ]` with values separated by commas. The values can be any type.
+@@ex
+{
+  "pets": ["cat", "dog", "bird"],
+  "scores": [55, 72, 90]
+}
+@@task
+Make an object with `"colors"` as a list of `"red"`, `"green"`, `"blue"`, and `"lucky"` as a list of `7` and `13`.
+@@sol
+{
+  "colors": ["red", "green", "blue"],
+  "lucky": [7, 13]
+}
+
+@@lesson Fixing mistakes
+JSON is strict! The most common mistakes:
+- a comma after the **last** item
+- 'single quotes' instead of "double quotes"
+- keys with no quotes: `name: "Ava"`
+- comments (JSON has none)
+
+Run this broken one to see the error, then fix it.
+@@ex
+{
+  "name": "Ava",
+  "level": 3,
+}
+@@task
+Fix this JSON so it's valid (keep the same data).
+@@start
+{
+  name: 'Zed',
+  "coins": 50,
+  "items": ["sword", "shield",],
+}
+@@sol
+{
+  "name": "Zed",
+  "coins": 50,
+  "items": ["sword", "shield"]
+}
+
+@@unit Nesting
+@@review
+Can an object hold another object?
+* Yes, as a value
+- No, only text and numbers
+- Only inside a list
+
+What is a list of objects good for?
+* Lots of things with the same fields, like players
+- Nothing, it isn't allowed
+- Only numbers
+
+What must every key in an object be?
+* Unique text in double quotes
+- A number
+- Anything
+
+
+@@lesson Objects inside objects
+A value can be another object, so data can have levels, like folders inside folders.
+@@ex
+{
+  "name": "Ava",
+  "stats": {
+    "hp": 100,
+    "mana": 40
+  }
+}
+@@task
+Make a `"game"` object with `"title"` `"Brickfist"`, and a `"settings"` object inside it with `"volume"` `80` and `"music"` `true`.
+@@sol
+{
+  "game": {
+    "title": "Brickfist",
+    "settings": {
+      "volume": 80,
+      "music": true
+    }
+  }
+}
+
+@@lesson Lists of objects
+A list of objects is how you store lots of similar things, like every player in a leaderboard.
+@@ex
+{
+  "players": [
+    { "name": "Ava", "score": 40 },
+    { "name": "Kai", "score": 75 }
+  ]
+}
+@@task
+Make a `"leaderboard"` list with 3 players: `Ava` 40, `Kai` 75, `Zed` 60. Each is `{ "name": ..., "score": ... }`.
+@@sol
+{
+  "leaderboard": [
+    { "name": "Ava", "score": 40 },
+    { "name": "Kai", "score": 75 },
+    { "name": "Zed", "score": 60 }
+  ]
+}
+
+@@lesson A save file
+Games often save progress as JSON. Here's a real-looking one.
+@@ex
+{
+  "version": 2,
+  "player": {
+    "name": "Ava",
+    "level": 7,
+    "position": { "x": 120, "y": 45 }
+  },
+  "inventory": ["sword", "potion", "map"],
+  "achievements": []
+}
+@@task
+Make a save file: `"slot"` `1`, a `"player"` object with `"name"` `"Kai"` and `"coins"` `250`, an `"inventory"` list with `"bow"` and `"arrows"`, and `"cleared"` set to `false`.
+@@sol
+{
+  "slot": 1,
+  "player": {
+    "name": "Kai",
+    "coins": 250
+  },
+  "inventory": ["bow", "arrows"],
+  "cleared": false
+}
+
+@@unit JSON in real life
+@@review
+What does an API usually send back?
+* JSON data
+- A picture of the data
+- Python code
+
+Which part of a package.json lists the libraries a project uses?
+* "dependencies"
+- "scripts"
+- "name"
+
+Can JSON hold the same key twice in one object?
+* It shouldn't: each key should be unique
+- Yes, it's normal
+- Only for numbers
+
+
+@@lesson API answers
+When an app asks a server for data (an **API**), the answer usually comes back as JSON. This is what a weather API might send.
+@@ex
+{
+  "city": "Singapore",
+  "temp_c": 31,
+  "rain": true,
+  "forecast": [
+    { "day": "Mon", "high": 32 },
+    { "day": "Tue", "high": 30 }
+  ]
+}
+@@task
+Write what a game-store API might send: `"store"` `"GameShop"`, `"open"` `true`, and `"games"`: a list with `{ "title": "Snake", "price": 0 }` and `{ "title": "Racer", "price": 4.99 }`.
+@@sol
+{
+  "store": "GameShop",
+  "open": true,
+  "games": [
+    { "title": "Snake", "price": 0 },
+    { "title": "Racer", "price": 4.99 }
+  ]
+}
+
+@@lesson package.json
+Every JavaScript project has a `package.json`: its name, version, commands (`scripts`) and the libraries it uses (`dependencies`).
+@@ex
+{
+  "name": "my-game",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "^0.159.0"
+  }
+}
+@@task
+Make a package.json with `"name"` `"cool-site"`, `"version"` `"0.1.0"`, `"scripts"` with `"dev"` set to `"vite"`, and `"dependencies"` with `"vite"` set to `"^5.0.0"`.
+@@sol
+{
+  "name": "cool-site",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "vite": "^5.0.0"
+  }
+}
+
+@@lesson Project: game config
+Put it all together into a full config file for a game.
+@@task
+Make a config with: `"title"` `"Nugget Dash"`, `"maxPlayers"` `4`, `"debug"` `false`, a `"controls"` object (`"jump"` `"Space"`, `"left"` `"A"`, `"right"` `"D"`), and `"levels"`: a list of 2 objects, `{ "id": 1, "name": "Grass" }` and `{ "id": 2, "name": "Lava" }`.
+@@sol
+{
+  "title": "Nugget Dash",
+  "maxPlayers": 4,
+  "debug": false,
+  "controls": {
+    "jump": "Space",
+    "left": "A",
+    "right": "D"
+  },
+  "levels": [
+    { "id": 1, "name": "Grass" },
+    { "id": 2, "name": "Lava" }
+  ]
+}

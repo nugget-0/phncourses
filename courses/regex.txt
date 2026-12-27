@@ -1,0 +1,242 @@
+@@course
+id: regex
+name: Regex
+lang: regex
+icon: .*
+color: #E83E8C
+blurb: Patterns that find, check and fix text.
+about: A **regular expression** (regex) is a tiny pattern language for **finding text**: every email in a page, every number in a file, every word starting with a capital. Almost every language (JavaScript, Python, Java...) and editor understands them. Here, write your pattern on the first line like `/cat/`, put the text to search in the **Input** box, and press Run to see every match. A second line `replace: ...` swaps the matches for something else.
+
+@@unit Matching
+@@review
+What does . match?
+* Any single character
+- Only a full stop
+- Nothing
+
+What does \d match?
+* One digit, 0-9
+- The letter d
+- Any word
+
+What does + mean after something?
+* One or more of it
+- Exactly one
+- Add them up
+
+
+@@lesson Your first pattern
+The simplest pattern is just the text you want. `/cat/` finds every `cat`, even inside other words like `concat`. Add `i` after the last `/` to ignore capitals: `/cat/i`.
+@@ex
+/cat/
+@@stdin
+The cat sat on the mat.
+Concatenate the Cat.
+@@task
+Find every `dog` (any capitals) in the text.
+@@stdin
+Dog walking: my dog and your DOG are good dogs.
+@@sol
+/dog/i
+@@code
+/dog/i ;; Write /dog/i
+
+@@lesson Any character: .
+`.` matches **any one character**. `/c.t/` finds `cat`, `cot`, `cut`... To find a real full stop, write `\.`
+@@ex
+/c.t/
+@@stdin
+cat cot cut cart c t
+@@task
+Find every 3-letter word that starts with `b` and ends with `g` (like `bag`).
+@@stdin
+bag big bug bog brag bang
+@@sol
+/b.g/
+@@code
+\. ;; Use . for the middle letter.
+
+@@lesson Character classes [ ]
+`[aeiou]` matches **one** of those letters. Ranges work too:
+- `[a-z]` any lowercase letter, `[0-9]` any digit
+- `[^0-9]` means NOT a digit
+@@ex
+/gr[ae]y/
+@@stdin
+Is it grey or gray? Not groy.
+@@task
+Find `b`, then one vowel (a, e, i, o, u), then `t`, like `bat` and `bit`.
+@@stdin
+bat bet bit bot but byt bxt
+@@sol
+/b[aeiou]t/
+@@code
+\[aeiou\] ;; Use [aeiou] for the vowel.
+
+@@lesson Shortcuts: \d \w \s
+- `\d` a digit (same as `[0-9]`)
+- `\w` a "word" character: letter, digit or _
+- `\s` a space, tab or new line
+- capitals mean the opposite: `\D` not a digit
+@@ex
+/\d\d/
+@@stdin
+I have 12 cats, 3 dogs and 105 fish.
+@@task
+Find every single digit in the text.
+@@stdin
+Room 4B, floor 7, code 90
+@@sol
+/\d/
+@@code
+\\d ;; Use \d
+
+@@unit Repeats and anchors
+@@review
+What's the difference between + and *?
+* + needs at least one, * also allows none
+- They're the same
+- * needs at least one
+
+What does {3} mean?
+* Exactly 3 of the thing before it
+- 3 or more
+- The 3rd match
+
+What does ^ mean at the start of a pattern?
+* The start of a line
+- Not
+- The end of a line
+
+
+@@lesson Repeats: + * ?
+- `+` one or more: `\d+` matches whole numbers like `105`
+- `*` zero or more
+- `?` makes it optional: `colou?r` finds `color` and `colour`
+@@ex
+/\d+/
+@@stdin
+I have 12 cats, 3 dogs and 105 fish.
+@@task
+Find both `color` and `colour` with one pattern.
+@@stdin
+The color red. The colour blue. The colr green.
+@@sol
+/colou?r/
+@@code
+\? ;; Use ? to make the u optional.
+
+@@lesson Exact counts { }
+- `{3}` exactly 3: `\d{3}` finds 3 digits in a row
+- `{2,4}` between 2 and 4
+- `{2,}` 2 or more
+@@ex
+/\d{4}/
+@@stdin
+Born in 2012, moved in 1998, room 42, code 12345.
+@@task
+Find every word with **5 or more** letters (`[a-z]` only).
+@@stdin
+the quick brown fox jumps over lazy dogs
+@@sol
+/[a-z]{5,}/
+@@code
+\{5, ;; Use {5,}
+
+@@lesson Anchors and words
+- `^` the start of a line, `$` the end of a line
+- `\b` the edge of a word: `/\bcat\b/` finds `cat` but not `concat`
+@@ex
+/\bcat\b/
+@@stdin
+cat concat cats bobcat the cat
+@@task
+Find lines that **start** with `Error`.
+@@stdin
+Error: disk full
+All good
+Error: no internet
+No Error here
+@@sol
+/^Error.*/
+@@code
+\^ ;; Use ^ for the start of the line.
+
+@@unit Groups and replacing
+@@review
+What do ( ) do in a regex?
+* Group parts and capture what they matched
+- Make it optional
+- Nothing
+
+What does cat|dog match?
+* cat or dog
+- catdog
+- c, a, t, d, o or g
+
+In replace: what does $1 mean?
+* What group 1 matched
+- The first match
+- The number 1
+
+
+@@lesson Or: |
+`cat|dog` matches `cat` **or** `dog`. Put it in a group to use it inside a bigger pattern: `/(red|blue) car/`.
+@@ex
+/(red|blue) car/
+@@stdin
+a red car, a blue car, a green car
+@@task
+Find `apple`, `banana` or `cherry`.
+@@stdin
+I like apple pie, banana bread and cherry jam, not kiwi.
+@@sol
+/apple|banana|cherry/
+@@code
+\| ;; Use | for "or".
+
+@@lesson Capturing groups
+`( )` also **captures** the part inside, so you can pull out pieces. The output shows each group.
+
+`/(\w+)@(\w+)\.com/` splits an email into name and site.
+@@ex
+/(\w+)@(\w+)\.com/
+@@stdin
+ava@mail.com and zed@games.com
+@@task
+Find times like `9:30` and capture the hours and minutes separately.
+@@stdin
+Wake 7:15, school 8:45, bed 21:30
+@@sol
+/(\d+):(\d+)/
+@@code
+\( ;; Capture with ( )
+
+@@lesson Replacing
+Add a line `replace: ...` under your pattern to swap every match. In the replacement, `$1`, `$2` are your groups.
+@@ex
+/(\w+)@(\w+)\.com/
+replace: [$1 at $2]
+@@stdin
+Email ava@mail.com or zed@games.com
+@@task
+Turn dates like `2026-12-27` into `27/12/2026`.
+@@stdin
+Party on 2026-12-27, trip on 2027-01-05.
+@@sol
+/(\d{4})-(\d{2})-(\d{2})/
+replace: $3/$2/$1
+@@code
+replace: ;; Add a replace: line.
+
+@@lesson Project: find the hashtags
+Put it together to pull hashtags out of a post: a `#`, then one or more word characters.
+@@task
+Find every hashtag like `#gamedev`, capturing the word after the `#`.
+@@stdin
+Just shipped my game! #gamedev #indie #godot4 Play it free.
+@@sol
+/#(\w+)/
+@@code
+# ;; Start with #
+\\w\+ ;; Use \w+ for the word.

@@ -7,9 +7,9 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const WEB = { html: 1, css: 1, bm: 1, psg: 1, three: 1 };
+const WEB = { html: 1, css: 1, bm: 1, psg: 1, three: 1, md: 1 };
 // Languages that can't run on the phone: Check reads the code instead (XML is really parsed).
-const NORUN = { xml: 1, java: 1, gradle: 1, yaml: 1 };
+const NORUN = { xml: 1, ajava: 1, gradle: 1, ayaml: 1 };
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 let COURSES = [];
 let AI_COURSES = [];   // courses written by the AI (🧪 AI courses)
@@ -183,7 +183,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -290,6 +290,13 @@ KW["dart"] = "void main var final const int double String bool num dynamic List 
 KW["go"] = "package import func main var const type struct map range return if else for switch case default break continue go defer chan interface nil true false int float64 string bool len append make fmt";
 KW["luau"] = "local function end if then elseif else for in do while repeat until return break continue and or not nil true false type typeof";
 KW["gdscript"] = "extends func var const if elif else for in while match return break continue pass class class_name true false null and or not self signal static";
+KW.ajava = KW.java;
+KW["bash"] = "if then elif else fi for in do done while until case esac function return local echo read printf exit break continue export";
+KW["git"] = "git init status add commit log diff branch switch checkout merge restore push pull remote clone echo cat";
+KW["regex"] = "replace";
+KW["json"] = "true false null";
+KW["yaml"] = "true false null";
+KW["md"] = "";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -310,8 +317,8 @@ HL.ts = HL.js;
 HL.bm = HL.js;
 HL.xml = HL.html;
 HL.java = [new RegExp(String.raw`(\/\/.*|\/\*[\s\S]*?(?:\*\/|$))|(` + STR_C + String.raw`)|(\b\d+(?:\.\d+)?[fFlL]?\b)|([A-Za-z_]\w*)|(@\w+)`, 'g'), ['c', 's', 'n', 'w', 'pp']];
-HL.gradle = HL.java;
-HL.yaml = [/(#.*)|("[^"\n]*"?|'[^'\n]*'?)|(\b\d+(?:\.\d+)?\b)|([\w.-]+)(?=\s*:)|(\$\{\{[^}]*\}\})/g, ['c', 's', 'n', 'p', 'pp']];
+HL.gradle = HL.java; HL.ajava = HL.java;
+HL.ayaml = [/(#.*)|("[^"\n]*"?|'[^'\n]*'?)|(\b\d+(?:\.\d+)?\b)|([\w.-]+)(?=\s*:)|(\$\{\{[^}]*\}\})/g, ['c', 's', 'n', 'p', 'pp']];
 // Whitespace lessons are written with S (Space), T (Tab) and L (Enter); lowercase words stay as comments.
 function wsFromNotation(t) {
   return String(t).replace(/[ \t\n]/g, '').replace(/[STL]/g, ch => ch === 'S' ? ' ' : ch === 'T' ? '\t' : '\n');
@@ -360,7 +367,12 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
-HL["java"] = HL["js"];
+HL["bash"] = HL["python"];
+HL["git"] = HL["python"];
+HL["regex"] = HL["none"];
+HL["json"] = HL["js"];
+HL["yaml"] = HL["ayaml"];
+HL["md"] = HL["none"];
 HL["csharp"] = HL["js"];
 HL["dart"] = HL["js"];
 HL["go"] = HL["js"];
@@ -408,6 +420,12 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["bash"] = "echo read printf if then elif else fi for in do done while until case esac function local ls cd pwd mkdir touch cat rm cp mv wc grep sort head tail seq";
+AC_WORDS["git"] = "git init git status git add git commit -m git log --oneline git diff git branch git switch -c git merge git restore git push git pull echo cat ls";
+AC_WORDS["regex"] = "replace: \\d \\w \\s \\b [a-z] [0-9] .* .+ ^ $ ( ) | {2} {2,5}";
+AC_WORDS["json"] = "true false null";
+AC_WORDS["yaml"] = "true false null";
+AC_WORDS["md"] = "";
 AC_WORDS["java"] = "System.out.println() System.out.print() System.out.printf() String int double boolean char public static void main class new return Scanner nextLine() nextInt() Math.max() Math.random() ArrayList HashMap length() charAt() equals() size() add() get()";
 AC_WORDS["csharp"] = "Console.WriteLine() Console.Write() Console.ReadLine() int.Parse() string int double bool var foreach List Dictionary Add() Count Length ToUpper() Contains() Math.Max() class public static void return new";
 AC_WORDS["dart"] = "print() void main() var final int double String List Map stdin.readLineSync() int.parse() add() length contains() toUpperCase() toString() toStringAsFixed() forEach() map() where() toList() join() class return";
@@ -425,11 +443,11 @@ AC_MEMBERS.bm = AC_MEMBERS.js + ' remove() click() textContent innerText style.b
 AC_WORDS.bm = AC_WORDS.js + ' document.body document.title document.createElement() document.body.appendChild() window.game location.href';
 AC_WORDS.xml = 'manifest application activity intent-filter action category uses-permission service receiver resources string color style item xmlns:android android:name android:label android:icon android:theme android:exported android:value ' +
   'android.intent.action.MAIN android.intent.category.LAUNCHER android.permission.INTERNET android.permission.CAMERA android.permission.VIBRATE';
-AC_WORDS.java = 'public class extends implements static void int String boolean return new import package Override Activity Bundle WebView WebSettings WebViewClient ' +
+AC_WORDS.ajava = 'public class extends implements static void int String boolean return new import package Override Activity Bundle WebView WebSettings WebViewClient ' +
   'onCreate() setContentView() getSettings() setJavaScriptEnabled() setDomStorageEnabled() loadUrl() addJavascriptInterface() JavascriptInterface Toast.makeText() ' +
   'System.out.println() onBackPressed() canGoBack() goBack() super.onCreate() savedInstanceState this';
 AC_WORDS.gradle = KW.gradle + ' JavaVersion.VERSION_17 compileOptions sourceCompatibility targetCompatibility';
-AC_WORDS.yaml = 'name on push branches workflow_dispatch jobs runs-on ubuntu-latest steps uses run with actions/checkout@v4 actions/setup-java@v4 actions/upload-artifact@v4 ' +
+AC_WORDS.ayaml = 'name on push branches workflow_dispatch jobs runs-on ubuntu-latest steps uses run with actions/checkout@v4 actions/setup-java@v4 actions/upload-artifact@v4 ' +
   'gradle/actions/setup-gradle@v4 distribution temurin java-version gradle-version path permissions contents write';
 AC_WORDS.esp32 = 'void setup() {|void loop() {|Serial|Serial.begin(115200);|Serial.println()|Serial.print()|Serial.printf()|Serial.available()|Serial.readStringUntil()|pinMode()|digitalWrite()|digitalRead()|analogRead()|' +
   'analogWrite()|touchRead()|pulseIn()|tone()|noTone()|delay()|delayMicroseconds()|millis()|micros()|map()|constrain()|random()|min()|max()|abs()|attachInterrupt()|digitalPinToInterrupt()|' +
@@ -458,7 +476,7 @@ function autocomplete(wrap, ta, lang) {
   wrap.append(box);
   const ci = lang === 'sql' || lang === 'html' || lang === 'css';
   const wordRe = lang === 'css' || lang === 'html' ? /[A-Za-z-][\w-]*$/ :
-    lang === 'xml' ? /[A-Za-z][\w:.-]*$/ : lang === 'yaml' ? /[A-Za-z][\w.\/@-]*$/ :
+    lang === 'xml' ? /[A-Za-z][\w:.-]*$/ : lang === 'ayaml' ? /[A-Za-z][\w.\/@-]*$/ :
     lang === 'c' || lang === 'cpp' ? /#?[A-Za-z_]\w*$/ :
     lang === 'esp32' ? /#?[A-Za-z_]\w*(?:\.\w*)*$/ :
     lang === 'lua' ? /[A-Za-z_]\w*(?:[.:]\w*)*$/ : /[A-Za-z_$][\w$]*(?:\.[\w$]*)*$/;
@@ -637,9 +655,9 @@ const SYMS = {
 };
 SYMS.esp32 = ['{', '}', '(', ')', ';', '"', '=', '.', ',', '+', '-', '*', '/', '%', '<', '>', '!', '&', '|', '[', ']', '#', '_', "'", '\\n', ':'];
 SYMS.xml = ['<', '>', '/', '=', '"', ':', '-', '.', '!', '?'];
-SYMS.java = ['{', '}', '(', ')', ';', '"', '.', '=', '@', '<', '>', '[', ']', ',', '+', '!', '&', '|'];
+SYMS.ajava = ['{', '}', '(', ')', ';', '"', '.', '=', '@', '<', '>', '[', ']', ',', '+', '!', '&', '|'];
 SYMS.gradle = ['{', '}', '(', ')', "'", '"', '=', '.', ',', ':'];
-SYMS.yaml = [':', '-', '"', "'", '#', '$', '{', '}', '@', '/', '.', '[', ']'];
+SYMS.ayaml = [':', '-', '"', "'", '#', '$', '{', '}', '@', '/', '.', '[', ']'];
 SYMS.bm = SYMS.js.concat(['#']);
 SYMS.ts = ['(', ')', '{', '}', ':', '[', ']', ';', '"', "'", '`', '=', '<', '>', '|', '?', '.', ',', '=>', '+', '-', '*', '/', '!', '&', '$'];
 SYMS.psg = SYMS.ps;
@@ -653,6 +671,12 @@ SYMS["dart"] = ["(", ")", "{", "}", "[", "]", ";", "'", "$", "=", "+", "-", "*",
 SYMS["go"] = ["(", ")", "{", "}", "[", "]", "\"", ":=", "=", "+", "-", "*", "/", "<", ">", "!", "&", "|", ":", ".", ",", "%"];
 SYMS["luau"] = ["(", ")", "{", "}", "[", "]", "\"", "`", "=", "+", "-", "*", "/", "..", "#", ":", ".", ",", "<", ">", "~="];
 SYMS["gdscript"] = ["(", ")", ":", "\"", "[", "]", "{", "}", "=", "+", "-", "*", "/", "<", ">", "%", "_", ",", ".", "#", "->"];
+SYMS["bash"] = ["$", "\"", "'", "|", ">", "<", "&", "[", "]", "{", "}", "(", ")", ";", "=", "-", "*", "~", "/", "#"];
+SYMS["git"] = ["\"", "-", ">", ".", "/", "*", "'", "|", "~", "$"];
+SYMS["regex"] = ["/", "\\", ".", "*", "+", "?", "^", "$", "[", "]", "(", ")", "{", "}", "|", "-", "d", "w", "s"];
+SYMS["json"] = ["{", "}", "[", "]", "\"", ":", ",", "true", "false", "null"];
+SYMS["yaml"] = [":", "-", "\"", "'", "#", "|", ">", "[", "]", "{", "}", ","];
+SYMS["md"] = ["#", "*", "_", "-", "`", "[", "]", "(", ")", "!", ">", "|", "~", "1."];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -895,6 +919,15 @@ function buildDoc(lang, code, l) {
       ((l && l.html) || '') + '<script>window.__runBm = function () { try {\n' + safe + '\n} catch (e) { window.__bmError = e; ' +
       'document.body.insertAdjacentHTML("beforeend", "<pre style=\'color:#d00;white-space:pre-wrap\'>Bookmarklet error: " + String(e).replace(/</g, "&lt;") + "</pre>"); } };' +
       'addEventListener("load", function () { window.__runBm(); });<\/script></body></html>';
+  }
+  if (lang === 'md') {
+    // Markdown is turned into a page by data.js inside the preview
+    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
+      'body{font:16px/1.6 system-ui,Roboto,sans-serif;padding:12px 16px;color:#222;background:#fff;margin:0}h1,h2{border-bottom:1px solid #ddd;padding-bottom:4px}' +
+      'code{background:#f0f0f3;padding:1px 5px;border-radius:5px;font-family:monospace}pre{background:#f4f4f6;padding:10px 12px;border-radius:8px;overflow:auto}pre code{background:none;padding:0}' +
+      'blockquote{border-left:4px solid #d0d0d8;margin:0 0 12px;padding:2px 12px;color:#555}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #ccc;padding:5px 10px}th{background:#f4f4f6}' +
+      'img{max-width:100%}li.task{list-style:none;margin-left:-20px}a{color:#0969da}hr{border:0;border-top:2px solid #ddd}</style></head><body>' +
+      '<script src="data.js"><\/script><script>document.body.innerHTML = Markup.md(' + JSON.stringify(code).replace(/</g, '\\u003c') + ');<\/script></body></html>';
   }
   if (lang === 'html') {
     // Catch JavaScript errors in the page and show them in red (kept on the first line so line numbers still match).
@@ -1364,7 +1397,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', java: 'Java', gradle: 'Gradle', yaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2566,7 +2599,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2592,6 +2625,12 @@ const STARTER = {
   "go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tname := \"Phantom Client\"\n\tfmt.Println(\"Hello,\", name)\n}\n",
   "luau": "local name: string = \"Phantom Client\"\nlocal coins = 10\ncoins += 5\nprint(`Hello, {name}! You have {coins} coins.`)\n",
   "gdscript": "extends Node\n\nvar coins = 10\n\nfunc _ready():\n\tvar name = \"Phantom Client\"\n\tprint(\"Hello, \", name, \"!\")\n\tcoins += 5\n\tprint(\"Coins: \", coins)\n",
+  "bash": "#!/bin/bash\nname=\"Phantom Client\"\necho \"Hello, $name!\"\nfor i in 1 2 3; do\n  echo \"Round $i\"\ndone\n",
+  "git": "git init\necho \"# Phantom Client's project\" > README.md\ngit add README.md\ngit commit -m \"First commit\"\ngit log --oneline\n",
+  "regex": "/\\b[A-Z]\\w+/\n",
+  "json": "{\n  \"name\": \"Phantom Client\",\n  \"level\": 5,\n  \"games\": [\"Brickfist\", \"PhantomVM\"],\n  \"online\": true\n}\n",
+  "yaml": "name: Phantom Client\nlevel: 5\ngames:\n  - Brickfist\n  - PhantomVM\nonline: true\n",
+  "md": "# Phantom Client's Games\n\nI make **browser games** and *apps*.\n\n## Favourites\n\n- Brickfist\n- PhantomVM\n\n[My site](https://example.com)\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

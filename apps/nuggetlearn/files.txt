@@ -7,6 +7,8 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+data.js
+shell.js
 langs4.js
 langs3.js
 psgame.js
@@ -45,3 +47,9 @@ lessons/dart.txt
 lessons/go.txt
 lessons/luau.txt
 lessons/gdscript.txt
+lessons/bash.txt
+lessons/git.txt
+lessons/regex.txt
+lessons/json.txt
+lessons/yaml.txt
+lessons/md.txt

@@ -1,0 +1,394 @@
+@@course
+id: git
+name: Git
+lang: git
+icon: ⎇
+color: #F05032
+blurb: Save versions of your code, branch, merge and share on GitHub.
+about: **Git** saves snapshots of your project so you can go back in time, try ideas on **branches**, and work with others (it's what GitHub is built on). This app has a pretend computer with a `project` folder and a real-acting Git: init, add, commit, log, diff, branch, switch, merge (even conflicts!), restore, remote and push. You make files with `echo "text" > file`.
+
+@@unit Saving snapshots
+@@review
+What does git add do?
+* Puts changes in the staging area, ready to commit
+- Saves a commit
+- Uploads to GitHub
+
+What does a commit need?
+* A message, like -m "Add homepage"
+- A branch name
+- A password
+
+What does git status show?
+* What changed and what's staged
+- The commit history
+- Your GitHub profile
+
+
+@@lesson Start a repository
+`git init` turns the folder into a **repository** (a project Git tracks). Then `git status` tells you what Git sees.
+@@ex
+git init
+echo "# My Game" > README.md
+git status
+@@task
+Run `git init`, make a file `hello.txt` containing `hi`, and run `git status`.
+@@sol
+git init
+echo "hi" > hello.txt
+git status
+@@code
+git init ;; Start with git init.
+git status ;; Finish with git status.
+
+@@lesson Add and commit
+Saving is 2 steps:
+1. `git add file` puts it in the **staging area** (the "ready to save" box)
+2. `git commit -m "message"` saves a **snapshot** with a message
+
+The message should say what changed, like `"Add title screen"`.
+@@ex
+git init
+echo "print('hi')" > game.py
+git add game.py
+git commit -m "Add game"
+git status
+@@task
+Init a repo, make `index.html` containing `<h1>Hi</h1>`, add it, and commit it with the message `Add homepage`.
+@@sol
+git init
+echo "<h1>Hi</h1>" > index.html
+git add index.html
+git commit -m "Add homepage"
+@@code
+git add ;; Stage it with git add.
+git commit -m ;; Commit with git commit -m "..."
+
+@@lesson History with log
+`git log` shows every commit, newest first. `git log --oneline` shows one line each. Each commit gets an **ID** (a hash) like `3f2a9c1`.
+@@ex
+git init
+echo "v1" > game.txt
+git add game.txt
+git commit -m "First version"
+echo "v2" > game.txt
+git add game.txt
+git commit -m "Second version"
+git log --oneline
+@@task
+Make 3 commits on `notes.txt`: write `a` and commit `Note A`, then write `b` and commit `Note B`, then write `c` and commit `Note C`. Then show `git log --oneline`.
+@@sol
+git init
+echo "a" > notes.txt
+git add notes.txt
+git commit -m "Note A"
+echo "b" > notes.txt
+git add notes.txt
+git commit -m "Note B"
+echo "c" > notes.txt
+git add notes.txt
+git commit -m "Note C"
+git log --oneline
+@@code
+--oneline ;; Use git log --oneline
+
+@@lesson Adding many files
+- `git add .` stages everything in the folder
+- `git commit -am "msg"` stages **changed** files you already track and commits in one go (not new files)
+- `git status -s` gives a short status: `A` added, `M` modified, `??` untracked
+@@ex
+git init
+echo "x" > a.txt
+echo "y" > b.txt
+git status -s
+git add .
+git commit -m "Add a and b"
+echo "x2" > a.txt
+git status -s
+git commit -am "Update a"
+git log --oneline
+@@task
+Init, make `one.txt`, `two.txt` and `three.txt` (any text), stage them all with `git add .` and commit with `Add three files`. Then show `git status -s` (it'll be empty) and `git log --oneline`.
+@@sol
+git init
+echo "1" > one.txt
+echo "2" > two.txt
+echo "3" > three.txt
+git add .
+git commit -m "Add three files"
+git status -s
+git log --oneline
+@@code
+git add \. ;; Use git add .
+
+@@unit Changes and undo
+@@review
+What does git diff show?
+* The exact lines you changed (not staged yet)
+- The list of commits
+- Which branch you're on
+
+What does git restore file.txt do?
+* Throws away changes you haven't staged
+- Deletes the file
+- Makes a commit
+
+What is .gitignore for?
+* Listing files Git should not track
+- Hiding commits
+- Ignoring errors
+
+
+@@lesson See changes with diff
+`git diff` shows what you changed since the last add: `-` lines were removed, `+` lines were added. `git diff --staged` shows what's staged.
+@@ex
+git init
+echo "apple" > list.txt
+echo "pear" >> list.txt
+git add list.txt
+git commit -m "Shopping list"
+echo "apple" > list.txt
+echo "kiwi" >> list.txt
+git diff
+@@task
+Commit `hello.txt` containing `hello`, then change it to `hello world` and run `git diff`.
+@@sol
+git init
+echo "hello" > hello.txt
+git add hello.txt
+git commit -m "Add hello"
+echo "hello world" > hello.txt
+git diff
+@@code
+git diff ;; Use git diff.
+
+@@lesson Undo with restore
+- `git restore file` throws away changes you haven't staged (back to the last saved version)
+- `git restore --staged file` takes a file out of the staging area (your change stays)
+@@ex
+git init
+echo "good" > code.txt
+git add code.txt
+git commit -m "Good code"
+echo "oops, broken" > code.txt
+cat code.txt
+git restore code.txt
+cat code.txt
+@@task
+Commit `score.txt` containing `100`. Change it to `0`, then use `git restore` to get `100` back, and `cat score.txt`.
+@@sol
+git init
+echo "100" > score.txt
+git add score.txt
+git commit -m "Save score"
+echo "0" > score.txt
+git restore score.txt
+cat score.txt
+@@code
+git restore ;; Use git restore.
+
+@@lesson .gitignore
+Some files shouldn't be saved (passwords, big build folders). List them in a file called `.gitignore` and Git skips them. `*.log` means every file ending in `.log`.
+@@ex
+git init
+echo "secret123" > password.txt
+echo "error" > debug.log
+echo "code" > app.js
+echo "password.txt" > .gitignore
+echo "*.log" >> .gitignore
+git status
+@@task
+Init, make `game.js` and `notes.tmp`. Make a `.gitignore` containing `*.tmp`, then `git add .`, commit `Add game`, and run `git status`.
+@@sol
+git init
+echo "game" > game.js
+echo "temp" > notes.tmp
+echo "*.tmp" > .gitignore
+git add .
+git commit -m "Add game"
+git status
+@@code
+\.gitignore ;; Make a .gitignore file.
+
+@@unit Branches and sharing
+@@review
+What is a branch?
+* A separate line of work you can switch to
+- A backup copy on GitHub
+- A kind of commit message
+
+What does git switch -c feature do?
+* Makes a new branch called feature and moves to it
+- Deletes feature
+- Merges feature
+
+What's a merge conflict?
+* Both branches changed the same lines, so Git needs you to choose
+- A broken repository
+- Two branches with the same name
+
+
+@@lesson Branches
+A **branch** lets you try something without touching the main code.
+- `git branch` lists branches (`*` is the one you're on)
+- `git switch -c name` makes a new branch and moves to it
+- `git switch main` goes back
+@@ex
+git init
+echo "v1" > game.txt
+git add game.txt
+git commit -m "Start"
+git switch -c powerups
+echo "jetpack" > powerup.txt
+git add powerup.txt
+git commit -m "Add jetpack"
+git branch
+git switch main
+ls
+@@task
+Commit `app.txt`, then make a branch `dark-mode`, add a file `theme.txt` there and commit it with `Add dark theme`. Switch back to `main` and run `git branch` and `ls`.
+@@sol
+git init
+echo "app" > app.txt
+git add app.txt
+git commit -m "First commit"
+git switch -c dark-mode
+echo "dark" > theme.txt
+git add theme.txt
+git commit -m "Add dark theme"
+git switch main
+git branch
+ls
+@@code
+git switch -c ;; Make the branch with git switch -c
+
+@@lesson Merging
+When a branch is ready, go to `main` and `git merge branchname`. If main hasn't changed, it's a **fast-forward** (main just moves up).
+@@ex
+git init
+echo "v1" > game.txt
+git add game.txt
+git commit -m "Start"
+git switch -c sounds
+echo "boom" > sounds.txt
+git add sounds.txt
+git commit -m "Add sounds"
+git switch main
+git merge sounds
+git log --oneline
+@@task
+Commit `index.html`, branch to `about`, add `about.html` and commit `Add about page`. Switch to main, merge `about`, then show `git log --oneline`.
+@@sol
+git init
+echo "home" > index.html
+git add index.html
+git commit -m "Add homepage"
+git switch -c about
+echo "about me" > about.html
+git add about.html
+git commit -m "Add about page"
+git switch main
+git merge about
+git log --oneline
+@@code
+git merge ;; Merge with git merge.
+
+@@lesson Merge conflicts
+If both branches change the **same line**, Git can't choose, so it marks the file:
+```
+<<<<<<< HEAD
+your version
+=======
+their version
+>>>>>>> branch
+```
+Edit the file to the version you want, then `git add` and `git commit`.
+@@ex
+git init
+echo "blue" > color.txt
+git add color.txt
+git commit -m "Blue"
+git switch -c red
+echo "red" > color.txt
+git commit -am "Red"
+git switch main
+echo "green" > color.txt
+git commit -am "Green"
+git merge red
+cat color.txt
+echo "purple" > color.txt
+git add color.txt
+git commit -m "Merge red: pick purple"
+git log --oneline
+@@task
+Make the same conflict with `pet.txt` (start `cat`, branch `dog` changes it to `dog`, main changes it to `fish`). Merge `dog`, fix the file to `hamster`, then add, commit with `Pick hamster`, and `cat pet.txt`.
+@@sol
+git init
+echo "cat" > pet.txt
+git add pet.txt
+git commit -m "Cat"
+git switch -c dog
+echo "dog" > pet.txt
+git commit -am "Dog"
+git switch main
+echo "fish" > pet.txt
+git commit -am "Fish"
+git merge dog
+echo "hamster" > pet.txt
+git add pet.txt
+git commit -m "Pick hamster"
+cat pet.txt
+@@code
+git merge dog ;; Merge the dog branch.
+
+@@lesson Remotes and push
+A **remote** is a copy of the repo online, like on GitHub. Connect one once with `git remote add origin URL`, then `git push -u origin main` uploads your commits. After that, just `git push`.
+
+(Here it's pretend: nothing really goes online.)
+@@ex
+git init
+echo "# Game" > README.md
+git add README.md
+git commit -m "First commit"
+git remote add origin https://github.com/you/game.git
+git push -u origin main
+echo "More" >> README.md
+git commit -am "Update readme"
+git status
+git push
+@@task
+Commit `site.html`, add the remote `origin` as `https://github.com/you/site.git`, and push with `git push -u origin main`. Then run `git status`.
+@@sol
+git init
+echo "site" > site.html
+git add site.html
+git commit -m "Add site"
+git remote add origin https://github.com/you/site.git
+git push -u origin main
+git status
+@@code
+git remote add origin ;; Add the remote.
+git push ;; Push with git push.
+
+@@lesson Project: a feature, start to finish
+This is how most real teams work: a **feature branch** for every change, then merge and push.
+@@task
+Init, commit `game.js` (`Start game`), add remote `origin` (`https://github.com/you/game.git`) and push `main` with `-u`. Make branch `score`, add `score.js` and commit `Add score`. Switch to main, merge `score`, delete the branch with `git branch -d score`, push, then show `git log --oneline`.
+@@sol
+git init
+echo "game" > game.js
+git add game.js
+git commit -m "Start game"
+git remote add origin https://github.com/you/game.git
+git push -u origin main
+git switch -c score
+echo "score = 0" > score.js
+git add score.js
+git commit -m "Add score"
+git switch main
+git merge score
+git branch -d score
+git push
+git log --oneline
+@@code
+git branch -d score ;; Delete the branch with git branch -d score

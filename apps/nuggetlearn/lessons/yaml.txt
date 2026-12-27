@@ -1,0 +1,253 @@
+@@course
+id: yaml
+name: YAML
+lang: yaml
+icon: Y:
+color: #CB171E
+blurb: Easy-to-read settings files for apps, games and GitHub.
+about: **YAML** is a way to write data that's easy for people to read. It's used for settings and config files everywhere: GitHub Actions, Docker, Minecraft server plugins, game mods. Instead of brackets, YAML uses **indentation** (spaces). Press Run to check your YAML and see the data it makes (shown as JSON). Lessons check that your data matches the task.
+
+@@unit The basics
+@@review
+What separates a key from its value?
+* A colon and a space, like  name: Ava
+- An equals sign
+- A comma
+
+What do you indent YAML with?
+* Spaces (never tabs)
+- Tabs
+- Brackets
+
+How do you start a list item?
+* With "- "
+- With a number
+- With [ ]
+
+
+@@lesson Keys and values
+Each line is `key: value`. You need a **space after the colon**. Text usually doesn't need quotes.
+@@ex
+name: Ava
+level: 3
+city: Singapore
+@@task
+Write `game` as `Snake` and `players` as `2`.
+@@sol
+game: Snake
+players: 2
+
+@@lesson Value types
+- text: `Ava` (or `"Ava"` if it has special characters like `:` or `#`)
+- numbers: `42`, `3.5`
+- `true` / `false`
+- `null` (or `~`) for nothing
+- `#` starts a comment
+@@ex
+# A player
+name: Ava
+age: 12
+height: 1.52
+online: true
+nickname: null
+motto: "Win: always"
+@@task
+Write a player: `name` `Kai`, `hp` `100`, `speed` `2.5`, `alive` `true`, `team` `null`.
+@@sol
+name: Kai
+hp: 100
+speed: 2.5
+alive: true
+team: null
+
+@@lesson Lists
+A list is lines starting with `- ` under a key. There's a short form too: `[a, b, c]`.
+@@ex
+pets:
+  - cat
+  - dog
+  - bird
+scores: [55, 72, 90]
+@@task
+Write `colors` as a list of `red`, `green`, `blue` (one per line), and `lucky` as `[7, 13]`.
+@@sol
+colors:
+  - red
+  - green
+  - blue
+lucky: [7, 13]
+
+@@lesson Indentation matters
+Things inside something else are **indented** with spaces (usually 2). Every item at the same level must line up exactly. Tabs aren't allowed!
+
+Run this broken example to see the error.
+@@ex
+player:
+  name: Ava
+   level: 3
+@@task
+Fix this YAML: the keys inside `settings` don't line up.
+@@start
+settings:
+  volume: 80
+    music: true
+  theme: dark
+@@sol
+settings:
+  volume: 80
+  music: true
+  theme: dark
+
+@@unit Nesting
+@@review
+How do you put a map inside a map?
+* Indent its keys under the parent key
+- Use { } only
+- You can't
+
+How do you write a list of objects?
+* "- name: Ava" with the other keys lined up under name
+- [name, Ava]
+- A comma list
+
+What does | do after a key?
+* Keeps the following lines as multi-line text
+- Makes a list
+- Starts a comment
+
+
+@@lesson Maps inside maps
+Indent keys under a parent key to group them. Each level is 2 more spaces.
+@@ex
+game:
+  title: Brickfist
+  settings:
+    volume: 80
+    music: true
+@@task
+Write a `server` with `name` `Pixel SMP` and a `limits` map inside it with `players` `20` and `memory` `4G`.
+@@sol
+server:
+  name: Pixel SMP
+  limits:
+    players: 20
+    memory: 4G
+
+@@lesson Lists of maps
+Start each item with `- ` and line the other keys up underneath the first one.
+@@ex
+players:
+  - name: Ava
+    score: 40
+  - name: Kai
+    score: 75
+@@task
+Write `leaderboard` with 3 players: `Ava` 40, `Kai` 75, `Zed` 60 (each with `name` and `score`).
+@@sol
+leaderboard:
+  - name: Ava
+    score: 40
+  - name: Kai
+    score: 75
+  - name: Zed
+    score: 60
+
+@@lesson Multi-line text
+After a key, `|` keeps the next indented lines exactly as they are (new lines included). `>` joins them into one line.
+@@ex
+poem: |
+  Roses are red
+  YAML is neat
+summary: >
+  This is all
+  one line.
+@@task
+Write `rules` using `|` with these 3 lines: `No griefing`, `Be kind`, `Have fun`.
+@@sol
+rules: |
+  No griefing
+  Be kind
+  Have fun
+
+@@unit YAML in real life
+@@review
+What does GitHub Actions use YAML for?
+* Describing workflows: when to run and what steps to do
+- Storing your code
+- Making web pages
+
+In a workflow, what does "on: push" mean?
+* Run when someone pushes commits
+- Run every hour
+- Never run
+
+What's the same between YAML and JSON?
+* They can hold the same data (maps, lists, text, numbers)
+- They look exactly the same
+- Both need brackets
+
+
+@@lesson A Minecraft plugin config
+Lots of game servers and mods are set up with YAML files like this one.
+@@ex
+server-name: Pixel SMP
+max-players: 20
+pvp: false
+spawn:
+  world: overworld
+  x: 0
+  y: 64
+  z: 0
+welcome-messages:
+  - Welcome to the server!
+  - Type /help to start
+@@task
+Write a config with `prefix` `"[Pixel]"` (quotes needed because of the brackets), `cooldown` `5`, `enabled` `true`, and `blocked-words` as a list with `spam` and `scam`.
+@@sol
+prefix: "[Pixel]"
+cooldown: 5
+enabled: true
+blocked-words:
+  - spam
+  - scam
+
+@@lesson GitHub Actions
+A **workflow** file tells GitHub to run jobs, like building your app every time you push. This is the shape of the one that builds the APKs for this app!
+@@ex
+name: Build
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Say hi
+        run: echo "Building!"
+@@task
+Write a workflow: `name` `Test`, `on` `[push]`, and `jobs` with a `test` job that has `runs-on` `ubuntu-latest` and `steps` with one item: `name` `Run tests` and `run` `npm test`.
+@@sol
+name: Test
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run tests
+        run: npm test
+
+@@lesson Project: a game mod
+Put it all together into a mod file with nested maps, lists, lists of maps and a multi-line description.
+@@task
+Write: `mod` `Super Jump`, `version` `1.2`, `author` `Ava`, `description` using `|` with lines `Jump higher.` and `Fall slower.`, and `abilities` as a list of 2 maps: `name` `double-jump` with `cost` `10`, and `name` `glide` with `cost` `25`.
+@@sol
+mod: Super Jump
+version: 1.2
+author: Ava
+description: |
+  Jump higher.
+  Fall slower.
+abilities:
+  - name: double-jump
+    cost: 10
+  - name: glide
+    cost: 25

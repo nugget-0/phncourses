@@ -1,0 +1,325 @@
+@@course
+id: md
+name: Markdown
+lang: md
+icon: M↓
+color: #5A6B7B
+blurb: Format text with simple symbols: READMEs, notes and chats.
+about: **Markdown** turns plain text into nicely formatted pages using a few simple symbols: `#` for headings, `**` for bold, `-` for lists. GitHub READMEs, Discord messages, notes apps and docs all use it. Press Run to see your Markdown turned into a page. Lessons check the page it makes.
+
+@@unit Text
+@@review
+How do you make a big heading?
+* # Heading
+- **Heading**
+- <Heading>
+
+How do you make text bold?
+* **bold**
+- *bold*
+- _bold_
+
+How do you start a new paragraph?
+* Leave a blank line
+- Press Enter once
+- Type <p>
+
+
+@@lesson Headings
+Start a line with `#` and a space to make a heading. More `#`s make smaller headings: `##`, `###`, up to six.
+@@ex
+# My Game
+## How to play
+### Controls
+@@task
+Make a big heading `Phantom Client` and a smaller `##` heading `Features` under it.
+@@sol
+# Phantom Client
+## Features
+@@check
+const h1 = doc.querySelector('h1'), h2 = doc.querySelector('h2');
+if (!h1) return 'Start a line with "# " for a big heading.';
+if (h1.textContent.trim() !== 'Phantom Client') return 'Your # heading should say: Phantom Client';
+if (!h2 || h2.textContent.trim() !== 'Features') return 'Add "## Features" on its own line.';
+return true;
+
+@@lesson Paragraphs
+Plain lines become paragraphs. Leave a **blank line** between paragraphs. Lines right next to each other join into one paragraph.
+@@ex
+This is the first paragraph.
+It keeps going on this line.
+
+This is the second paragraph.
+@@task
+Write a heading `About`, then 2 separate paragraphs: `I make games.` and `I also make apps.`
+@@sol
+# About
+
+I make games.
+
+I also make apps.
+@@check
+const ps = [...doc.querySelectorAll('p')].map(p => p.textContent.trim());
+if (!doc.querySelector('h1')) return 'Start with "# About".';
+if (ps.length < 2) return 'Leave a blank line between the two sentences to make 2 paragraphs.';
+if (ps[0] !== 'I make games.' || ps[1] !== 'I also make apps.') return 'Paragraphs should be: I make games. / I also make apps.';
+return true;
+
+@@lesson Bold and italic
+- `**bold**` makes **bold**
+- `*italic*` makes *italic*
+- `~~strike~~` crosses it out
+@@ex
+This is **really** important and *kind of* fun. ~~Boring~~ not boring.
+@@task
+Write one line: `Never` in bold, then ` give up, ` then `ever` in italic. Like: **Never** give up, *ever*
+@@sol
+**Never** give up, *ever*
+@@check
+const b = doc.querySelector('strong'), i = doc.querySelector('em');
+if (!b || b.textContent.trim() !== 'Never') return 'Make Never bold with **Never**';
+if (!i || i.textContent.trim() !== 'ever') return 'Make ever italic with *ever*';
+return true;
+
+@@lesson Code
+Wrap code in backticks: `` `print("hi")` `` shows it in a code font. For several lines, put three backticks on the line before and after.
+@@ex
+Run `npm start` to begin.
+
+```
+let x = 5;
+console.log(x);
+```
+@@task
+Write `Type ` then `ls` as inline code, then a code block with `cd games` and `ls` on two lines.
+@@sol
+Type `ls`
+
+```
+cd games
+ls
+```
+@@check
+const c = doc.querySelector('p code'), pre = doc.querySelector('pre');
+if (!c || c.textContent.trim() !== 'ls') return 'Put ls in backticks: `ls`';
+if (!pre) return 'Add a code block with ``` on the lines before and after.';
+if (!/cd games/.test(pre.textContent) || !/\bls\b/.test(pre.textContent)) return 'The code block should have cd games and ls.';
+return true;
+
+@@lesson Quotes and lines
+- Start a line with `>` for a quote block
+- `---` on its own line makes a dividing line
+@@ex
+> The best way to learn is to build.
+
+---
+
+That's a quote above.
+@@task
+Make a quote `Practice every day.`, then a `---` line, then a paragraph `Good luck!`
+@@sol
+> Practice every day.
+
+---
+
+Good luck!
+@@check
+const q = doc.querySelector('blockquote');
+if (!q || q.textContent.trim() !== 'Practice every day.') return 'Make a quote with "> Practice every day."';
+if (!doc.querySelector('hr')) return 'Add a --- line.';
+const p = [...doc.querySelectorAll('p')].find(p => p.textContent.trim() === 'Good luck!' && !p.closest('blockquote'));
+if (!p) return 'Add the paragraph: Good luck!';
+return true;
+
+@@unit Lists, links and pictures
+@@review
+How do you start a bullet list item?
+* - item
+- # item
+- > item
+
+How do you make a link?
+* [text](https://site.com)
+- (text)[https://site.com]
+- <link text>
+
+What's the difference between an image and a link?
+* An image starts with !
+- Images use { }
+- There's none
+
+
+@@lesson Lists
+- `- ` (or `* `) starts a bullet point
+- `1. ` starts a numbered list
+- Indent with 2 spaces to put a list inside a list
+@@ex
+Shopping:
+- milk
+- eggs
+  - brown ones
+
+Steps:
+1. Open the app
+2. Pick a course
+@@task
+Make a bullet list with `sword`, `shield`, `potion`, then a numbered list with `Spawn` and `Win`.
+@@sol
+- sword
+- shield
+- potion
+
+1. Spawn
+2. Win
+@@check
+const ul = doc.querySelector('ul'), ol = doc.querySelector('ol');
+if (!ul) return 'Make a bullet list with "- " in front of each item.';
+const u = [...ul.children].map(li => li.textContent.trim());
+if (u.join() !== 'sword,shield,potion') return 'Bullet list should be: sword, shield, potion';
+if (!ol) return 'Make a numbered list with "1. " and "2. "';
+const o = [...ol.children].map(li => li.textContent.trim());
+if (o.join() !== 'Spawn,Win') return 'Numbered list should be: Spawn, Win';
+return true;
+
+@@lesson Task lists
+`- [ ]` makes an empty checkbox and `- [x]` a ticked one. GitHub uses these for to-do lists.
+@@ex
+## To do
+- [x] Make the player
+- [ ] Add enemies
+- [ ] Add sound
+@@task
+Make a to-do list: `Learn Markdown` ticked, `Write a README` not ticked.
+@@sol
+- [x] Learn Markdown
+- [ ] Write a README
+@@check
+const boxes = [...doc.querySelectorAll('li input[type=checkbox]')];
+if (boxes.length < 2) return 'Use "- [x] " and "- [ ] " to make checkboxes.';
+const items = boxes.map(b => [b.parentElement.textContent.trim(), b.checked]);
+if (items[0][0] !== 'Learn Markdown' || !items[0][1]) return 'First item: - [x] Learn Markdown';
+if (items[1][0] !== 'Write a README' || items[1][1]) return 'Second item: - [ ] Write a README';
+return true;
+
+@@lesson Links
+`[text](address)` makes a link. The text goes in `[ ]`, the address in `( )`.
+@@ex
+Play my game at [Nugget Games](https://example.com)!
+@@task
+Make a link that says `Visit` and goes to `https://example.com`.
+@@sol
+[Visit](https://example.com)
+@@check
+const a = doc.querySelector('a');
+if (!a) return 'Make a link with [Visit](https://example.com)';
+if (a.textContent.trim() !== 'Visit') return 'The link text should be: Visit';
+if ((a.getAttribute('href') || '') !== 'https://example.com') return 'The address should be https://example.com';
+return true;
+
+@@lesson Pictures
+Same as a link but with `!` in front: `![description](address)`. The description is shown if the picture can't load and is read out for blind users.
+@@ex
+![A small logo](https://picsum.photos/120/80)
+@@task
+Add a picture of `https://picsum.photos/200` with the description `A random photo`.
+@@sol
+![A random photo](https://picsum.photos/200)
+@@check
+const img = doc.querySelector('img');
+if (!img) return 'Add a picture with ![A random photo](https://picsum.photos/200)';
+if ((img.getAttribute('alt') || '').trim() !== 'A random photo') return 'The description should be: A random photo';
+if (!(img.getAttribute('src') || '').includes('picsum.photos/200')) return 'The address should be https://picsum.photos/200';
+return true;
+
+@@unit Real Markdown
+@@review
+How do you make a table column header row?
+* | A | B | then a line like |---|---|
+- [table]
+- # A # B
+
+What file is a project's front page on GitHub?
+* README.md
+- index.txt
+- main.md
+
+Where else is Markdown used?
+* Discord, notes apps, docs and GitHub
+- Only GitHub
+- Only in this app
+
+
+@@lesson Tables
+Use `|` to split columns. The second line `|---|---|` separates the header from the rows.
+@@ex
+| Game | Players |
+|------|---------|
+| Snake | 1 |
+| Racer | 4 |
+@@task
+Make a table with headers `Name` and `Score`, and 2 rows: `Ava` `40`, `Kai` `75`.
+@@sol
+| Name | Score |
+|------|-------|
+| Ava | 40 |
+| Kai | 75 |
+@@check
+const t = doc.querySelector('table');
+if (!t) return 'Make a table with | and a |---|---| line under the headers.';
+const th = [...t.querySelectorAll('th')].map(x => x.textContent.trim());
+if (th.join() !== 'Name,Score') return 'Headers should be: Name, Score';
+const rows = [...t.querySelectorAll('tbody tr')].map(r => [...r.children].map(x => x.textContent.trim()).join());
+if (rows.join('|') !== 'Ava,40|Kai,75') return 'Rows should be: Ava 40, then Kai 75';
+return true;
+
+@@lesson Mixing it up
+Formatting works inside lists, tables and quotes too: a bold word in a bullet, a link in a quote.
+@@ex
+- **Fast**: runs at 60 fps
+- *Free*: see [the site](https://example.com)
+
+> Made with `three.js`
+@@task
+Make a bullet list with 2 items: `**Jump**: Space` and `**Run**: Shift` (the first word bold in each).
+@@sol
+- **Jump**: Space
+- **Run**: Shift
+@@check
+const li = [...doc.querySelectorAll('ul > li')];
+if (li.length < 2) return 'Make a bullet list with 2 items.';
+const b = li.map(l => (l.querySelector('strong') || {}).textContent);
+if (b[0] !== 'Jump' || b[1] !== 'Run') return 'Make Jump and Run bold with **Jump** and **Run**.';
+if (!/Space/.test(li[0].textContent) || !/Shift/.test(li[1].textContent)) return 'Items should be: **Jump**: Space and **Run**: Shift';
+return true;
+
+@@lesson Project: a README
+Every GitHub repo has a **README.md** that shows on its front page. Put it all together to write one!
+@@task
+Write a README with:
+- a `#` heading `Nugget Dash`
+- a paragraph with `Nugget Dash` in bold somewhere in it
+- a `##` heading `Controls` with a bullet list of at least 2 items
+- a `##` heading `Play` with a link to `https://example.com`
+@@sol
+# Nugget Dash
+
+**Nugget Dash** is a jumping game.
+
+## Controls
+- Space: jump
+- Esc: pause
+
+## Play
+[Play it here](https://example.com)
+@@check
+const h1 = doc.querySelector('h1');
+if (!h1 || h1.textContent.trim() !== 'Nugget Dash') return 'Start with "# Nugget Dash".';
+if (![...doc.querySelectorAll('p strong')].some(s => s.textContent.trim() === 'Nugget Dash')) return 'Add a paragraph with **Nugget Dash** in bold.';
+const h2 = [...doc.querySelectorAll('h2')].map(h => h.textContent.trim());
+if (!h2.includes('Controls')) return 'Add a "## Controls" heading.';
+if (!h2.includes('Play')) return 'Add a "## Play" heading.';
+const ul = doc.querySelector('ul');
+if (!ul || ul.children.length < 2) return 'Add a bullet list with at least 2 controls.';
+const a = doc.querySelector('a');
+if (!a || a.getAttribute('href') !== 'https://example.com') return 'Add a link to https://example.com';
+return true;

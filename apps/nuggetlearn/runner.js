@@ -304,6 +304,14 @@
       res3.err = G.Langs3.fixError(job.lang, res3.err);
       return res3;
     }
+    case 'bash': case 'git': {
+      await load('shell.js');
+      return G.Shell.run(code, stdin, { git: job.lang === 'git' });
+    }
+    case 'regex': case 'json': case 'yaml': {
+      await load('data.js');
+      return job.lang === 'regex' ? G.Data.regex(code, stdin) : G.Data[job.lang](code);
+    }
     case 'luau': {
       await load('langs4.js');
       var lu = G.Luau.toLua(code);

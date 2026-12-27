@@ -27,6 +27,12 @@ dart
 go
 luau
 gdscript
+bash
+git
+regex
+json
+yaml
+md
 whitespace
 esp32
 puzzles
