@@ -1,0 +1,471 @@
+@@course
+id: prolog
+name: Prolog
+lang: prolog
+icon: PL
+color: #B45309
+blurb: You describe facts and rules, and Prolog works out the answers.
+about: **Prolog** ("PROgramming in LOGic", 1972) works completely differently from other languages: instead of telling the computer *what to do*, you tell it **what is true** — facts and rules — and then ask questions. Prolog searches for every answer by itself, going back and trying again when something fails (that's called **backtracking**). It's used in AI, language processing and puzzle solving. Names starting with a lowercase letter are things (atoms), names starting with a Capital are **variables**, and every clause ends with a full stop. This course works like **SWI-Prolog**: the line `:- initialization(main).` runs `main` when the program loads.
+
+@@unit Facts and rules
+@@review
+Which of these is a variable in Prolog?
+* Name
+- name
+- 'name'
+
+What ends every clause?
+* A full stop .
+- A semicolon ;
+- A new line
+
+What does :- mean in a rule?
+* "if"
+- "equals"
+- "print"
+
+@@lesson Hello, Prolog
+`main :- ...` defines what `main` does; the goals after `:-` are run in order, separated by commas, and the clause ends with a full stop. `writeln` prints a value and a new line, `write` prints without one, `nl` is a new line. Text in 'single quotes' is an atom (a name). Comments start with `%`.
+@@ex
+% My first Prolog program
+:- initialization(main).
+
+main :-
+    writeln('Hello, Nugget!'),
+    write('Prolog is from '),
+    write(1972),
+    nl.
+@@task
+Print `Ready.` and then `Logic is fun` on the next line.
+@@sol
+:- initialization(main).
+
+main :-
+    writeln('Ready.'),
+    writeln('Logic is fun').
+@@code
+writeln|write ;; Use writeln to print.
+main\s*:- ;; Define main.
+
+@@lesson Facts
+A **fact** states something that is true: `likes(ava, pizza).` Then you can ask questions. `forall(Goal, Action)` does the action for every answer Prolog finds. A capital-letter name like `Who` is a **variable** that Prolog fills in.
+@@ex
+:- initialization(main).
+
+likes(ava, pizza).
+likes(ben, tacos).
+likes(cy, pizza).
+
+main :-
+    ( likes(ava, pizza) -> writeln(yes) ; writeln(no) ),
+    forall(likes(Who, pizza), writeln(Who)),
+    forall(likes(ben, Food), writeln(Food)).
+@@task
+Add facts `pet(rex, dog).`, `pet(tom, cat).` and `pet(fido, dog).`. In `main`, print the name of every dog, one per line.
+@@sol
+:- initialization(main).
+
+pet(rex, dog).
+pet(tom, cat).
+pet(fido, dog).
+
+main :-
+    forall(pet(Name, dog), writeln(Name)).
+@@code
+pet\(rex,\s*dog\) ;; Add the fact pet(rex, dog).
+forall ;; Use forall to print every answer.
+
+@@lesson Rules
+A **rule** says something is true *if* other things are true: `grandparent(X, Z) :- parent(X, Y), parent(Y, Z).` reads "X is a grandparent of Z if X is a parent of some Y, and Y is a parent of Z." The comma means **and**.
+@@ex
+:- initialization(main).
+
+parent(tom, bob).
+parent(bob, ann).
+parent(bob, pat).
+
+grandparent(X, Z) :- parent(X, Y), parent(Y, Z).
+
+main :-
+    forall(grandparent(tom, G), writeln(G)).
+@@task
+With the same `parent` facts, write a rule `sibling(A, B)` (A and B have the same parent and are different: `A \= B`). Print every sibling of `ann`.
+@@sol
+:- initialization(main).
+
+parent(tom, bob).
+parent(bob, ann).
+parent(bob, pat).
+
+sibling(A, B) :- parent(P, A), parent(P, B), A \= B.
+
+main :-
+    forall(sibling(ann, S), writeln(S)).
+@@code
+sibling\(\w+,\s*\w+\)\s*:- ;; Write the sibling rule with :-.
+
+@@lesson format
+`format("text", [Args])` prints text with gaps:
+- `~w` writes the next argument
+- `~a` writes an atom
+- `~d` writes a whole number
+- `~2f` writes a decimal with 2 places
+- `~n` is a new line
+
+Text in "double quotes" is a string.
+@@ex
+:- initialization(main).
+
+score(ava, 42).
+score(ben, 17).
+
+main :-
+    format("Hello, ~w!~n", [nugget]),
+    forall(score(Name, S), format("~w has ~d points~n", [Name, S])),
+    format("Pi is about ~2f~n", [3.14159]).
+@@task
+Add the facts `city(paris, france).` and `city(tokyo, japan).` Print `paris is in france` and `tokyo is in japan` using `format` and `forall`.
+@@sol
+:- initialization(main).
+
+city(paris, france).
+city(tokyo, japan).
+
+main :-
+    forall(city(C, Country), format("~w is in ~w~n", [C, Country])).
+@@code
+format ;; Use format.
+
+@@lesson Arithmetic with is
+`X = 1 + 2` does **not** add! It just makes X the term `1+2`. To calculate, use `is`: `X is 1 + 2`. Compare numbers with `=:=`, `=\=`, `<`, `>`, `=<` and `>=` (yes, `=<` not `<=`!).
+- `/` divides, `//` divides to a whole number, `mod` gives the leftover
+@@ex
+:- initialization(main).
+
+main :-
+    X = 1 + 2,
+    writeln(X),
+    Y is 1 + 2,
+    writeln(Y),
+    Z is 7 / 2, writeln(Z),
+    W is 17 // 5, writeln(W),
+    M is 17 mod 5, writeln(M),
+    ( 3 =< 5 -> writeln(smaller) ; writeln(bigger) ).
+@@task
+Write a rule `area(W, H, A)` that works out the area of a rectangle. In `main`, find the area of a 6 by 7 rectangle and print it.
+@@sol
+:- initialization(main).
+
+area(W, H, A) :- A is W * H.
+
+main :-
+    area(6, 7, A),
+    writeln(A).
+@@code
+\bis\b ;; Use is to calculate.
+
+@@unit Recursion and lists
+@@review
+What does [H|T] mean in a pattern?
+* H is the first item and T is the rest of the list
+- H and T are two lists
+- H divided by T
+
+What does findall(X, Goal, L) do?
+* Collects every answer for X into the list L
+- Finds the first answer only
+- Deletes all facts
+
+What does ! (cut) do?
+* Stops Prolog from trying other choices
+- Ends the program
+- Means "not"
+
+@@lesson Recursion
+A rule can use itself! Give a simple case first (where it stops), then the general case. Here `ancestor` keeps following `parent` links.
+@@ex
+:- initialization(main).
+
+parent(tom, bob).
+parent(bob, ann).
+parent(ann, kim).
+
+ancestor(X, Y) :- parent(X, Y).
+ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y).
+
+factorial(0, 1).
+factorial(N, F) :- N > 0, N1 is N - 1, factorial(N1, F1), F is N * F1.
+
+main :-
+    forall(ancestor(tom, A), writeln(A)),
+    factorial(5, F), writeln(F).
+@@task
+Write `countdown(N)` that prints N, N-1, ... down to 1 (one per line) and then `liftoff`. Call `countdown(3)` in main.
+@@sol
+:- initialization(main).
+
+countdown(0) :- writeln(liftoff).
+countdown(N) :- N > 0, writeln(N), N1 is N - 1, countdown(N1).
+
+main :- countdown(3).
+@@code
+countdown\(0\) ;; Write the stopping case countdown(0).
+countdown\(N1\) ;; Call countdown again with a smaller number.
+
+@@lesson Lists
+A list is `[a, b, c]`. The pattern `[H|T]` splits it into the first item (head) and the rest (tail). Built-in helpers: `length`, `member`, `append`, `reverse`, `nth1`, `sum_list`, `max_list`, `msort`.
+@@ex
+:- initialization(main).
+
+main :-
+    L = [7, 3, 9, 4],
+    L = [H|T],
+    writeln(H), writeln(T),
+    length(L, N), writeln(N),
+    ( member(9, L) -> writeln(found) ; writeln(missing) ),
+    append(L, [10, 11], L2), writeln(L2),
+    reverse(L, R), writeln(R),
+    sum_list(L, S), writeln(S),
+    msort(L, Sorted), writeln(Sorted).
+@@task
+For the list `[8, 2, 11, 5, 4]`, print its length, its biggest number (`max_list`) and the list sorted (`msort`), one per line.
+@@sol
+:- initialization(main).
+
+main :-
+    L = [8, 2, 11, 5, 4],
+    length(L, N), writeln(N),
+    max_list(L, M), writeln(M),
+    msort(L, S), writeln(S).
+@@code
+max_list ;; Use max_list.
+msort ;; Use msort.
+
+@@lesson Recursion on lists
+Most list rules have two clauses: one for the empty list `[]`, and one for `[H|T]` that handles H and calls itself on T.
+@@ex
+:- initialization(main).
+
+my_sum([], 0).
+my_sum([H|T], S) :- my_sum(T, S1), S is H + S1.
+
+double_all([], []).
+double_all([H|T], [D|DT]) :- D is H * 2, double_all(T, DT).
+
+main :-
+    my_sum([1, 2, 3, 4], S), writeln(S),
+    double_all([1, 2, 3], D), writeln(D).
+@@task
+Write `count([], 0).` and a second clause so that `count(L, N)` counts the items of a list (don't use `length`!). Print the count of `[a, b, c, d, e]`.
+@@sol
+:- initialization(main).
+
+count([], 0).
+count([_|T], N) :- count(T, N1), N is N1 + 1.
+
+main :-
+    count([a, b, c, d, e], N),
+    writeln(N).
+@@code
+count\(\[\],\s*0\) ;; Write the empty list case.
+\[_?\w*\|\w+\] ;; Use a [H|T] pattern.
+
+@@lesson Backtracking and findall
+When a goal has several answers, Prolog tries the first, and if something later fails it **backtracks** and tries the next. `findall(X, Goal, List)` collects all the answers into a list. `between(1, 10, X)` gives each number in turn.
+@@ex
+:- initialization(main).
+
+colour(red). colour(green). colour(blue).
+
+main :-
+    findall(C, colour(C), Cs), writeln(Cs),
+    findall(X, (between(1, 20, X), X mod 3 =:= 0), Threes), writeln(Threes),
+    findall(A-B, (member(A, [1, 2]), member(B, [x, y])), Pairs), writeln(Pairs),
+    findall(S, (member(N, [1, 2, 3, 4]), S is N * N), Squares), writeln(Squares).
+@@task
+Use `findall` and `between` to make a list of the even numbers from 1 to 15, and print it.
+@@sol
+:- initialization(main).
+
+main :-
+    findall(X, (between(1, 15, X), X mod 2 =:= 0), L),
+    writeln(L).
+@@code
+findall ;; Use findall.
+between ;; Use between to go through the numbers.
+
+@@lesson Cut and if-then-else
+- `( Cond -> Then ; Else )` is if-then-else
+- `\+ Goal` means "Goal can't be proved" (not)
+- `!` (cut) says "I've chosen this clause, don't try the others"
+@@ex
+:- initialization(main).
+
+grade(S, amazing) :- S >= 90, !.
+grade(S, passed) :- S >= 50, !.
+grade(_, try_again).
+
+main :-
+    grade(95, A), writeln(A),
+    grade(70, B), writeln(B),
+    grade(10, C), writeln(C),
+    X = 5,
+    ( X > 3 -> writeln(big) ; writeln(small) ),
+    ( \+ member(z, [a, b]) -> writeln('no z') ; true ).
+@@task
+Write `sign(N, S)` with cuts so that S is `positive`, `negative` or `zero`. Print the sign of `-4`, `0` and `7`, one per line.
+@@sol
+:- initialization(main).
+
+sign(N, positive) :- N > 0, !.
+sign(N, negative) :- N < 0, !.
+sign(_, zero).
+
+main :-
+    sign(-4, A), writeln(A),
+    sign(0, B), writeln(B),
+    sign(7, C), writeln(C).
+@@code
+! ;; Use a cut !.
+
+@@unit Atoms and data
+@@review
+How does read(X) expect its input?
+* As a Prolog term ending with a full stop, like 42.
+- As any text
+- As a number with no dot
+
+What does assertz(fact) do?
+* Adds a new fact while the program runs
+- Checks that a fact is true
+- Prints a fact
+
+What does atom_chars(cat, L) give?
+* L = [c,a,t]
+- L = 3
+- L = "cat"
+
+@@lesson Atoms and strings
+- `atom_length(A, N)` length of an atom
+- `upcase_atom(A, U)` capitals
+- `atom_chars(A, Chars)` splits into letters, and back the other way
+- `atom_concat(A, B, AB)` joins two atoms
+- `atom_number('42', N)` turns text into a number
+@@ex
+:- initialization(main).
+
+main :-
+    atom_length(nugget, N), writeln(N),
+    upcase_atom(nugget, U), writeln(U),
+    atom_chars(cat, Cs), writeln(Cs),
+    reverse(Cs, R), atom_chars(Back, R), writeln(Back),
+    atom_concat(hot, dog, HD), writeln(HD),
+    atom_number('42', X), Y is X + 1, writeln(Y).
+@@task
+Write `palindrome(W)` that is true when an atom reads the same backwards (tip: `atom_chars` and `reverse`). Print `yes` or `no` for `racecar`, then for `nugget`.
+@@sol
+:- initialization(main).
+
+palindrome(W) :- atom_chars(W, Cs), reverse(Cs, Cs).
+
+check(W) :- ( palindrome(W) -> writeln(yes) ; writeln(no) ).
+
+main :-
+    check(racecar),
+    check(nugget).
+@@code
+atom_chars ;; Use atom_chars.
+reverse ;; Use reverse.
+
+@@lesson Reading input
+`read(X)` reads one Prolog **term** from the input — it must end with a full stop, like `42.` or `ava.` Then you can use it like any other value.
+@@ex
+:- initialization(main).
+
+main :-
+    read(Name),
+    read(Age),
+    Later is Age + 10,
+    format("Hi ~w, in 10 years you will be ~w~n", [Name, Later]).
+@@stdin
+ava.
+12.
+@@task
+Read two numbers with `read` and print their sum.
+@@stdin
+15.
+27.
+@@sol
+:- initialization(main).
+
+main :-
+    read(A),
+    read(B),
+    S is A + B,
+    writeln(S).
+@@code
+read ;; Use read to get the input.
+
+@@lesson Changing facts
+Facts can be added and removed while the program runs with `assertz(Fact)` and `retract(Fact)`. Mark them with `:- dynamic name/arity.` first. This is how Prolog programs remember things, like a score.
+@@ex
+:- initialization(main).
+:- dynamic counter/1.
+
+counter(0).
+
+bump :- retract(counter(N)), N1 is N + 1, assertz(counter(N1)).
+
+main :-
+    bump, bump, bump,
+    counter(X),
+    format("Counter is ~w~n", [X]),
+    assertz(visited(paris)),
+    assertz(visited(rome)),
+    findall(P, visited(P), Ps),
+    writeln(Ps).
+@@task
+Start with `:- dynamic item/1.` and no items. Use `assertz` to add `apple`, `pear` and `kiwi` as `item(...)` facts, then use `findall` to print the list of items.
+@@sol
+:- initialization(main).
+:- dynamic item/1.
+
+main :-
+    assertz(item(apple)),
+    assertz(item(pear)),
+    assertz(item(kiwi)),
+    findall(I, item(I), L),
+    writeln(L).
+@@code
+assertz ;; Use assertz to add facts.
+dynamic ;; Mark item/1 as dynamic.
+
+@@lesson Solving puzzles
+Prolog shines at puzzles: describe what a solution looks like and let it search. **Generate and test**: produce possible answers (with `member`, `between` or `permutation`) and check them.
+@@ex
+:- initialization(main).
+
+% Find X and Y between 1 and 9 where X + Y = 10 and X * Y = 21
+solve(X, Y) :-
+    between(1, 9, X), between(1, 9, Y),
+    X + Y =:= 10, X * Y =:= 21, X < Y.
+
+% Three friends sit in a row: ava is not first, ben is left of cy
+seating(Row) :-
+    permutation([ava, ben, cy], Row),
+    Row = [First|_], First \= ava,
+    nth1(B, Row, ben), nth1(C, Row, cy), B < C.
+
+main :-
+    solve(X, Y), format("~w and ~w~n", [X, Y]),
+    forall(seating(R), writeln(R)).
+@@task
+Find every pair of numbers `A` and `B` from 1 to 6 (two dice) that add up to 7 with `A =< B`, and print each pair as `A-B`, one per line.
+@@sol
+:- initialization(main).
+
+main :-
+    forall((between(1, 6, A), between(1, 6, B), A + B =:= 7, A =< B),
+           writeln(A-B)).
+@@code
+between ;; Use between to generate the numbers.

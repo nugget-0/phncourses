@@ -150,7 +150,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -275,6 +275,10 @@ KW["basic"] = "PRINT INPUT LET IF THEN ELSE ELSEIF END FOR TO STEP NEXT WHILE WE
 KW["pascal"] = "program uses var const type begin end if then else case of for to downto do while repeat until procedure function var array record and or not div mod integer real string boolean char true false writeln write readln read exit break continue in";
 KW["cobol"] = "IDENTIFICATION DIVISION PROGRAM-ID DATA WORKING-STORAGE SECTION PROCEDURE PIC VALUE OCCURS DISPLAY ACCEPT MOVE TO ADD SUBTRACT FROM MULTIPLY BY DIVIDE INTO GIVING REMAINDER COMPUTE IF ELSE END-IF EVALUATE WHEN OTHER END-EVALUATE PERFORM TIMES UNTIL VARYING END-PERFORM STOP RUN STRING DELIMITED SIZE INSPECT TALLYING FOR ALL SET TRUE FUNCTION AND OR NOT";
 KW["fortran"] = "program end implicit none integer real logical character parameter dimension allocatable intent in out inout print write read if then else elseif endif do while enddo exit cycle select case default contains function subroutine result call return stop and or not true false";
+KW["haskell"] = "module where import data type newtype class instance deriving let in if then else case of do otherwise True False Nothing Just Left Right";
+KW["scheme"] = "define lambda let let* letrec if cond case else and or not when unless begin set! quote do";
+KW["prolog"] = "is mod rem not true fail findall forall between member append length format write writeln nl initialization main halt";
+KW["elixir"] = "defmodule def defp do end fn if else unless case cond for when and or not in true false nil raise try rescue import alias";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -345,6 +349,10 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["haskell"] = HL["python"];
+HL["scheme"] = HL["python"];
+HL["prolog"] = HL["python"];
+HL["elixir"] = HL["python"];
 HL["pascal"] = HL["python"];
 HL["cobol"] = HL["python"];
 HL["fortran"] = HL["python"];
@@ -409,6 +417,10 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["haskell"] = "main putStrLn putStr print show read getLine let in where if then else case of do map filter foldr foldl sum product length head tail take drop zip zipWith reverse concat concatMap replicate words unwords lines unlines maximum minimum elem lookup fst snd otherwise mapM_ forM_ return data deriving Show Eq Ord Int Integer Double String Bool Maybe Just Nothing fromIntegral div mod";
+AC_WORDS["scheme"] = "define lambda let let* letrec if cond else and or not when unless begin set! display newline list cons car cdr null? map filter apply length append reverse string-append number->string string->number read-line equal? eq? zero? even? odd? quotient remainder modulo abs max min sqrt expt";
+AC_WORDS["prolog"] = ":- initialization(main). main write writeln nl format is findall forall between member append length reverse nth1 msort sort sum_list max_list atom_length atom_chars upcase_atom number_codes read_term assert retract fail true";
+AC_WORDS["elixir"] = "defmodule def defp do end fn if else unless case cond for when IO.puts IO.inspect IO.gets Enum.map Enum.filter Enum.reduce Enum.sum Enum.each Enum.join String.upcase String.trim String.to_integer String.length Integer.to_string Map.get Map.put length";
 AC_WORDS["pascal"] = "program begin end writeln write readln var integer real string boolean char const type array of record procedure function if then else case for to downto do while repeat until and or not div mod inttostr strtoint length copy pos upcase round trunc random randomize sqr sqrt abs true false exit break continue";
 AC_WORDS["cobol"] = "IDENTIFICATION DIVISION PROGRAM-ID DATA DIVISION WORKING-STORAGE SECTION PROCEDURE DIVISION PIC VALUE OCCURS DISPLAY ACCEPT MOVE ADD SUBTRACT MULTIPLY DIVIDE GIVING REMAINDER COMPUTE IF ELSE END-IF EVALUATE WHEN OTHER END-EVALUATE PERFORM TIMES UNTIL VARYING END-PERFORM STOP RUN STRING DELIMITED INTO FUNCTION TRIM UPPER-CASE LENGTH";
 AC_WORDS["fortran"] = "program end program implicit none integer real logical character parameter dimension allocatable intent print write read if then else end if do end do while exit cycle select case default end select contains function subroutine result call return stop trim len sqrt abs mod max min sum size real int nint";
@@ -688,6 +700,10 @@ SYMS["basic"] = ["\"", ";", "$", "(", ")", "=", "<>", "<", ">", ":", "'"];
 SYMS["pascal"] = [":=", ";", ":", "'", "(", ")", "[", "]", ".", "<>", "<=", ">="];
 SYMS["cobol"] = [".", "\"", "(", ")", "=", "PIC", "9", "X", "*>"];
 SYMS["fortran"] = ["::", "*", ",", "(", ")", "'", "=", "==", "/=", "**", "//", "!"];
+SYMS["haskell"] = ["->", "<-", "=", "::", "|", "\\", "$", ".", "++", ":", "(", ")", "[", "]", "`"];
+SYMS["scheme"] = ["(", ")", "'", "#t", "#f", "\"", "?", "!", "-", ">"];
+SYMS["prolog"] = [":-", ".", ",", ";", "(", ")", "[", "]", "|", "_", "\\+", "=", "is"];
+SYMS["elixir"] = ["|>", "->", "=", "%{", "}", "[", "]", "{", "(", ")", ":", "\"", "#{", "&"];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -1408,7 +1424,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2610,7 +2626,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Nugget";\nconsole.log(`Hello, ${name}!`);\n',
   ts: 'const name: string = "Nugget";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2653,6 +2669,10 @@ const STARTER = {
   "pascal": "program Hello;\nvar\n  name: string;\n  i: integer;\nbegin\n  name := 'Nugget';\n  writeln('Hello, ', name, '!');\n  for i := 1 to 3 do\n    writeln('Round ', i);\nend.\n",
   "cobol": "IDENTIFICATION DIVISION.\nPROGRAM-ID. HELLO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 WS-Nugget PIC X(10) VALUE \"Nugget\".\n01 WS-I    PIC 9.\nPROCEDURE DIVISION.\n    DISPLAY \"Hello, \" FUNCTION TRIM(WS-Nugget) \"!\"\n    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3\n        DISPLAY \"Round \" WS-I\n    END-PERFORM\n    STOP RUN.\n",
   "fortran": "program hello\n  implicit none\n  character(len=10) :: name\n  integer :: i\n  name = 'Nugget'\n  print *, 'Hello, ', trim(name), '!'\n  do i = 1, 3\n    print '(A, I0)', 'Round ', i\n  end do\nend program hello\n",
+  "haskell": "main :: IO ()\nmain = do\n  let name = \"Nugget\"\n  putStrLn (\"Hello, \" ++ name ++ \"!\")\n  mapM_ (\\i -> putStrLn (\"Round \" ++ show i)) [1..3]\n",
+  "scheme": "(define name \"Nugget\")\n(display (string-append \"Hello, \" name \"!\"))\n(newline)\n(for-each (lambda (i)\n            (display \"Round \")\n            (display i)\n            (newline))\n          '(1 2 3))\n",
+  "prolog": ":- initialization(main).\n\nname('Nugget').\n\nmain :-\n    name(N),\n    format(\"Hello, ~w!~n\", [N]),\n    forall(between(1, 3, I), format(\"Round ~w~n\", [I])).\n",
+  "elixir": "name = \"Nugget\"\nIO.puts(\"Hello, #{name}!\")\n\nfor i <- 1..3 do\n  IO.puts(\"Round #{i}\")\nend\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Nugget"\nprint("Hello, " .. name .. "!")\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

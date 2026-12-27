@@ -7,6 +7,10 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+elixir.js
+prolog.js
+scheme.js
+haskell.js
 fortran.js
 cobol.js
 pascal.js
@@ -72,3 +76,7 @@ lessons/basic.txt
 lessons/pascal.txt
 lessons/cobol.txt
 lessons/fortran.txt
+lessons/haskell.txt
+lessons/scheme.txt
+lessons/prolog.txt
+lessons/elixir.txt

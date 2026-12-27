@@ -1,0 +1,410 @@
+@@course
+id: elixir
+name: Elixir
+lang: elixir
+icon: EX
+color: #4B275F
+blurb: A friendly functional language built for apps that never go down.
+about: **Elixir** (2012, by José Valim) runs on the Erlang virtual machine, which phone networks have used for decades because it almost never crashes. Discord, Pinterest and many chat and game servers use it to handle millions of users at once. Elixir is **functional**: data never changes in place — you make new data instead — and it loves **pattern matching** and the pipe operator `|>`. Its syntax is friendly, a bit like Ruby. This course runs Elixir scripts like `elixir main.exs`.
+
+@@unit Basics
+@@review
+How do you put a variable inside a string in Elixir?
+* "Hi #{name}"
+- "Hi " + name
+- "Hi {name}"
+
+What does 10 / 2 give in Elixir?
+* 5.0
+- 5
+- An error
+
+What does <> do?
+* Joins two strings
+- Compares two numbers
+- Makes a list
+
+@@lesson Hello, Elixir
+`IO.puts` prints a line. Text goes in "double quotes". Comments start with `#`.
+@@ex
+# My first Elixir program
+IO.puts("Hello, Nugget!")
+IO.puts("Elixir is from 2012")
+IO.puts(40 + 2)
+@@task
+Print `Ready.` and then `Elixir never crashes` on the next line.
+@@sol
+IO.puts("Ready.")
+IO.puts("Elixir never crashes")
+@@code
+IO\.puts ;; Use IO.puts to print.
+
+@@lesson Variables and strings
+Make a variable with `=`. Put values inside a string with `#{...}`, and join strings with `<>`.
+- `/` always gives a decimal (a float), `div` and `rem` work with whole numbers
+- `IO.inspect` shows a value the way Elixir sees it (great for debugging)
+@@ex
+name = "Ava"
+score = 42
+IO.puts("#{name} has #{score} points")
+IO.puts("Hello, " <> name)
+IO.puts(10 / 4)
+IO.puts(div(17, 5))
+IO.puts(rem(17, 5))
+IO.inspect(name)
+@@task
+Make `game = "Snake"` and `score = 42`, then print `Snake score: 42` using `#{}`.
+@@sol
+game = "Snake"
+score = 42
+IO.puts("#{game} score: #{score}")
+@@code
+#\{ ;; Use #{} to put the values in the string.
+
+@@lesson Atoms and tuples
+- an **atom** is a name that is its own value: `:ok`, `:error`, `:red` (`true`, `false` and `nil` are atoms too)
+- a **tuple** groups a few values: `{:ok, 42}`. `elem(t, 0)` gets the first item
+- `IO.inspect` shows atoms and tuples
+@@ex
+status = :ok
+IO.inspect(status)
+result = {:ok, 42}
+IO.inspect(result)
+IO.puts(elem(result, 1))
+player = {"Ava", 12, :mage}
+IO.puts("#{elem(player, 0)} is a level #{elem(player, 1)} #{elem(player, 2)}")
+IO.puts(tuple_size(player))
+@@task
+Make a tuple `{"Rex", :dog, 3}`. Print `Rex is a dog` using `elem`.
+@@sol
+pet = {"Rex", :dog, 3}
+IO.puts("#{elem(pet, 0)} is a #{elem(pet, 1)}")
+@@code
+elem ;; Use elem to get items from the tuple.
+
+@@lesson Pattern matching
+In Elixir, `=` is the **match operator**: the left side is a pattern, and Elixir makes it match the right side, filling in variables. If it can't match, you get a `MatchError`. Use `_` for values you don't care about.
+@@ex
+{:ok, value} = {:ok, 42}
+IO.puts(value)
+{name, age} = {"Ava", 12}
+IO.puts("#{name} is #{age}")
+[first, second | rest] = [1, 2, 3, 4, 5]
+IO.puts(first)
+IO.puts(second)
+IO.inspect(rest)
+{_, important} = {:ignored, "this one"}
+IO.puts(important)
+@@task
+Match `{:user, name, level} = {:user, "Ben", 7}` and print `Ben is level 7`.
+@@sol
+{:user, name, level} = {:user, "Ben", 7}
+IO.puts("#{name} is level #{level}")
+@@code
+\{:user,\s*name,\s*level\}\s*= ;; Use a pattern on the left of =.
+
+@@lesson Input and if
+`IO.gets("")` reads a line (with the new line at the end), so trim it with `String.trim`. `String.to_integer` turns text into a number. `if ... do ... else ... end` chooses.
+@@ex
+name = IO.gets("") |> String.trim()
+age = IO.gets("") |> String.trim() |> String.to_integer()
+IO.puts("Hi #{name}!")
+if age >= 13 do
+  IO.puts("You're a teenager (or older)")
+else
+  IO.puts("In #{13 - age} years you'll be a teenager")
+end
+@@stdin
+Ava
+12
+@@task
+Read a number. Print `even` if it's even, otherwise `odd` (tip: `rem(n, 2) == 0`).
+@@stdin
+7
+@@sol
+n = IO.gets("") |> String.trim() |> String.to_integer()
+if rem(n, 2) == 0 do
+  IO.puts("even")
+else
+  IO.puts("odd")
+end
+@@code
+IO\.gets ;; Use IO.gets to read input.
+if ;; Use if.
+
+@@unit Functions and lists
+@@review
+What does the pipe |> do?
+* Passes the value on the left as the first argument of the function on the right
+- Compares two values
+- Makes a list
+
+How do you call an anonymous function stored in add?
+* add.(1, 2)
+- add(1, 2)
+- call add 1 2
+
+What does Enum.map do?
+* Makes a new list by doing a function to every item
+- Removes items from a list
+- Finds the biggest item
+
+@@lesson Modules and functions
+Named functions live in a **module**: `defmodule Name do ... end`, with `def name(args) do ... end` inside. Call them as `Name.function(args)`. A short function can be written on one line with `, do:`.
+@@ex
+defmodule Maths do
+  def square(x) do
+    x * x
+  end
+
+  def add(a, b), do: a + b
+
+  def greet(name), do: "Hi, #{name}!"
+end
+
+IO.puts(Maths.square(5))
+IO.puts(Maths.add(3, 4))
+IO.puts(Maths.square(Maths.add(1, 2)))
+IO.puts(Maths.greet("Ava"))
+@@task
+Make a module `Shapes` with `rect_area(w, h)` and `square_area(s)` (which uses `rect_area`). Print `Shapes.square_area(6)`.
+@@sol
+defmodule Shapes do
+  def rect_area(w, h), do: w * h
+  def square_area(s), do: rect_area(s, s)
+end
+
+IO.puts(Shapes.square_area(6))
+@@code
+defmodule ;; Make a module with defmodule.
+def\s+square_area ;; Write the square_area function.
+
+@@lesson Anonymous functions and pipes
+- `fn x -> x * 2 end` makes a function with no name. Call it with a dot: `double.(5)`
+- `&(&1 * 2)` is a shorter way to write the same thing
+- the **pipe** `|>` passes a value into the next function as its first argument, so you can read code left to right
+@@ex
+double = fn x -> x * 2 end
+add = fn a, b -> a + b end
+IO.puts(double.(5))
+IO.puts(add.(3, 4))
+triple = &(&1 * 3)
+IO.puts(triple.(7))
+
+"  nugget  "
+|> String.trim()
+|> String.upcase()
+|> String.reverse()
+|> IO.puts()
+@@task
+Make an anonymous function `shout` that upper-cases a string and adds `!` at the end (`<>`). Print `shout.("hello")`.
+@@sol
+shout = fn s -> String.upcase(s) <> "!" end
+IO.puts(shout.("hello"))
+@@code
+fn ;; Use fn to make the function.
+shout\.\( ;; Call it with a dot.
+
+@@lesson Lists and Enum
+Lists are written `[1, 2, 3]`. The `Enum` module has everything you need:
+- `Enum.map`, `Enum.filter`, `Enum.reduce`
+- `Enum.sum`, `Enum.max`, `Enum.min`, `Enum.count`, `Enum.sort`, `Enum.reverse`
+- `Enum.join(list, ", ")` makes one string
+
+`1..10` is a **range** and works with Enum too.
+@@ex
+nums = [5, 3, 8, 1]
+IO.inspect(Enum.map(nums, fn x -> x * 10 end))
+IO.inspect(Enum.filter(nums, fn x -> x > 2 end))
+IO.puts(Enum.sum(nums))
+IO.puts(Enum.max(nums))
+IO.inspect(Enum.sort(nums))
+IO.puts(Enum.join(nums, ", "))
+IO.puts(Enum.reduce(1..5, 0, fn x, acc -> x + acc end))
+1..10 |> Enum.filter(&(rem(&1, 2) == 0)) |> Enum.map(&(&1 * &1)) |> IO.inspect()
+@@task
+From `1..20`, keep the numbers divisible by 3, multiply each by 10, and print the result joined with `-` (like `30-60-...`). Use pipes.
+@@sol
+1..20
+|> Enum.filter(fn x -> rem(x, 3) == 0 end)
+|> Enum.map(fn x -> x * 10 end)
+|> Enum.join("-")
+|> IO.puts()
+@@code
+Enum\.filter ;; Use Enum.filter.
+Enum\.map ;; Use Enum.map.
+\|> ;; Use pipes.
+
+@@lesson Multi-clause functions and recursion
+A function can have several **clauses**; Elixir picks the first whose pattern matches. Add conditions with `when` (a **guard**). Elixir has no loops — functions call themselves, with `[head | tail]` to split a list.
+@@ex
+defmodule MyList do
+  def sum([]), do: 0
+  def sum([head | tail]), do: head + sum(tail)
+
+  def describe(n) when n < 0, do: "negative"
+  def describe(0), do: "zero"
+  def describe(_n), do: "positive"
+end
+
+IO.puts(MyList.sum([1, 2, 3, 4]))
+IO.puts(MyList.describe(-5))
+IO.puts(MyList.describe(0))
+IO.puts(MyList.describe(9))
+@@task
+Write a module `Counter` with `count([])` and `count([_ | tail])` that counts the items of a list with recursion (don't use `length`!). Print `Counter.count([:a, :b, :c, :d])`.
+@@sol
+defmodule Counter do
+  def count([]), do: 0
+  def count([_ | tail]), do: 1 + count(tail)
+end
+
+IO.puts(Counter.count([:a, :b, :c, :d]))
+@@code
+count\(\[\]\) ;; Write the empty list clause.
+\|\s*tail\] ;; Use a [head | tail] pattern.
+
+@@lesson case and cond
+- `case value do` checks patterns one by one (`_ ->` catches anything)
+- `cond do` checks conditions one by one (`true ->` at the end catches the rest)
+@@ex
+result = {:error, "file not found"}
+case result do
+  {:ok, data} -> IO.puts("Got #{data}")
+  {:error, reason} -> IO.puts("Oops: #{reason}")
+end
+
+score = 75
+cond do
+  score >= 90 -> IO.puts("Amazing")
+  score >= 50 -> IO.puts("You passed")
+  true -> IO.puts("Try again")
+end
+@@task
+Read a grade letter. Use `case` to print `Great` for `"A"`, `Good` for `"B"` or `"C"`, and `Keep going` for anything else.
+@@stdin
+C
+@@sol
+grade = IO.gets("") |> String.trim()
+case grade do
+  "A" -> IO.puts("Great")
+  "B" -> IO.puts("Good")
+  "C" -> IO.puts("Good")
+  _ -> IO.puts("Keep going")
+end
+@@code
+case ;; Use case.
+
+@@unit Data
+@@review
+How do you get the value for the key :name from a map called m?
+* m[:name] or m.name
+- m->name
+- get m name
+
+What does Map.put return?
+* A new map with the key added
+- Nothing — it changes the old map
+- The old value
+
+What does for x <- list, do: ... make?
+* A new list
+- An infinite loop
+- A map
+
+@@lesson Maps
+A **map** stores key–value pairs: `%{name: "Ava", level: 12}`. Read with `map.name` or `map[:name]`. Maps never change — `Map.put` and `%{map | key: value}` give you a **new** map.
+@@ex
+player = %{name: "Ava", level: 12}
+IO.puts(player.name)
+IO.puts(player[:level])
+player2 = %{player | level: 13}
+IO.inspect(player2)
+IO.inspect(player)
+player3 = Map.put(player2, :class, "mage")
+IO.inspect(Map.keys(player3))
+prices = %{"apple" => 3, "pear" => 5}
+IO.puts(prices["pear"])
+IO.puts(Map.get(prices, "kiwi", 0))
+@@task
+Make `pet = %{name: "Rex", age: 3}`. Make `older` with the age 1 higher (`%{pet | age: ...}`), then print `Rex is 4`.
+@@sol
+pet = %{name: "Rex", age: 3}
+older = %{pet | age: pet.age + 1}
+IO.puts("#{older.name} is #{older.age}")
+@@code
+%\{pet\s*\| ;; Use %{pet | ...} to make the new map.
+
+@@lesson Strings
+- `String.length`, `String.upcase`, `String.downcase`, `String.capitalize`
+- `String.reverse`, `String.contains?`, `String.replace`
+- `String.split("a b c")` splits on spaces, `String.split(s, ",")` on commas
+- `String.graphemes` splits into letters
+@@ex
+w = "nugget"
+IO.puts(String.length(w))
+IO.puts(String.upcase(w))
+IO.puts(String.capitalize(w))
+IO.puts(String.reverse(w))
+IO.puts(String.contains?(w, "gg"))
+IO.puts(String.replace(w, "g", "k"))
+IO.inspect(String.split("red green blue"))
+IO.inspect(String.graphemes("cat"))
+@@task
+Read a word. Print it in capitals, then its length.
+@@stdin
+coding
+@@sol
+w = IO.gets("") |> String.trim()
+IO.puts(String.upcase(w))
+IO.puts(String.length(w))
+@@code
+String\.upcase ;; Use String.upcase.
+String\.length ;; Use String.length.
+
+@@lesson for comprehensions
+`for x <- list do ... end` goes through a list (or range) and collects the results in a new list. Add a filter after a comma, or several generators to combine lists. It's also an easy way to print things in a loop.
+@@ex
+squares = for x <- 1..5, do: x * x
+IO.inspect(squares)
+evens = for x <- 1..20, rem(x, 2) == 0, x > 10, do: x
+IO.inspect(evens)
+pairs = for a <- [1, 2], b <- [:x, :y], do: {a, b}
+IO.inspect(pairs)
+for name <- ["Ava", "Ben"] do
+  IO.puts("Hi #{name}")
+end
+@@task
+Read a number `n` and use `for` to print its times table from 1 to 5, like `7 x 1 = 7`.
+@@stdin
+7
+@@sol
+n = IO.gets("") |> String.trim() |> String.to_integer()
+for i <- 1..5 do
+  IO.puts("#{n} x #{i} = #{n * i}")
+end
+@@code
+for ;; Use a for comprehension.
+
+@@lesson Reduce and pipelines
+`Enum.reduce(list, start, fn item, acc -> ... end)` carries an **accumulator** through a list — it can build any result. Combined with pipes, you can write little data pipelines.
+@@ex
+words = ["apple", "kiwi", "banana", "fig"]
+total = Enum.reduce(words, 0, fn w, acc -> acc + String.length(w) end)
+IO.puts(total)
+longest = Enum.max_by(words, &String.length/1)
+IO.puts(longest)
+counts = Enum.frequencies(["a", "b", "a", "c", "a"])
+IO.inspect(counts)
+words
+|> Enum.map(&String.upcase/1)
+|> Enum.sort()
+|> Enum.join(" ")
+|> IO.puts()
+@@task
+Use `Enum.reduce` to multiply together all the numbers from 1 to 6 (don't use `Enum.product`!) and print the result.
+@@sol
+result = Enum.reduce(1..6, 1, fn x, acc -> x * acc end)
+IO.puts(result)
+@@code
+Enum\.reduce ;; Use Enum.reduce.

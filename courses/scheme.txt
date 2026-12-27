@@ -1,0 +1,408 @@
+@@course
+id: scheme
+name: Scheme
+lang: scheme
+icon: λ
+color: #7C2D12
+blurb: A tiny, elegant Lisp where code is made of lists.
+about: **Lisp** (1958) is the second-oldest programming language still used, and **Scheme** (1975) is its small, elegant cousin, made at MIT. Everything is written in brackets as **lists**: `(+ 1 2)` means "call + with 1 and 2" — the function always comes first. That's it, that's nearly the whole grammar! Scheme is famous for teaching (the classic book *SICP*), recursion and functions as values, and Lisps like Clojure and Racket are used today. This course works like **Chez Scheme**.
+
+@@unit Basics
+@@review
+What does (* 2 (+ 3 4)) give?
+* 14
+- 10
+- 24
+
+How do you make a variable called x with the value 5?
+* (define x 5)
+- x = 5
+- (set x 5)
+
+What does #t mean?
+* true
+- the letter t
+- a comment
+
+@@lesson Hello, Scheme
+Everything in Scheme is a list in brackets, with the function **first**: `(display "hi")`. `display` prints without a new line, `newline` goes to the next line. Comments start with `;`.
+@@ex
+; My first Scheme program
+(display "Hello, Nugget!")
+(newline)
+(display "Scheme is from 1975")
+(newline)
+(display (+ 40 2))
+(newline)
+@@task
+Print `Ready.` and then `Lisp is everywhere` on the next line.
+@@sol
+(display "Ready.")
+(newline)
+(display "Lisp is everywhere")
+(newline)
+@@code
+display ;; Use display to print.
+newline ;; Use newline to go to the next line.
+
+@@lesson Maths in prefix
+The operator comes first, and can take many numbers: `(+ 1 2 3 4)`. Brackets nest, so you never need to think about which operator goes first.
+- `(/ 10 4)` gives the **exact fraction** `5/2`! Use `(exact->inexact x)` for a decimal
+- `quotient` and `remainder` are whole-number division
+- `(expt 2 10)` is 2 to the power 10, `(sqrt 16)` square root
+@@ex
+(display (+ 1 2 3 4)) (newline)
+(display (* 2 (+ 3 4))) (newline)
+(display (- 10 3)) (newline)
+(display (/ 10 4)) (newline)
+(display (exact->inexact (/ 10 4))) (newline)
+(display (quotient 17 5)) (newline)
+(display (remainder 17 5)) (newline)
+(display (expt 2 100)) (newline)
+@@task
+23 slices of pizza, 4 people. Print how many whole slices each person gets, then how many are left over (each on its own line).
+@@sol
+(display (quotient 23 4))
+(newline)
+(display (remainder 23 4))
+(newline)
+@@code
+quotient ;; Use quotient.
+remainder ;; Use remainder.
+
+@@lesson define
+`(define name value)` makes a variable. Text goes in "double quotes" and `string-append` joins text. To join a number to text, turn it into text with `number->string`.
+@@ex
+(define name "Ava")
+(define score 42)
+(display (string-append name " has " (number->string score) " points"))
+(newline)
+(define doubled (* score 2))
+(display doubled)
+(newline)
+@@task
+Define `game` as `"Snake"` and `score` as `42`, then print `Snake score: 42`.
+@@sol
+(define game "Snake")
+(define score 42)
+(display (string-append game " score: " (number->string score)))
+(newline)
+@@code
+define ;; Use define.
+string-append ;; Join the text with string-append.
+
+@@lesson Functions
+`(define (name args) body)` makes a function. It gives back the value of its last expression — there's no `return`. Call it like everything else: `(square 5)`.
+@@ex
+(define (square x)
+  (* x x))
+
+(define (add a b)
+  (+ a b))
+
+(define (greet name)
+  (string-append "Hi, " name "!"))
+
+(display (square 5)) (newline)
+(display (add 3 4)) (newline)
+(display (square (add 1 2))) (newline)
+(display (greet "Ava")) (newline)
+@@task
+Write `(sum-of-squares a b)` that uses a `square` function. Print `(sum-of-squares 3 4)`.
+@@sol
+(define (square x) (* x x))
+(define (sum-of-squares a b)
+  (+ (square a) (square b)))
+(display (sum-of-squares 3 4))
+(newline)
+@@code
+\(define\s+\(square ;; Write a square function.
+sum-of-squares ;; Write sum-of-squares.
+
+@@lesson if and cond
+`(if test yes no)` picks one of two. `cond` checks several tests in order, with `else` at the end. True is `#t`, false is `#f`, and compare with `= < > <= >=` (for numbers) or `equal?` (for anything).
+@@ex
+(define (grade score)
+  (cond ((>= score 90) "Amazing")
+        ((>= score 50) "You passed")
+        (else "Try again")))
+
+(display (grade 95)) (newline)
+(display (grade 70)) (newline)
+(display (if (> 3 2) "yes" "no")) (newline)
+(display (and (> 5 1) (< 5 10))) (newline)
+(display (equal? "nugget" "nugget")) (newline)
+@@task
+Read a number with `(read)`. Print `even` if it's even, otherwise `odd` (tip: `(even? n)`).
+@@stdin
+7
+@@sol
+(define n (read))
+(display (if (even? n) "even" "odd"))
+(newline)
+@@code
+read ;; Use (read) to get the number.
+if|cond ;; Use if or cond.
+
+@@unit Lists and recursion
+@@review
+What does (car '(1 2 3)) give?
+* 1
+- (2 3)
+- 3
+
+What does (cdr '(1 2 3)) give?
+* (2 3)
+- 1
+- (1 2)
+
+What is a base case in recursion?
+* The simple case where the function stops calling itself
+- The first line of the program
+- A case that is always true
+
+@@lesson Lists
+`(list 1 2 3)` or `'(1 2 3)` makes a list (the quote `'` means "don't run this, it's data").
+- `car` first item, `cdr` everything after it
+- `cons` puts an item on the front
+- `length`, `reverse`, `append`, `list-ref`
+- `null?` checks for the empty list `'()`
+@@ex
+(define nums '(7 3 9 4))
+(display nums) (newline)
+(display (car nums)) (newline)
+(display (cdr nums)) (newline)
+(display (cons 0 nums)) (newline)
+(display (length nums)) (newline)
+(display (reverse nums)) (newline)
+(display (append nums '(10 11))) (newline)
+(display (list-ref nums 2)) (newline)
+(display (null? '())) (newline)
+@@task
+Make the list `(8 2 11 5 4)`. Print its length, its first item, and the list reversed (each on its own line).
+@@sol
+(define xs '(8 2 11 5 4))
+(display (length xs)) (newline)
+(display (car xs)) (newline)
+(display (reverse xs)) (newline)
+@@code
+length ;; Use length.
+car ;; Use car for the first item.
+reverse ;; Use reverse.
+
+@@lesson Recursion
+Scheme doesn't really need loops: a function can call itself on a smaller problem. Always have a **base case** that stops it.
+@@ex
+(define (factorial n)
+  (if (= n 0)
+      1
+      (* n (factorial (- n 1)))))
+
+(define (sum-list lst)
+  (if (null? lst)
+      0
+      (+ (car lst) (sum-list (cdr lst)))))
+
+(display (factorial 5)) (newline)
+(display (factorial 20)) (newline)
+(display (sum-list '(1 2 3 4))) (newline)
+@@task
+Write `(count-items lst)` that counts the items in a list with recursion (don't use `length`!) and print `(count-items '(a b c d e))`.
+@@sol
+(define (count-items lst)
+  (if (null? lst)
+      0
+      (+ 1 (count-items (cdr lst)))))
+(display (count-items '(a b c d e)))
+(newline)
+@@code
+null\? ;; Check for the empty list with null?.
+count-items\s+\(cdr ;; Call count-items on the rest of the list.
+
+@@lesson lambda and map
+`(lambda (x) ...)` makes a function with no name. Functions are values, so you can pass them to other functions:
+- `(map f lst)` does `f` to every item
+- `(filter f lst)` keeps items where `f` gives `#t`
+- `(apply + lst)` calls `+` with all the items
+@@ex
+(define nums '(1 2 3 4 5 6))
+(display (map (lambda (x) (* x x)) nums)) (newline)
+(display (filter even? nums)) (newline)
+(display (filter (lambda (x) (> x 3)) nums)) (newline)
+(display (apply + nums)) (newline)
+(display (map + '(1 2 3) '(10 20 30))) (newline)
+@@task
+From `'(1 2 3 4 5 6 7 8 9 10)`, keep the odd numbers, then multiply each by 10, and print the list.
+@@sol
+(define nums '(1 2 3 4 5 6 7 8 9 10))
+(display (map (lambda (x) (* x 10)) (filter odd? nums)))
+(newline)
+@@code
+map ;; Use map.
+filter ;; Use filter.
+lambda ;; Use a lambda.
+
+@@lesson let
+`let` makes local names that only exist inside it. Inside `let*`, later names can use earlier ones.
+@@ex
+(define (circle-area r)
+  (let ((pi 3.14159))
+    (* pi r r)))
+
+(display (circle-area 2)) (newline)
+
+(let* ((a 3)
+       (b (* a 2))
+       (c (+ a b)))
+  (display (list a b c))
+  (newline))
+@@task
+Read two numbers with `(read)` into a `let`, then print their sum.
+@@stdin
+15
+27
+@@sol
+(let ((a (read))
+      (b (read)))
+  (display (+ a b))
+  (newline))
+@@code
+let ;; Use let.
+
+@@lesson Loops with named let
+For loops, Scheme uses a **named let**: it's a little function you can call again with new values. Because it's a tail call (the last thing it does), it doesn't use up memory, even for millions of rounds.
+@@ex
+(let loop ((i 1))
+  (when (<= i 5)
+    (display "Round ")
+    (display i)
+    (newline)
+    (loop (+ i 1))))
+
+(define (sum-to n)
+  (let loop ((i 1) (total 0))
+    (if (> i n)
+        total
+        (loop (+ i 1) (+ total i)))))
+(display (sum-to 100)) (newline)
+@@task
+Read a number `n` and print its times table from 1 to 5 like `7 x 1 = 7`, using a named let. Tip: `(display n) (display " x ") ...`
+@@stdin
+7
+@@sol
+(define n (read))
+(let loop ((i 1))
+  (when (<= i 5)
+    (display n)
+    (display " x ")
+    (display i)
+    (display " = ")
+    (display (* n i))
+    (newline)
+    (loop (+ i 1))))
+@@code
+\(let\s+\w+ ;; Use a named let for the loop.
+
+@@unit Data
+@@review
+What does (string-upcase "hi") give?
+* "HI"
+- "hi"
+- HI!
+
+What is an association list?
+* A list of pairs like ((name . "Ava") (age . 12))
+- A list of numbers only
+- A list that can't change
+
+What does (foldl + 0 '(1 2 3)) give?
+* 6
+- (1 2 3)
+- 0
+
+@@lesson Strings and characters
+- `string-length`, `string-upcase`, `string-downcase`
+- `(substring s start end)` part of a string (starts at 0)
+- `(string->list s)` turns it into characters like `#\a`, `list->string` goes back
+- `(string->number "42")` text to number
+@@ex
+(define w "nugget")
+(display (string-length w)) (newline)
+(display (string-upcase w)) (newline)
+(display (substring w 0 3)) (newline)
+(display (string->list w)) (newline)
+(write (string-ref w 0)) (newline)
+(display (list->string (reverse (string->list w)))) (newline)
+(display (+ 1 (string->number "41"))) (newline)
+@@task
+Read a word with `(read-line)`. Print it in capitals, then its length.
+@@stdin
+coding
+@@sol
+(define w (read-line))
+(display (string-upcase w))
+(newline)
+(display (string-length w))
+(newline)
+@@code
+string-upcase ;; Use string-upcase.
+string-length ;; Use string-length.
+
+@@lesson Pairs and association lists
+`(cons a b)` makes a **pair** — written `(a . b)`. A list of pairs is an **association list**, a simple dictionary. `(assoc key alist)` finds the pair with that key.
+@@ex
+(define pet (cons "Rex" 3))
+(display (car pet)) (newline)
+(display (cdr pet)) (newline)
+
+(define ages '(("Ava" . 12) ("Ben" . 9) ("Cy" . 14)))
+(display (assoc "Ben" ages)) (newline)
+(display (cdr (assoc "Cy" ages))) (newline)
+(display (map car ages)) (newline)
+@@task
+Make the association list `'((apple . 3) (pear . 5) (kiwi . 2))`. Print how many pears there are (just the number).
+@@sol
+(define fruit '((apple . 3) (pear . 5) (kiwi . 2)))
+(display (cdr (assoc 'pear fruit)))
+(newline)
+@@code
+assoc ;; Use assoc to find the pair.
+
+@@lesson Folding
+`fold-left` walks through a list carrying an **accumulator**: `(fold-left f start lst)` calls `(f acc item)` for each item. It can build any result: a sum, the biggest item, even a new list.
+@@ex
+(display (fold-left + 0 '(1 2 3 4))) (newline)
+(display (fold-left max 0 '(3 9 2 7))) (newline)
+(display (fold-left (lambda (acc x) (cons x acc)) '() '(1 2 3))) (newline)
+(display (fold-left (lambda (acc s) (string-append acc s)) "" '("a" "b" "c"))) (newline)
+@@task
+Use `fold-left` to multiply together all the numbers in `'(1 2 3 4 5 6)` and print the result.
+@@sol
+(display (fold-left * 1 '(1 2 3 4 5 6)))
+(newline)
+@@code
+fold-left ;; Use fold-left.
+
+@@lesson Code is data
+In Lisp, code is just lists! A quoted list isn't run, so you can build and inspect "code" as data. This is what makes Lisp macros so powerful.
+@@ex
+(define expr '(+ 1 2 3))
+(display expr) (newline)
+(display (car expr)) (newline)
+(display (cdr expr)) (newline)
+(display (apply + (cdr expr))) (newline)
+(define (make-adder n)
+  (lambda (x) (+ x n)))
+(define add5 (make-adder 5))
+(display (add5 10)) (newline)
+(display (map (make-adder 100) '(1 2 3))) (newline)
+@@task
+Write `(make-multiplier n)` that returns a function multiplying by `n`. Make `triple` with it and print `(triple 14)`.
+@@sol
+(define (make-multiplier n)
+  (lambda (x) (* x n)))
+(define triple (make-multiplier 3))
+(display (triple 14))
+(newline)
+@@code
+lambda ;; Return a lambda from make-multiplier.

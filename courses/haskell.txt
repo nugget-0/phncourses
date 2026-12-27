@@ -1,0 +1,454 @@
+@@course
+id: haskell
+name: Haskell
+lang: haskell
+icon: HS
+color: #5D4F85
+blurb: The pure, lazy functional language that bends your brain in a good way.
+about: **Haskell** (1990, named after the mathematician Haskell Curry) is a **purely functional** language: functions can't change variables or secretly print things, so the same input always gives the same output. It's also **lazy** — it only works something out when it's actually needed, so you can even have infinite lists! Haskell is used for compilers, finance and research, and learning it makes you better at every other language. Code is split into small functions, indentation matters, and the program starts at `main`. This course works like **GHC**.
+
+@@unit Basics
+@@review
+Where does a Haskell program start?
+* main
+- start
+- the first line
+
+What does ++ do?
+* Joins two lists (and strings are lists of characters)
+- Adds 1
+- Adds two numbers
+
+What does show 42 give?
+* The string "42"
+- The number 42
+- It prints 42
+
+@@lesson Hello, Haskell
+A program runs the IO action called `main`. `putStrLn` prints a line. To do several things in a row, use `do` and put each step on its own line, **indented the same amount**. Comments start with `--`.
+@@ex
+-- My first Haskell program
+main :: IO ()
+main = do
+  putStrLn "Hello, Nugget!"
+  putStrLn "Haskell is from 1990"
+@@task
+Print `Ready.` and then `Haskell is lazy` on the next line.
+@@sol
+main :: IO ()
+main = do
+  putStrLn "Ready."
+  putStrLn "Haskell is lazy"
+@@code
+putStrLn ;; Use putStrLn to print.
+do ;; Use a do block for two lines.
+
+@@lesson Values and show
+- `print x` shows any value (numbers, lists, True/False...)
+- `++` joins strings
+- `show x` turns a value into a string so you can join it
+- `let name = value` makes a name inside a `do` block — and you can't change it later!
+@@ex
+main :: IO ()
+main = do
+  let name = "Ava"
+  let score = 42
+  print score
+  print (score * 2)
+  putStrLn (name ++ " has " ++ show score ++ " points")
+  print (10 / 4)
+  print (10 `div` 4)
+@@task
+Make `game` = `"Snake"` and `score` = `42` with `let`, then print `Snake score: 42` using `++` and `show`.
+@@sol
+main :: IO ()
+main = do
+  let game = "Snake"
+  let score = 42
+  putStrLn (game ++ " score: " ++ show score)
+@@code
+let ;; Use let to name the values.
+show ;; Use show to turn the number into a string.
+
+@@lesson Functions
+Write a function as `name args = result` — no brackets around the arguments, and no `return`. Call it the same way: `double 5`. Above it you can (and usually should) write its **type**: `double :: Int -> Int` means "takes an Int, gives an Int".
+@@ex
+double :: Int -> Int
+double x = x * 2
+
+add :: Int -> Int -> Int
+add a b = a + b
+
+area :: Double -> Double
+area r = pi * r * r
+
+main :: IO ()
+main = do
+  print (double 5)
+  print (add 3 4)
+  print (double (add 1 2))
+  print (area 1)
+@@task
+Write `square :: Int -> Int` and `sumOfSquares :: Int -> Int -> Int` (which uses `square`). Print `sumOfSquares 3 4`.
+@@sol
+square :: Int -> Int
+square x = x * x
+
+sumOfSquares :: Int -> Int -> Int
+sumOfSquares a b = square a + square b
+
+main :: IO ()
+main = print (sumOfSquares 3 4)
+@@code
+square\s+\w+\s*= ;; Define a square function.
+sumOfSquares ;; Define sumOfSquares.
+
+@@lesson Reading input
+Inside `do`, `line <- getLine` runs `getLine` and calls the result `line` (the arrow is for IO actions; `let` is for normal values). `read line :: Int` turns text into a number.
+@@ex
+main :: IO ()
+main = do
+  name <- getLine
+  ageText <- getLine
+  let age = read ageText :: Int
+  putStrLn ("Hi " ++ name ++ "!")
+  putStrLn ("In 10 years you will be " ++ show (age + 10))
+@@stdin
+Ava
+12
+@@task
+Read two whole numbers (one per line) and print their sum.
+@@stdin
+15
+27
+@@sol
+main :: IO ()
+main = do
+  a <- getLine
+  b <- getLine
+  print (read a + read b :: Int)
+@@code
+getLine ;; Use getLine to read input.
+read ;; Use read to turn the text into numbers.
+
+@@lesson If and guards
+`if c then a else b` always needs an `else` (every expression must have a value). For several cases, **guards** are neater: each `|` line has a condition, and `otherwise` catches the rest.
+@@ex
+grade :: Int -> String
+grade score
+  | score >= 90 = "Amazing"
+  | score >= 50 = "You passed"
+  | otherwise   = "Try again"
+
+sign :: Int -> String
+sign n = if n < 0 then "negative" else "not negative"
+
+main :: IO ()
+main = do
+  putStrLn (grade 95)
+  putStrLn (grade 70)
+  putStrLn (grade 10)
+  putStrLn (sign (-3))
+@@task
+Write `evenOrOdd :: Int -> String` that gives `"even"` or `"odd"` (tip: `even n`). Read a number and print the answer with `putStrLn`.
+@@stdin
+7
+@@sol
+evenOrOdd :: Int -> String
+evenOrOdd n
+  | even n    = "even"
+  | otherwise = "odd"
+
+main :: IO ()
+main = do
+  line <- getLine
+  putStrLn (evenOrOdd (read line))
+@@code
+evenOrOdd ;; Write the evenOrOdd function.
+
+@@unit Lists
+@@review
+What does [1..5] make?
+* [1,2,3,4,5]
+- [1,5]
+- An error
+
+Why can Haskell have infinite lists like [1..]?
+* It's lazy: it only makes the items you actually use
+- It has infinite memory
+- It stops at a million
+
+What does map (*2) [1,2,3] give?
+* [2,4,6]
+- [1,2,3,1,2,3]
+- 12
+
+@@lesson Lists
+A list holds values of one type: `[3, 1, 4]`. A String is just a list of characters! Useful functions:
+- `head` first item, `tail` everything after it, `last`, `length`
+- `xs !! 2` the item at index 2 (starting at 0)
+- `x : xs` puts `x` on the front, `++` joins lists
+- `sum`, `product`, `maximum`, `minimum`, `reverse`, `elem x xs`
+@@ex
+main :: IO ()
+main = do
+  let scores = [7, 3, 9, 4]
+  print (head scores)
+  print (length scores)
+  print (scores !! 2)
+  print (0 : scores)
+  print (scores ++ [10, 11])
+  print (sum scores, maximum scores)
+  print (reverse "nugget")
+  print (elem 9 scores)
+@@task
+Make `xs = [8, 2, 11, 5, 4]`. Print its sum, then its smallest value, then the list reversed.
+@@sol
+main :: IO ()
+main = do
+  let xs = [8, 2, 11, 5, 4]
+  print (sum xs)
+  print (minimum xs)
+  print (reverse xs)
+@@code
+sum ;; Use sum.
+minimum ;; Use minimum.
+reverse ;; Use reverse.
+
+@@lesson Ranges and laziness
+- `[1..10]` counts, `[2,4..20]` counts in steps, `['a'..'e']` works for letters
+- `[1..]` is an **infinite** list! Because Haskell is lazy, that's fine as long as you only use part of it, with `take`
+- `takeWhile`, `drop`, `replicate`, `cycle` and `iterate` are handy too
+@@ex
+main :: IO ()
+main = do
+  print [1..10]
+  print [2,4..20]
+  print ['a'..'e']
+  print (take 5 [1..])
+  print (take 4 (cycle [0, 1]))
+  print (take 6 (iterate (*2) 1))
+  print (takeWhile (< 30) [1,4..])
+  print (replicate 3 'x')
+@@task
+Print the first 8 square numbers using an infinite list: `take 8` of `map (^2) [1..]`.
+@@sol
+main :: IO ()
+main = print (take 8 (map (^2) [1..]))
+@@code
+take ;; Use take.
+\[1\.\.\] ;; Use the infinite list [1..].
+
+@@lesson map, filter and lambdas
+- `map f xs` does `f` to every item
+- `filter p xs` keeps items where `p` is True
+- a **lambda** is a function with no name: `\x -> x * 2`
+- a **section** is a shortcut: `(*2)` means `\x -> x * 2`, `(>3)` means `\x -> x > 3`
+@@ex
+main :: IO ()
+main = do
+  let nums = [1..10]
+  print (map (*2) nums)
+  print (filter even nums)
+  print (map (\x -> x * x + 1) [1, 2, 3])
+  print (filter (> 7) nums)
+  print (sum (map (*10) (filter odd nums)))
+  print (map length ["hi", "nugget", "pascal"])
+@@task
+From `[1..20]`, keep the numbers divisible by 3 (tip: `\x -> x `mod` 3 == 0`), then multiply each by 10. Print the list.
+@@sol
+main :: IO ()
+main = print (map (*10) (filter (\x -> x `mod` 3 == 0) [1..20]))
+@@code
+filter ;; Use filter.
+map ;; Use map.
+
+@@lesson List comprehensions
+A **list comprehension** builds a list in one line, like maths: `[x * 2 | x <- xs, x > 3]` means "x times 2, for every x from xs, where x is bigger than 3". You can draw from several lists at once.
+@@ex
+main :: IO ()
+main = do
+  print [x * x | x <- [1..6]]
+  print [x | x <- [1..20], even x, x > 10]
+  print [(a, b) | a <- [1..3], b <- "xy"]
+  print [c | c <- "Hello World", c `elem` ['A'..'Z']]
+@@task
+Use a list comprehension to list all pairs `(a, b)` with `a` and `b` from 1 to 4 where `a < b`. Print it.
+@@sol
+main :: IO ()
+main = print [(a, b) | a <- [1..4], b <- [1..4], a < b]
+@@code
+<- ;; Use a list comprehension with <-.
+
+@@lesson Recursion on lists
+Haskell has no loops — functions call themselves instead. You give one equation per **pattern**:
+- `[]` matches the empty list (the base case)
+- `(x:xs)` matches a list with first item `x` and the rest `xs`
+@@ex
+mySum :: [Int] -> Int
+mySum [] = 0
+mySum (x:xs) = x + mySum xs
+
+countdown :: Int -> [Int]
+countdown 0 = [0]
+countdown n = n : countdown (n - 1)
+
+main :: IO ()
+main = do
+  print (mySum [1, 2, 3, 4])
+  print (countdown 5)
+@@task
+Write `myLength :: [a] -> Int` with recursion (don't use `length`!) and print `myLength "nugget"`.
+@@sol
+myLength :: [a] -> Int
+myLength [] = 0
+myLength (_:xs) = 1 + myLength xs
+
+main :: IO ()
+main = print (myLength "nugget")
+@@code
+myLength\s*\[\] ;; Write a base case for the empty list.
+\(\w*\s*:\s*\w+\) ;; Use an (x:xs) pattern.
+
+@@unit Types
+@@review
+What does Maybe Int hold?
+* Either Just a number, or Nothing
+- Always a number
+- A list of numbers
+
+What does where do?
+* Names helper values for one function
+- Starts a loop
+- Imports a module
+
+What does deriving Show do?
+* Lets you print values of your own data type
+- Makes the type faster
+- Hides the type
+
+@@lesson Tuples and where
+A **tuple** groups a few values that can be different types: `("Ava", 12)`. `fst` and `snd` get the parts, or match them: `(name, age)`. `where` lets you name helper values below a function.
+@@ex
+describe :: (String, Int) -> String
+describe (name, age) = name ++ " is " ++ show age
+
+bmi :: Double -> Double -> String
+bmi weight height
+  | value < 18.5 = "under"
+  | value < 25   = "normal"
+  | otherwise    = "over"
+  where value = weight / (height * height)
+
+main :: IO ()
+main = do
+  let p = ("Ava", 12)
+  print (fst p)
+  putStrLn (describe p)
+  putStrLn (bmi 60 1.7)
+  print (zip [1, 2, 3] "abc")
+@@task
+Write `minMax :: [Int] -> (Int, Int)` that returns the smallest and the biggest value as a tuple. Use `where` to name them `lo` and `hi`. Print `minMax [4, 9, 1, 7]`.
+@@sol
+minMax :: [Int] -> (Int, Int)
+minMax xs = (lo, hi)
+  where
+    lo = minimum xs
+    hi = maximum xs
+
+main :: IO ()
+main = print (minMax [4, 9, 1, 7])
+@@code
+where ;; Use where.
+
+@@lesson Maybe and case
+Some answers might not exist — like dividing by zero, or finding something that isn't there. Haskell uses `Maybe`: the answer is `Just x` or `Nothing`. You look inside with `case ... of`.
+@@ex
+safeDiv :: Int -> Int -> Maybe Int
+safeDiv _ 0 = Nothing
+safeDiv a b = Just (a `div` b)
+
+explain :: Maybe Int -> String
+explain m = case m of
+  Nothing -> "can't do that"
+  Just x  -> "the answer is " ++ show x
+
+main :: IO ()
+main = do
+  print (safeDiv 10 2)
+  print (safeDiv 1 0)
+  putStrLn (explain (safeDiv 10 2))
+  putStrLn (explain (safeDiv 1 0))
+  print (lookup "b" [("a", 1), ("b", 2)])
+@@task
+Write `safeHead :: [Int] -> Maybe Int` (Nothing for an empty list). Print `safeHead [5, 6]` and then `safeHead []`.
+@@sol
+safeHead :: [Int] -> Maybe Int
+safeHead [] = Nothing
+safeHead (x:_) = Just x
+
+main :: IO ()
+main = do
+  print (safeHead [5, 6])
+  print (safeHead [])
+@@code
+Nothing ;; Return Nothing for the empty list.
+Just ;; Return Just the first item.
+
+@@lesson Your own data types
+`data` makes a new type. Each option is a **constructor**, which can carry values. `deriving (Show, Eq)` lets you print and compare them. Functions handle each constructor with pattern matching.
+@@ex
+data Shape = Circle Double | Rect Double Double
+  deriving (Show, Eq)
+
+area :: Shape -> Double
+area (Circle r) = pi * r * r
+area (Rect w h) = w * h
+
+data Color = Red | Green | Blue
+  deriving (Show, Eq, Ord, Enum)
+
+main :: IO ()
+main = do
+  let shapes = [Circle 1, Rect 3 4]
+  print shapes
+  print (map area shapes)
+  print [Red ..]
+  print (Red == Blue)
+@@task
+Make `data Animal = Dog | Cat | Cow deriving Show` and a function `sound :: Animal -> String` (Dog says `"Woof"`, Cat `"Meow"`, Cow `"Moo"`). Use `mapM_` to print the sound of each of `[Dog, Cat, Cow]` with `putStrLn`.
+@@sol
+data Animal = Dog | Cat | Cow deriving Show
+
+sound :: Animal -> String
+sound Dog = "Woof"
+sound Cat = "Meow"
+sound Cow = "Moo"
+
+main :: IO ()
+main = mapM_ (putStrLn . sound) [Dog, Cat, Cow]
+@@code
+data\s+Animal ;; Make the Animal type with data.
+mapM_ ;; Use mapM_ to print each one.
+
+@@lesson Folds and composition
+- `foldr f start xs` squashes a list into one value (`sum` is `foldr (+) 0`)
+- `f . g` joins two functions: first `g`, then `f`
+- `f $ x` is just `f x`, but saves brackets: `print $ sum $ map (*2) xs`
+@@ex
+main :: IO ()
+main = do
+  let xs = [1..5]
+  print (foldr (+) 0 xs)
+  print (foldr (\x acc -> x : x : acc) [] [1, 2, 3])
+  let shout = map succ . reverse
+  putStrLn (shout "HAL")
+  print $ sum $ map (*2) $ filter odd xs
+  print (foldl (\acc x -> acc * 10 + x) 0 [4, 2, 7])
+@@task
+Use `foldr` to multiply all the numbers from 1 to 6 together (don't use `product`!) and print the result.
+@@sol
+main :: IO ()
+main = print (foldr (*) 1 [1..6])
+@@code
+foldr ;; Use foldr.
