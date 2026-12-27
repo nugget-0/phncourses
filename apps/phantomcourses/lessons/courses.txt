@@ -41,6 +41,9 @@ lol
 emoji
 asm
 basic
+pascal
+cobol
+fortran
 whitespace
 esp32
 puzzles

@@ -1,0 +1,571 @@
+@@course
+id: fortran
+name: Fortran
+lang: fortran
+icon: F90
+color: #734F96
+blurb: The first big programming language, still crunching science on supercomputers.
+about: **Fortran** ("FORmula TRANslation") came out in 1957 at IBM, and it was the first programming language lots of people actually used. Over 65 years later it's still everywhere in science: weather forecasts, climate models, physics and space simulations run on Fortran code on the world's biggest supercomputers, because it's really good at fast maths on big arrays. This course uses **modern Fortran** (the free-form style from Fortran 90 onwards) like the `gfortran` compiler. Fortran doesn't care about CAPITALS, comments start with `!`, and `implicit none` makes it check that you declared every variable.
+
+@@unit Basics
+@@review
+What does implicit none do?
+* Makes Fortran complain if you use a variable you didn't declare
+- Turns off all errors
+- Means the program has no variables
+
+What does 7 / 2 give if both are integers?
+* 3
+- 3.5
+- 4
+
+What does the format '(A, I0)' print?
+* Some text, then a whole number with no extra spaces
+- A table of numbers
+- Only integers
+
+@@lesson Hello, Fortran
+A program starts with `program name` and finishes with `end program name`. `print *, ...` prints a line — the `*` means "use the default layout", which puts **one space** at the start of the line. Comments start with `!`.
+@@ex
+program hello
+  implicit none
+  ! My first Fortran program
+  print *, 'Hello, Nugget!'
+  print *, 'Fortran is from 1957'
+end program hello
+@@task
+Print `Ready.` and then `Fortran runs on supercomputers` on the next line.
+@@sol
+program ready
+  implicit none
+  print *, 'Ready.'
+  print *, 'Fortran runs on supercomputers'
+end program ready
+@@code
+print ;; Use print *, to print.
+end\s+program ;; Finish with end program.
+
+@@lesson Variables
+Declare variables after `implicit none`, before the code, with `::`:
+- `integer` whole numbers
+- `real` decimals
+- `character(len=10)` text up to 10 letters (padded with spaces!)
+- `logical` `.true.` or `.false.`
+
+`print *` puts numbers in wide columns, which looks odd. A **format** fixes that: `'(A, I0)'` means "text, then a whole number with no padding". `trim()` cuts the spaces off text.
+@@ex
+program vars
+  implicit none
+  character(len=10) :: name
+  integer :: score
+  logical :: happy
+  name = 'Ava'
+  score = 42
+  happy = .true.
+  print *, 'Score:', score
+  print '(A, I0)', 'Score: ', score
+  print '(A, A, I0, A)', trim(name), ' has ', score, ' points'
+  print *, 'Happy?', happy
+end program vars
+@@task
+Make `game` (`character(len=10)`) = `'Snake'` and `score` (`integer`) = `42`. Use a format to print exactly `Snake score: 42`.
+@@sol
+program game_score
+  implicit none
+  character(len=10) :: game
+  integer :: score
+  game = 'Snake'
+  score = 42
+  print '(A, A, I0)', trim(game), ' score: ', score
+end program game_score
+@@code
+integer ;; Declare score as an integer.
+character ;; Declare game as character.
+
+@@lesson Maths
+- `+ - *` as normal, `**` is "to the power of"
+- `/` with two integers chops off the decimals: `7 / 2` is `3`
+- `mod(a, b)` gives the leftover
+- `real(x)` turns an integer into a real
+- format `F0.2` prints a real with 2 decimals
+@@ex
+program maths
+  implicit none
+  integer :: a, b
+  real :: cost
+  a = 17
+  b = 5
+  print '(I0)', a / b
+  print '(I0)', mod(a, b)
+  print '(I0)', 2**10
+  cost = real(a) / b
+  print '(F0.2)', cost
+  print '(A, F0.1)', 'Double: ', cost * 2
+end program maths
+@@task
+There are 23 slices of pizza and 4 people. Print how many whole slices each person gets, then how many are left over (each with `'(I0)'`).
+@@sol
+program pizza
+  implicit none
+  integer :: slices, people
+  slices = 23
+  people = 4
+  print '(I0)', slices / people
+  print '(I0)', mod(slices, people)
+end program pizza
+@@code
+mod ;; Use mod to get the leftover.
+
+@@lesson Reading input
+`read *, x` reads values from the input into variables. Numbers are turned from text for you. You can read several at once: `read *, a, b`.
+@@ex
+program ask
+  implicit none
+  character(len=20) :: name
+  integer :: age
+  read *, name
+  read *, age
+  print '(A, A, A)', 'Hi ', trim(name), '!'
+  print '(A, I0)', 'In 10 years you will be ', age + 10
+end program ask
+@@stdin
+Ava
+12
+@@task
+Read two whole numbers (one per line) and print their sum with `'(I0)'`.
+@@stdin
+15
+27
+@@sol
+program add_two
+  implicit none
+  integer :: a, b
+  read *, a
+  read *, b
+  print '(I0)', a + b
+end program add_two
+@@code
+read ;; Use read to get the input.
+
+@@lesson If
+`if (condition) then ... else if (...) then ... else ... end if`. For one short thing you can write it on one line: `if (x > 0) print *, 'yes'`.
+- compare with `==  /=  <  >  <=  >=` (`/=` means "not equal")
+- join with `.and.`, `.or.`, `.not.`
+@@ex
+program check
+  implicit none
+  integer :: score
+  score = 75
+  if (score >= 90) then
+    print *, 'Amazing'
+  else if (score >= 50) then
+    print *, 'You passed'
+  else
+    print *, 'Try again'
+  end if
+  if (score > 50 .and. score < 80) print *, 'Middle score'
+end program check
+@@task
+Read a number. Print `even` if it's even, otherwise `odd` (use `print *`).
+@@stdin
+7
+@@sol
+program even_odd
+  implicit none
+  integer :: n
+  read *, n
+  if (mod(n, 2) == 0) then
+    print *, 'even'
+  else
+    print *, 'odd'
+  end if
+end program even_odd
+@@code
+if ;; Use an if.
+mod ;; Use mod to check for even.
+
+@@unit Loops and arrays
+@@review
+How do you count down from 10 to 1?
+* do i = 10, 1, -1
+- do i = 10 to 1
+- for i in 10..1
+
+What is the first index of a normal Fortran array?
+* 1
+- 0
+- -1
+
+What does exit do inside a do loop?
+* Leaves the loop straight away
+- Ends the whole program
+- Skips to the next round
+
+@@lesson Do loops
+`do i = start, end` counts up. A third number is the step: `do i = 10, 1, -2` counts down by 2. Close the loop with `end do`.
+@@ex
+program counting
+  implicit none
+  integer :: i, total
+  do i = 1, 3
+    print '(A, I0)', 'Round ', i
+  end do
+  total = 0
+  do i = 1, 10
+    total = total + i
+  end do
+  print '(A, I0)', 'Sum: ', total
+  do i = 10, 1, -3
+    print '(I0)', i
+  end do
+end program counting
+@@task
+Read a number `n` and print its times table from 1 to 5, like `7 x 1 = 7`. Tip: the format `'(I0, A, I0, A, I0)'` prints number, text, number, text, number.
+@@stdin
+7
+@@sol
+program times
+  implicit none
+  integer :: n, i
+  read *, n
+  do i = 1, 5
+    print '(I0, A, I0, A, I0)', n, ' x ', i, ' = ', n * i
+  end do
+end program times
+@@code
+do ;; Use a do loop.
+
+@@lesson Do while, exit and cycle
+- `do while (cond)` keeps going while the condition is true
+- a plain `do` loops forever until you `exit`
+- `cycle` skips to the next round
+@@ex
+program loops
+  implicit none
+  integer :: n, i
+  n = 1
+  do while (n < 100)
+    n = n * 2
+  end do
+  print '(A, I0)', 'First power of 2 over 100: ', n
+  do i = 1, 10
+    if (mod(i, 3) == 0) cycle
+    if (i > 7) exit
+    print '(I0)', i
+  end do
+end program loops
+@@task
+Read a number and keep halving it (`n = n / 2`) until it's 0, printing each value with `'(I0)'` before you halve it.
+@@stdin
+20
+@@sol
+program halve
+  implicit none
+  integer :: n
+  read *, n
+  do while (n > 0)
+    print '(I0)', n
+    n = n / 2
+  end do
+end program halve
+@@code
+do\s+while|exit ;; Use do while (or a do loop with exit).
+
+@@lesson Select case
+`select case (x)` picks a branch. A case can list values `case (1, 7)`, a range `case (2:6)`, or be `case default`. It works with text too.
+@@ex
+program days
+  implicit none
+  integer :: day
+  day = 6
+  select case (day)
+  case (1, 7)
+    print *, 'Weekend'
+  case (2:6)
+    print *, 'School day'
+  case default
+    print *, 'Not a day'
+  end select
+end program days
+@@task
+Read a grade letter (`character(len=1)`) and print `Great` for A, `Good` for B or C, and `Keep going` otherwise (use `print *`).
+@@stdin
+C
+@@sol
+program grade
+  implicit none
+  character(len=1) :: g
+  read *, g
+  select case (g)
+  case ('A')
+    print *, 'Great'
+  case ('B', 'C')
+    print *, 'Good'
+  case default
+    print *, 'Keep going'
+  end select
+end program grade
+@@code
+select\s+case ;; Use select case.
+
+@@lesson Strings
+Text variables have a fixed length and get padded with spaces.
+- `trim(s)` without the padding, `len_trim(s)` its real length
+- `//` joins text
+- `s(1:3)` the letters from 1 to 3, `s(i:i)` just letter `i`
+- `index(s, 'get')` where some text is (0 = not there)
+- `iachar('a')` letter to code, `achar(65)` code to letter
+@@ex
+program words
+  implicit none
+  character(len=20) :: w
+  integer :: i
+  w = 'nugget'
+  print '(I0)', len_trim(w)
+  print '(A)', 'I like ' // trim(w) // 's'
+  print '(A)', w(1:3)
+  print '(I0)', index(w, 'get')
+  do i = 1, len_trim(w)
+    write(*, '(A)', advance='no') achar(iachar(w(i:i)) - 32)
+  end do
+  print *
+end program words
+@@task
+Read a word and print it **backwards** on one line. Use `write(*, '(A)', advance='no')` for each letter and a final `print '(A)', ''` to end the line.
+@@stdin
+coding
+@@sol
+program backwards
+  implicit none
+  character(len=20) :: w
+  integer :: i
+  read *, w
+  do i = len_trim(w), 1, -1
+    write(*, '(A)', advance='no') w(i:i)
+  end do
+  print '(A)', ''
+end program backwards
+@@code
+len_trim ;; Use len_trim to find the end of the word.
+advance\s*=\s*'no' ;; Use advance='no' to stay on the same line.
+
+@@lesson Arrays
+`integer :: a(5)` makes 5 integers, numbered from **1**. You can fill a whole array at once with `[ ... ]`, and print it all with a format like `'(5I3)'` (5 numbers, each 3 wide).
+@@ex
+program scores
+  implicit none
+  integer :: s(5) = [7, 3, 9, 4, 6]
+  integer :: i, best
+  best = s(1)
+  do i = 2, 5
+    if (s(i) > best) best = s(i)
+  end do
+  print '(A, I0)', 'Best: ', best
+  print '(5I3)', s
+  s(2) = 10
+  print '(5I3)', s
+end program scores
+@@task
+Read 5 numbers (one per line) into an array with a loop, then print their total and the smallest one (each with `'(I0)'`). Use a loop to find them.
+@@stdin
+8
+2
+11
+5
+4
+@@sol
+program totals
+  implicit none
+  integer :: a(5), i, total, small
+  do i = 1, 5
+    read *, a(i)
+  end do
+  total = 0
+  small = a(1)
+  do i = 1, 5
+    total = total + a(i)
+    if (a(i) < small) small = a(i)
+  end do
+  print '(I0)', total
+  print '(I0)', small
+end program totals
+@@code
+a\s*\(\s*5\s*\)|dimension ;; Make an array of 5.
+
+@@unit Functions and science
+@@review
+Where do functions go inside a program?
+* After contains, before end program
+- Before program
+- Anywhere in the middle of the code
+
+What does intent(out) mean on a subroutine argument?
+* The subroutine sets it for the caller
+- It can't be changed
+- It's printed out
+
+What does a * 2 do if a is an array?
+* Doubles every item of the array
+- Makes the array twice as long
+- It's an error
+
+@@lesson Functions
+Write your own functions after `contains`, at the bottom of the program. A function has a type, and you set its answer by assigning to its name (or to the name in `result(...)`). `intent(in)` says it won't change that argument.
+@@ex
+program funcs
+  implicit none
+  print '(I0)', square(7)
+  print '(I0)', square(3) + square(4)
+  print '(F0.2)', area(2.0)
+contains
+  integer function square(x)
+    integer, intent(in) :: x
+    square = x * x
+  end function square
+
+  function area(r) result(a)
+    real, intent(in) :: r
+    real :: a
+    a = 3.14159 * r**2
+  end function area
+end program funcs
+@@task
+Write a function `bigger(a, b)` that returns the bigger of two integers. Read two numbers and print the bigger one with `'(I0)'`.
+@@stdin
+14
+31
+@@sol
+program big
+  implicit none
+  integer :: x, y
+  read *, x
+  read *, y
+  print '(I0)', bigger(x, y)
+contains
+  integer function bigger(a, b)
+    integer, intent(in) :: a, b
+    if (a > b) then
+      bigger = a
+    else
+      bigger = b
+    end if
+  end function bigger
+end program big
+@@code
+function ;; Write a function.
+contains ;; Put it after contains.
+
+@@lesson Subroutines
+A `subroutine` doesn't return a value — you `call` it. It can change its arguments, so it can give back several answers. Mark them `intent(out)` (set by the subroutine) or `intent(inout)` (read and changed).
+@@ex
+program subs
+  implicit none
+  integer :: total, biggest, x
+  call stats(4, 9, total, biggest)
+  print '(A, I0, A, I0)', 'Total ', total, ', biggest ', biggest
+  x = 5
+  call add_one(x)
+  print '(I0)', x
+contains
+  subroutine stats(a, b, total, biggest)
+    integer, intent(in) :: a, b
+    integer, intent(out) :: total, biggest
+    total = a + b
+    biggest = max(a, b)
+  end subroutine stats
+
+  subroutine add_one(n)
+    integer, intent(inout) :: n
+    n = n + 1
+  end subroutine add_one
+end program subs
+@@task
+Write a subroutine `double_it(n)` with `intent(inout)` that doubles `n`. Read a number, call it twice, and print the result with `'(I0)'`.
+@@stdin
+5
+@@sol
+program doubling
+  implicit none
+  integer :: x
+  read *, x
+  call double_it(x)
+  call double_it(x)
+  print '(I0)', x
+contains
+  subroutine double_it(n)
+    integer, intent(inout) :: n
+    n = n * 2
+  end subroutine double_it
+end program doubling
+@@code
+subroutine ;; Write a subroutine.
+call ;; Use call to run it.
+
+@@lesson Whole-array maths
+This is Fortran's superpower: maths on a whole array at once, no loop needed. `a * 2` doubles every item, `a + b` adds two arrays item by item, and there are built-ins like `sum`, `maxval`, `minval`, `size` and `count`.
+@@ex
+program arrays
+  implicit none
+  integer :: a(5) = [3, 8, 1, 9, 4]
+  integer :: b(5)
+  b = a * 2
+  print '(5I4)', b
+  print '(5I4)', a + b
+  print '(A, I0)', 'Sum: ', sum(a)
+  print '(A, I0)', 'Max: ', maxval(a)
+  print '(A, I0)', 'How many over 3: ', count(a > 3)
+  print '(A, F0.2)', 'Average: ', real(sum(a)) / size(a)
+end program arrays
+@@task
+Read 5 numbers into an array (`read *, a` reads all 5 at once). Print their sum and their biggest value with `'(I0)'`, using the built-ins (no loop).
+@@stdin
+8 2 11 5 4
+@@sol
+program builtin
+  implicit none
+  integer :: a(5)
+  read *, a
+  print '(I0)', sum(a)
+  print '(I0)', maxval(a)
+end program builtin
+@@code
+sum ;; Use sum.
+maxval ;; Use maxval.
+
+@@lesson Recursion
+A function can call itself if you mark it `recursive`. Each call works on a smaller problem until it reaches a simple case. A recursive function needs `result(...)` for its answer.
+@@ex
+program recur
+  implicit none
+  print '(I0)', fact(5)
+  print '(I0)', fact(10)
+contains
+  recursive function fact(n) result(f)
+    integer, intent(in) :: n
+    integer :: f
+    if (n <= 1) then
+      f = 1
+    else
+      f = n * fact(n - 1)
+    end if
+  end function fact
+end program recur
+@@task
+Write a recursive function `fib(n)` (fib(1) = 1, fib(2) = 1, then each is the sum of the two before). Print `fib(10)` with `'(I0)'`.
+@@sol
+program fibo
+  implicit none
+  print '(I0)', fib(10)
+contains
+  recursive function fib(n) result(f)
+    integer, intent(in) :: n
+    integer :: f
+    if (n <= 2) then
+      f = 1
+    else
+      f = fib(n - 1) + fib(n - 2)
+    end if
+  end function fib
+end program fibo
+@@code
+recursive ;; Mark the function recursive.

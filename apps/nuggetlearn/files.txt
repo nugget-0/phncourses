@@ -7,6 +7,9 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+fortran.js
+cobol.js
+pascal.js
 asmbasic.js
 esolangs.js
 rlang.js
@@ -66,3 +69,6 @@ lessons/lol.txt
 lessons/emoji.txt
 lessons/asm.txt
 lessons/basic.txt
+lessons/pascal.txt
+lessons/cobol.txt
+lessons/fortran.txt

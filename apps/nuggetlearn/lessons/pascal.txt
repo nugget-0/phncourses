@@ -1,0 +1,601 @@
+@@course
+id: pascal
+name: Pascal
+lang: pascal
+icon: PAS
+color: #0E7490
+blurb: The tidy teaching language behind Delphi and early Mac software.
+about: **Pascal** was made in 1970 by Niklaus Wirth to teach good, clear programming. It was used in schools for decades, and it grew into **Delphi**, which people still use to build desktop apps. Pascal is strict: you declare every variable with its type before `begin`, statements end with `;`, assignment is `:=` and the whole program ends with `end.` (with a dot). This course works like **Free Pascal**.
+
+@@unit Basics
+@@review
+How do you put 5 into x in Pascal?
+* x := 5;
+- x = 5;
+- 5 -> x;
+
+Where do you declare variables?
+* In a var section before begin
+- Anywhere in the code
+- You don't need to declare them
+
+What does 17 div 5 give?
+* 3
+- 3.4
+- 2
+
+@@lesson Hello, Pascal
+Every Pascal program has a name, a `begin`, and an `end.` with a full stop. `writeln` prints a line. Text goes in 'single quotes'. Comments go in `{ curly brackets }` or after `//`.
+@@ex
+program Hello;
+{ My first Pascal program }
+begin
+  writeln('Hello, Nugget!');
+  writeln('Pascal is from 1970');
+  writeln(6 * 7);
+end.
+@@task
+Print `Ready.` and then `Pascal is tidy` on the next line.
+@@sol
+program Ready;
+begin
+  writeln('Ready.');
+  writeln('Pascal is tidy');
+end.
+@@code
+writeln ;; Use writeln to print.
+end\. ;; The program must finish with end. (with a dot).
+
+@@lesson Variables
+Variables are declared in a `var` section **before** `begin`, each with a type:
+- `integer` whole numbers
+- `real` decimals
+- `string` text
+- `boolean` true / false
+- `char` one character
+
+You set them with `:=`. `writeln` can print several things separated by commas.
+@@ex
+program Vars;
+var
+  name: string;
+  score: integer;
+  happy: boolean;
+begin
+  name := 'Ava';
+  score := 42;
+  happy := true;
+  writeln(name, ' has ', score, ' points');
+  writeln('Happy? ', happy);
+end.
+@@task
+Make a `string` called `game` set to `'Snake'` and an `integer` called `score` set to `42`. Print `Snake score: 42`.
+@@sol
+program Game;
+var
+  game: string;
+  score: integer;
+begin
+  game := 'Snake';
+  score := 42;
+  writeln(game, ' score: ', score);
+end.
+@@code
+:= ;; Use := to give a variable a value.
+var ;; Declare your variables in a var section.
+
+@@lesson Maths
+- `+ - *` work as normal
+- `/` always gives a **real** (decimal)
+- `div` divides whole numbers, `mod` gives the leftover
+- print a real nicely with `x:0:2` (any width, 2 decimals)
+@@ex
+program Maths;
+var
+  cost: real;
+begin
+  writeln(17 div 5);
+  writeln(17 mod 5);
+  cost := 10 / 4;
+  writeln(cost:0:2);
+  writeln('Total: ', cost * 3:0:1);
+end.
+@@task
+There are 23 slices of pizza and 4 people. Print how many slices each person gets (whole slices), then how many are left over.
+@@sol
+program Pizza;
+var
+  slices, people: integer;
+begin
+  slices := 23;
+  people := 4;
+  writeln(slices div people);
+  writeln(slices mod people);
+end.
+@@code
+div ;; Use div for whole-number division.
+mod ;; Use mod to get the leftover.
+
+@@lesson Reading input
+`readln(x)` reads one line of input into a variable. If the variable is an integer, the text is turned into a number for you. `write` is like `writeln` but doesn't go to a new line.
+@@ex
+program Ask;
+var
+  name: string;
+  age: integer;
+begin
+  write('Name? ');
+  readln(name);
+  write('Age? ');
+  readln(age);
+  writeln;
+  writeln('Hi ', name, ', in 10 years you will be ', age + 10);
+end.
+@@stdin
+Ava
+12
+@@task
+Read two whole numbers (one per line) and print their sum.
+@@stdin
+15
+27
+@@sol
+program Sum;
+var
+  a, b: integer;
+begin
+  readln(a);
+  readln(b);
+  writeln(a + b);
+end.
+@@code
+readln ;; Use readln to read the input.
+
+@@lesson If and else
+`if condition then ... else ...`. If you need more than one statement, wrap them in `begin ... end`. **No `;` right before `else`!**
+- compare with `=  <>  <  >  <=  >=` (`=` checks, `:=` sets)
+- join conditions with `and`, `or`, `not` — put brackets round each part
+@@ex
+program Check;
+var
+  score: integer;
+begin
+  score := 75;
+  if score >= 90 then
+    writeln('Amazing')
+  else if score >= 50 then
+  begin
+    writeln('You passed');
+    writeln('Nice!');
+  end
+  else
+    writeln('Try again');
+  if (score > 50) and (score < 80) then
+    writeln('Middle score');
+end.
+@@task
+Read a number. Print `even` if it's even, otherwise print `odd`.
+@@stdin
+7
+@@sol
+program EvenOdd;
+var
+  n: integer;
+begin
+  readln(n);
+  if n mod 2 = 0 then
+    writeln('even')
+  else
+    writeln('odd');
+end.
+@@code
+if ;; Use an if statement.
+else ;; Use else for the odd case.
+
+@@unit Loops and data
+@@review
+How do you count down from 10 to 1?
+* for i := 10 downto 1 do
+- for i := 10 to 1 step -1 do
+- for i := 10 down 1 do
+
+Which loop always runs at least once?
+* repeat ... until
+- while ... do
+- for ... do
+
+How do you declare an array of 5 integers?
+* scores: array[1..5] of integer;
+- scores: integer[5];
+- array scores(5);
+
+@@lesson Case
+`case` picks a branch from a value. A branch can have several values (`1, 7:`) or a range (`2..6:`). `else` catches everything else. It ends with `end;`.
+@@ex
+program Days;
+var
+  day: integer;
+begin
+  day := 6;
+  case day of
+    1, 7: writeln('Weekend');
+    2..6: writeln('School day');
+  else
+    writeln('Not a day');
+  end;
+end.
+@@task
+Read a grade letter (a `char`) and print `Great` for A, `Good` for B or C, and `Keep going` for anything else.
+@@stdin
+C
+@@sol
+program Grade;
+var
+  g: char;
+begin
+  readln(g);
+  case g of
+    'A': writeln('Great');
+    'B', 'C': writeln('Good');
+  else
+    writeln('Keep going');
+  end;
+end.
+@@code
+case ;; Use a case statement.
+
+@@lesson For loops
+`for i := 1 to 5 do` counts up, `for i := 5 downto 1 do` counts down. The loop variable must be declared as an integer. For more than one statement, use `begin ... end;`.
+@@ex
+program Count;
+var
+  i, total: integer;
+begin
+  for i := 1 to 3 do
+    writeln('Round ', i);
+  for i := 3 downto 1 do
+    write(i, ' ');
+  writeln('Go!');
+  total := 0;
+  for i := 1 to 10 do
+    total := total + i;
+  writeln('Sum: ', total);
+end.
+@@task
+Read a number `n` and print its times table from `n x 1` to `n x 5`, like `7 x 1 = 7`.
+@@stdin
+7
+@@sol
+program Times;
+var
+  n, i: integer;
+begin
+  readln(n);
+  for i := 1 to 5 do
+    writeln(n, ' x ', i, ' = ', n * i);
+end.
+@@code
+for ;; Use a for loop.
+
+@@lesson While and repeat
+- `while cond do` checks **before** each run (might run 0 times)
+- `repeat ... until cond;` checks **after** (always runs at least once) and doesn't need `begin`/`end`
+- `break` leaves a loop early
+@@ex
+program Loops;
+var
+  n: integer;
+begin
+  n := 1;
+  while n < 100 do
+    n := n * 2;
+  writeln('First power of 2 over 100: ', n);
+  n := 10;
+  repeat
+    write(n, ' ');
+    n := n - 3;
+  until n < 0;
+  writeln;
+end.
+@@task
+Read a number and keep halving it (with `div 2`) until it reaches 0, printing each value on its own line (start with the number itself).
+@@stdin
+20
+@@sol
+program Halve;
+var
+  n: integer;
+begin
+  readln(n);
+  while n > 0 do
+  begin
+    writeln(n);
+    n := n div 2;
+  end;
+end.
+@@code
+while|repeat ;; Use a while or repeat loop.
+
+@@lesson Strings
+- `length(s)` number of letters
+- `s[1]` the first letter (strings start at **1**!)
+- `upcase(s)` capitals, `lowercase(s)` small letters
+- `copy(s, start, count)` part of a string, `pos('ab', s)` where it is (0 = not found)
+- `+` joins strings, `inttostr(n)` turns a number into text
+@@ex
+program Words;
+var
+  w: string;
+begin
+  w := 'nugget';
+  writeln(length(w));
+  writeln(upcase(w));
+  writeln(w[1]);
+  writeln(copy(w, 3, 3));
+  writeln(pos('get', w));
+  writeln('I like ' + w + 's x' + inttostr(3));
+end.
+@@task
+Read a word. Print it in capitals, then its length, then its last letter.
+@@stdin
+coding
+@@sol
+program Word;
+var
+  w: string;
+begin
+  readln(w);
+  writeln(upcase(w));
+  writeln(length(w));
+  writeln(w[length(w)]);
+end.
+@@code
+upcase ;; Use upcase.
+length ;; Use length.
+
+@@lesson Arrays
+An array holds many values of one type. You choose the index range yourself: `array[1..5] of integer`. Loop over it with `for`.
+@@ex
+program Scores;
+var
+  scores: array[1..5] of integer;
+  i, best: integer;
+begin
+  scores[1] := 7; scores[2] := 3; scores[3] := 9;
+  scores[4] := 4; scores[5] := 6;
+  best := scores[1];
+  for i := 2 to 5 do
+    if scores[i] > best then
+      best := scores[i];
+  writeln('Best: ', best);
+  for i := 5 downto 1 do
+    write(scores[i], ' ');
+  writeln;
+end.
+@@task
+Read 5 numbers (one per line) into an array, then print their total and then the smallest one.
+@@stdin
+8
+2
+11
+5
+4
+@@sol
+program Total;
+var
+  a: array[1..5] of integer;
+  i, total, small: integer;
+begin
+  for i := 1 to 5 do
+    readln(a[i]);
+  total := 0;
+  small := a[1];
+  for i := 1 to 5 do
+  begin
+    total := total + a[i];
+    if a[i] < small then
+      small := a[i];
+  end;
+  writeln(total);
+  writeln(small);
+end.
+@@code
+array ;; Store the numbers in an array.
+
+@@unit Procedures and records
+@@review
+What's the difference between a procedure and a function?
+* A function gives back a value, a procedure doesn't
+- A procedure is faster
+- There is no difference
+
+What does var do in front of a parameter?
+* Lets the procedure change the caller's variable
+- Makes it a constant
+- Makes the parameter optional
+
+How do you read the name field of a record p?
+* p.name
+- p[name]
+- p->name
+
+@@lesson Procedures
+A `procedure` is a named block of code you can run again and again. Write it **above** the main `begin`. It can take parameters with types.
+@@ex
+program Greet;
+
+procedure Line;
+begin
+  writeln('----------');
+end;
+
+procedure Hello(name: string; times: integer);
+var
+  i: integer;
+begin
+  for i := 1 to times do
+    writeln('Hi ', name, '!');
+end;
+
+begin
+  Line;
+  Hello('Ava', 2);
+  Line;
+end.
+@@task
+Write a procedure `Box(n: integer)` that prints `n` lines of `#####`. Call it with 3.
+@@sol
+program Boxes;
+
+procedure Box(n: integer);
+var
+  i: integer;
+begin
+  for i := 1 to n do
+    writeln('#####');
+end;
+
+begin
+  Box(3);
+end.
+@@code
+procedure ;; Write a procedure.
+Box\s*\(\s*3\s*\) ;; Call Box(3).
+
+@@lesson Functions
+A `function` gives back a value. Its return type goes after the brackets, and you set the answer with `Result := ...` (or by assigning to the function's name).
+@@ex
+program Funcs;
+
+function Square(x: integer): integer;
+begin
+  Result := x * x;
+end;
+
+function IsEven(n: integer): boolean;
+begin
+  IsEven := n mod 2 = 0;
+end;
+
+begin
+  writeln(Square(7));
+  writeln(IsEven(10));
+  writeln(Square(3) + Square(4));
+end.
+@@task
+Write a function `Bigger(a, b: integer): integer` that returns the bigger number. Read two numbers and print the bigger one using it.
+@@stdin
+14
+31
+@@sol
+program Big;
+
+function Bigger(a, b: integer): integer;
+begin
+  if a > b then
+    Result := a
+  else
+    Result := b;
+end;
+
+var
+  x, y: integer;
+begin
+  readln(x);
+  readln(y);
+  writeln(Bigger(x, y));
+end.
+@@code
+function ;; Write a function.
+
+@@lesson var parameters
+Normally a procedure gets a **copy** of each value. Put `var` in front of a parameter and it gets the real variable, so changes stick. That's how you get more than one answer out.
+@@ex
+program Swaps;
+
+procedure Swap(var a, b: integer);
+var
+  t: integer;
+begin
+  t := a;
+  a := b;
+  b := t;
+end;
+
+procedure AddOne(n: integer);
+begin
+  n := n + 1;
+end;
+
+var
+  x, y: integer;
+begin
+  x := 1; y := 2;
+  Swap(x, y);
+  writeln(x, ' ', y);
+  AddOne(x);
+  writeln(x);
+end.
+@@task
+Write a procedure `Double(var n: integer)` that doubles `n`. Read a number, double it twice with your procedure, and print it.
+@@stdin
+5
+@@sol
+program Doubling;
+
+procedure Double(var n: integer);
+begin
+  n := n * 2;
+end;
+
+var
+  x: integer;
+begin
+  readln(x);
+  Double(x);
+  Double(x);
+  writeln(x);
+end.
+@@code
+var\s+n ;; Use a var parameter so the change sticks.
+
+@@lesson Records
+A `record` groups values together, like a little struct. Make a new type in a `type` section, then use `.` to get each field. You can even have an array of records!
+@@ex
+program Players;
+type
+  TPlayer = record
+    name: string;
+    level: integer;
+  end;
+var
+  team: array[1..2] of TPlayer;
+  i: integer;
+begin
+  team[1].name := 'Ava';
+  team[1].level := 12;
+  team[2].name := 'Ben';
+  team[2].level := 9;
+  for i := 1 to 2 do
+    writeln(team[i].name, ' is level ', team[i].level);
+end.
+@@task
+Make a record type `TPet` with `name: string` and `age: integer`. Make a pet called `Rex` who is `3`, then print `Rex is 3`. Then add 1 to its age and print `Rex is 4`.
+@@sol
+program Pets;
+type
+  TPet = record
+    name: string;
+    age: integer;
+  end;
+var
+  p: TPet;
+begin
+  p.name := 'Rex';
+  p.age := 3;
+  writeln(p.name, ' is ', p.age);
+  p.age := p.age + 1;
+  writeln(p.name, ' is ', p.age);
+end.
+@@code
+record ;; Make a record type.

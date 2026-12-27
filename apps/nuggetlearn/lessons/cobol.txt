@@ -1,0 +1,641 @@
+@@course
+id: cobol
+name: COBOL
+lang: cobol
+icon: COB
+color: #374151
+blurb: The 1959 business language that still runs banks today.
+about: **COBOL** ("COmmon Business-Oriented Language") was made in 1959, partly based on Grace Hopper's work. It was designed to read almost like English, so business people could follow it. It's old, but banks, insurance companies and governments still run **billions of lines** of it, and COBOL programmers are in demand because so few young people know it. Every program has **divisions**: the `DATA DIVISION` lists every variable and its exact size, and the `PROCEDURE DIVISION` holds the code. Sentences end with a full stop. This course uses **free format** like GnuCOBOL (`cobc -free`), so you don't need to start code in column 8. Comments start with `*>`.
+
+@@unit Basics
+@@review
+Where do you declare variables in COBOL?
+* In the WORKING-STORAGE SECTION of the DATA DIVISION
+- At the top of the PROCEDURE DIVISION
+- Anywhere you like
+
+What does PIC X(10) mean?
+* Text that is exactly 10 characters long
+- A number with 10 digits
+- A picture 10 pixels wide
+
+If WS-N is PIC 999 and holds 42, what does DISPLAY WS-N show?
+* 042
+- 42
+- 42.0
+
+@@lesson Hello, COBOL
+The smallest COBOL program needs an `IDENTIFICATION DIVISION` with a `PROGRAM-ID`, and a `PROCEDURE DIVISION` with the code. `DISPLAY` prints a line. `STOP RUN.` ends the program.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. HELLO.
+PROCEDURE DIVISION.
+    *> My first COBOL program
+    DISPLAY "Hello, Nugget!"
+    DISPLAY "COBOL is from " 1959
+    STOP RUN.
+@@task
+Print `READY.` and then `COBOL STILL RUNS BANKS` on the next line.
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. READY.
+PROCEDURE DIVISION.
+    DISPLAY "READY."
+    DISPLAY "COBOL STILL RUNS BANKS"
+    STOP RUN.
+@@code
+DISPLAY ;; Use DISPLAY to print.
+STOP RUN ;; End with STOP RUN.
+
+@@lesson Variables
+Variables live in the `DATA DIVISION`, in the `WORKING-STORAGE SECTION`. Each one starts with a level number `01`, then a name, then a **PIC**ture saying its exact shape:
+- `PIC X(10)` 10 characters of text
+- `PIC 9(3)` a 3-digit whole number (0 to 999)
+- `VALUE` gives it a starting value
+
+Text is padded with spaces to fill its size. `DISPLAY` can show several things in a row.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. VARS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-NAME   PIC X(5) VALUE "Ava".
+01 WS-SCORE  PIC 9(3) VALUE 42.
+PROCEDURE DIVISION.
+    DISPLAY WS-NAME "has " WS-SCORE " points"
+    DISPLAY "[" WS-NAME "]"
+    STOP RUN.
+@@task
+Make `WS-GAME` as `PIC X(5)` with value `"Snake"`, and `WS-LIVES` as `PIC 9` with value `3`. Print `Snake lives: 3`.
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. GAME.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-GAME   PIC X(5) VALUE "Snake".
+01 WS-LIVES  PIC 9    VALUE 3.
+PROCEDURE DIVISION.
+    DISPLAY WS-GAME " lives: " WS-LIVES
+    STOP RUN.
+@@code
+PIC\s+X ;; Make a PIC X variable for the text.
+PIC\s+9 ;; Make a PIC 9 variable for the number.
+
+@@lesson MOVE and maths
+- `MOVE x TO y` copies a value into a variable
+- `ADD 5 TO x`, `SUBTRACT 2 FROM x`
+- `MULTIPLY a BY b GIVING c`
+- `DIVIDE a BY b GIVING c REMAINDER r`
+
+Numbers are shown with **all** their digits, so `PIC 99` holding 5 shows `05`.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. MATHS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-COINS  PIC 9(3).
+01 WS-TOTAL  PIC 9(4).
+PROCEDURE DIVISION.
+    MOVE 10 TO WS-COINS
+    ADD 5 TO WS-COINS
+    SUBTRACT 3 FROM WS-COINS
+    DISPLAY "Coins: " WS-COINS
+    MULTIPLY WS-COINS BY 4 GIVING WS-TOTAL
+    DISPLAY "Total: " WS-TOTAL
+    STOP RUN.
+@@task
+There are 23 slices of pizza and 4 people. Use `DIVIDE ... GIVING ... REMAINDER` with two `PIC 99` variables, then display each one on its own line.
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PIZZA.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-EACH  PIC 99.
+01 WS-LEFT  PIC 99.
+PROCEDURE DIVISION.
+    DIVIDE 23 BY 4 GIVING WS-EACH REMAINDER WS-LEFT
+    DISPLAY WS-EACH
+    DISPLAY WS-LEFT
+    STOP RUN.
+@@code
+DIVIDE ;; Use DIVIDE.
+REMAINDER ;; Get the leftover with REMAINDER.
+
+@@lesson COMPUTE and decimals
+`COMPUTE` does a whole formula with `+ - * / **` and brackets. For decimals, `V` marks where the point goes: `PIC 9(3)V99` holds 123.45 — but `V` is invisible when you print it!
+
+To print nicely, use an **edited** picture:
+- `Z` is a digit that shows a space instead of a leading zero
+- `.` prints a real decimal point, `,` prints a comma
+- `ROUNDED` rounds instead of chopping off extra decimals
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PRICES.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-PRICE  PIC 9(3)V99 VALUE 12.50.
+01 WS-COST   PIC 9(4)V99.
+01 WS-SHOW   PIC Z,ZZ9.99.
+PROCEDURE DIVISION.
+    COMPUTE WS-COST = WS-PRICE * 3 + 1.25
+    DISPLAY "Raw:    " WS-COST
+    MOVE WS-COST TO WS-SHOW
+    DISPLAY "Pretty: " WS-SHOW
+    COMPUTE WS-SHOW ROUNDED = 1000 / 3
+    DISPLAY "Third:  " WS-SHOW
+    STOP RUN.
+@@task
+A ticket costs 7.50. `COMPUTE` the price of 12 tickets into a variable with the picture `ZZ9.99` and display it.
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TICKETS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-TOTAL  PIC ZZ9.99.
+PROCEDURE DIVISION.
+    COMPUTE WS-TOTAL = 7.50 * 12
+    DISPLAY WS-TOTAL
+    STOP RUN.
+@@code
+COMPUTE ;; Use COMPUTE.
+ZZ9\.99 ;; Use the picture ZZ9.99.
+
+@@lesson ACCEPT
+`ACCEPT x` reads one line of input into a variable. If the variable is a number (`PIC 9`), the text is turned into a number. `FUNCTION TRIM(x)` removes the padding spaces from text.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ASK.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-NAME   PIC X(20).
+01 WS-AGE    PIC 99.
+01 WS-LATER  PIC ZZ9.
+PROCEDURE DIVISION.
+    ACCEPT WS-NAME
+    ACCEPT WS-AGE
+    COMPUTE WS-LATER = WS-AGE + 10
+    DISPLAY "Hi " FUNCTION TRIM(WS-NAME) "!"
+    DISPLAY "In 10 years you will be" WS-LATER
+    STOP RUN.
+@@stdin
+Ava
+12
+@@task
+Read two whole numbers (one per line) and display their sum using a `PIC ZZZ9` variable.
+@@stdin
+15
+27
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ADDER.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-A    PIC 999.
+01 WS-B    PIC 999.
+01 WS-SUM  PIC ZZZ9.
+PROCEDURE DIVISION.
+    ACCEPT WS-A
+    ACCEPT WS-B
+    ADD WS-A WS-B GIVING WS-SUM
+    DISPLAY WS-SUM
+    STOP RUN.
+@@code
+ACCEPT ;; Use ACCEPT to read input.
+ZZZ9 ;; Use PIC ZZZ9 for the sum.
+
+@@unit Decisions and loops
+@@review
+How do you end an IF block?
+* END-IF
+- ENDIF;
+- }
+
+Which PERFORM counts with a variable?
+* PERFORM VARYING ... FROM ... BY ... UNTIL
+- PERFORM FOR
+- PERFORM COUNT
+
+What is a paragraph in COBOL?
+* A named block of code you can PERFORM
+- A long comment
+- A text variable
+
+@@lesson IF
+`IF condition ... ELSE ... END-IF`. Compare with `=  >  <  >=  <=` or words like `NOT =` and `GREATER THAN`. Join conditions with `AND` / `OR`.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CHECK.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-SCORE  PIC 999 VALUE 75.
+PROCEDURE DIVISION.
+    IF WS-SCORE >= 90
+        DISPLAY "Amazing"
+    ELSE
+        IF WS-SCORE >= 50
+            DISPLAY "You passed"
+        ELSE
+            DISPLAY "Try again"
+        END-IF
+    END-IF
+    IF WS-SCORE > 50 AND WS-SCORE < 80
+        DISPLAY "Middle score"
+    END-IF
+    STOP RUN.
+@@task
+Read a number. Display `EVEN` if it's even, otherwise `ODD`. Tip: `FUNCTION MOD(WS-N, 2)` gives the remainder.
+@@stdin
+7
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EVENODD.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-N  PIC 9(5).
+PROCEDURE DIVISION.
+    ACCEPT WS-N
+    IF FUNCTION MOD(WS-N, 2) = 0
+        DISPLAY "EVEN"
+    ELSE
+        DISPLAY "ODD"
+    END-IF
+    STOP RUN.
+@@code
+IF ;; Use IF.
+END-IF ;; Close it with END-IF.
+
+@@lesson EVALUATE
+`EVALUATE` is COBOL's switch. Each `WHEN` gives a value or a range (`2 THRU 6`). Two `WHEN`s in a row share the code under the second one. `WHEN OTHER` catches the rest. `EVALUATE TRUE` lets each `WHEN` be a whole condition.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. DAYS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-DAY   PIC 9 VALUE 6.
+01 WS-TEMP  PIC 99 VALUE 31.
+PROCEDURE DIVISION.
+    EVALUATE WS-DAY
+        WHEN 1
+        WHEN 7
+            DISPLAY "Weekend"
+        WHEN 2 THRU 6
+            DISPLAY "School day"
+        WHEN OTHER
+            DISPLAY "Not a day"
+    END-EVALUATE
+    EVALUATE TRUE
+        WHEN WS-TEMP > 30
+            DISPLAY "Hot"
+        WHEN WS-TEMP > 15
+            DISPLAY "Nice"
+        WHEN OTHER
+            DISPLAY "Cold"
+    END-EVALUATE
+    STOP RUN.
+@@task
+Read a grade letter into a `PIC X` variable. Display `GREAT` for A, `GOOD` for B or C, and `KEEP GOING` for anything else.
+@@stdin
+C
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. GRADE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-G  PIC X.
+PROCEDURE DIVISION.
+    ACCEPT WS-G
+    EVALUATE WS-G
+        WHEN "A"
+            DISPLAY "GREAT"
+        WHEN "B"
+        WHEN "C"
+            DISPLAY "GOOD"
+        WHEN OTHER
+            DISPLAY "KEEP GOING"
+    END-EVALUATE
+    STOP RUN.
+@@code
+EVALUATE ;; Use EVALUATE.
+
+@@lesson PERFORM loops
+COBOL loops are all `PERFORM`:
+- `PERFORM 3 TIMES ... END-PERFORM`
+- `PERFORM UNTIL condition ... END-PERFORM` (checks **before** each run)
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LOOPS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-N  PIC 999 VALUE 1.
+PROCEDURE DIVISION.
+    PERFORM 3 TIMES
+        DISPLAY "Hip hip hooray!"
+    END-PERFORM
+    PERFORM UNTIL WS-N > 100
+        MULTIPLY 2 BY WS-N
+    END-PERFORM
+    DISPLAY "First power of 2 over 100: " WS-N
+    STOP RUN.
+@@task
+Read a number and keep halving it (`DIVIDE 2 INTO WS-N`) until it is 0, displaying it before each halving. Use the picture `ZZ9` so it shows without leading zeros.
+@@stdin
+20
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. HALVE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-N     PIC 999.
+01 WS-SHOW  PIC ZZ9.
+PROCEDURE DIVISION.
+    ACCEPT WS-N
+    PERFORM UNTIL WS-N = 0
+        MOVE WS-N TO WS-SHOW
+        DISPLAY WS-SHOW
+        DIVIDE 2 INTO WS-N
+    END-PERFORM
+    STOP RUN.
+@@code
+PERFORM\s+UNTIL ;; Use PERFORM UNTIL.
+
+@@lesson PERFORM VARYING
+`PERFORM VARYING i FROM 1 BY 1 UNTIL i > 5` is COBOL's for loop: it sets `i`, runs the body, adds `BY` each time, and stops when the `UNTIL` is true. Use a negative `BY` to count down. To go below zero a number needs an `S` (sign) in its picture, like `PIC S99` — and then `DISPLAY` shows its sign too, like `+03`.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. COUNTER.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-I      PIC S99.
+01 WS-TOTAL  PIC 999 VALUE 0.
+PROCEDURE DIVISION.
+    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 10
+        ADD WS-I TO WS-TOTAL
+    END-PERFORM
+    DISPLAY "Sum 1 to 10: " WS-TOTAL
+    PERFORM VARYING WS-I FROM 3 BY -1 UNTIL WS-I < 1
+        DISPLAY "Countdown " WS-I
+    END-PERFORM
+    STOP RUN.
+@@task
+Read a number `n` and display its times table from 1 to 5 like `7 X 1 = 7`. Use `PIC 9` for the counter and `PIC ZZ9` for the answer, and `FUNCTION TRIM` to remove the spaces.
+@@stdin
+7
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TIMES.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-N    PIC 9.
+01 WS-I    PIC 9.
+01 WS-ANS  PIC ZZ9.
+PROCEDURE DIVISION.
+    ACCEPT WS-N
+    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+        COMPUTE WS-ANS = WS-N * WS-I
+        DISPLAY WS-N " X " WS-I " = " FUNCTION TRIM(WS-ANS)
+    END-PERFORM
+    STOP RUN.
+@@code
+VARYING ;; Use PERFORM VARYING.
+
+@@lesson Paragraphs
+Big COBOL programs are split into **paragraphs**: a name followed by a full stop, then some sentences. `PERFORM NAME` jumps to a paragraph, runs it, and comes back. `PERFORM NAME 3 TIMES` runs it three times. Make sure the main code does `STOP RUN` before it falls into the paragraphs!
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PARAS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-COUNT  PIC 9 VALUE 0.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    PERFORM DRAW-LINE
+    PERFORM SAY-HI 2 TIMES
+    PERFORM DRAW-LINE
+    STOP RUN.
+
+SAY-HI.
+    ADD 1 TO WS-COUNT
+    DISPLAY "Hi number " WS-COUNT.
+
+DRAW-LINE.
+    DISPLAY "----------".
+@@task
+Write a paragraph `DRAW-BOX` that displays `#####`. From the main paragraph, perform it 3 times.
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. BOXES.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    PERFORM DRAW-BOX 3 TIMES
+    STOP RUN.
+
+DRAW-BOX.
+    DISPLAY "#####".
+@@code
+DRAW-BOX\. ;; Write a paragraph called DRAW-BOX.
+PERFORM\s+DRAW-BOX ;; PERFORM it.
+
+@@unit Data
+@@review
+What does OCCURS 5 TIMES make?
+* A table (array) with 5 items
+- A loop that runs 5 times
+- A text that is 5 letters long
+
+What is a level 88 item?
+* A condition name that is true for certain values
+- A very big number
+- A comment
+
+What does STRING ... INTO do?
+* Joins pieces of text into one variable
+- Splits text into words
+- Turns a number into text
+
+@@lesson Tables
+`OCCURS 5 TIMES` turns an item into a table (an array). Put it **inside** a group (an `01` with smaller levels like `05` below it). Get items with brackets: `WS-SCORE(1)` — tables start at **1**.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TABLES.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-SCORES.
+   05 WS-SCORE  PIC 99 OCCURS 5 TIMES.
+01 WS-I     PIC 9.
+01 WS-BEST  PIC 99 VALUE 0.
+PROCEDURE DIVISION.
+    MOVE 7 TO WS-SCORE(1)
+    MOVE 3 TO WS-SCORE(2)
+    MOVE 9 TO WS-SCORE(3)
+    MOVE 4 TO WS-SCORE(4)
+    MOVE 6 TO WS-SCORE(5)
+    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+        IF WS-SCORE(WS-I) > WS-BEST
+            MOVE WS-SCORE(WS-I) TO WS-BEST
+        END-IF
+    END-PERFORM
+    DISPLAY "Best: " WS-BEST
+    DISPLAY "All:  " WS-SCORES
+    STOP RUN.
+@@task
+Read 5 numbers (one per line) into a table, then display their total using a `PIC ZZ9` variable.
+@@stdin
+8
+2
+11
+5
+4
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TOTALS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-NUMS.
+   05 WS-NUM  PIC 99 OCCURS 5 TIMES.
+01 WS-I      PIC 9.
+01 WS-TOTAL  PIC 999 VALUE 0.
+01 WS-SHOW   PIC ZZ9.
+PROCEDURE DIVISION.
+    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+        ACCEPT WS-NUM(WS-I)
+        ADD WS-NUM(WS-I) TO WS-TOTAL
+    END-PERFORM
+    MOVE WS-TOTAL TO WS-SHOW
+    DISPLAY WS-SHOW
+    STOP RUN.
+@@code
+OCCURS ;; Use OCCURS to make a table.
+
+@@lesson Groups
+A **group** is an `01` with smaller items under it (`05`, `10`...). The group is just all its pieces stuck together, so you can display or move the whole record at once. This is how COBOL describes records in files, like a row of a bank statement.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. GROUPS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-PLAYER.
+   05 WS-NAME   PIC X(6) VALUE "Ava".
+   05 WS-LEVEL  PIC 99   VALUE 12.
+   05 WS-CLASS  PIC X(4) VALUE "MAGE".
+PROCEDURE DIVISION.
+    DISPLAY "[" WS-PLAYER "]"
+    ADD 1 TO WS-LEVEL
+    MOVE "Ben" TO WS-NAME
+    DISPLAY "[" WS-PLAYER "]"
+    STOP RUN.
+@@task
+Make a group `WS-DATE` with `WS-DAY PIC 99`, `WS-SEP PIC X VALUE "/"` and `WS-MONTH PIC 99`. Move 25 into the day and 12 into the month, then display `WS-DATE` (it should show `25/12`).
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. DATES.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-DATE.
+   05 WS-DAY    PIC 99.
+   05 WS-SEP    PIC X VALUE "/".
+   05 WS-MONTH  PIC 99.
+PROCEDURE DIVISION.
+    MOVE 25 TO WS-DAY
+    MOVE 12 TO WS-MONTH
+    DISPLAY WS-DATE
+    STOP RUN.
+@@code
+05 ;; Put level 05 items under the 01 group.
+
+@@lesson Condition names (88)
+A level **88** item gives a name to some values of the item above it. Then you can write `IF IS-TEEN` instead of `IF WS-AGE >= 13 AND WS-AGE <= 19`. `SET name TO TRUE` puts the first of its values into the item.
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CONDS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-AGE  PIC 99 VALUE 15.
+   88 IS-KID   VALUE 0 THRU 12.
+   88 IS-TEEN  VALUE 13 THRU 19.
+01 WS-LIGHT  PIC X VALUE "R".
+   88 IS-RED    VALUE "R".
+   88 IS-GREEN  VALUE "G".
+PROCEDURE DIVISION.
+    IF IS-TEEN
+        DISPLAY "Teenager"
+    END-IF
+    IF IS-RED
+        DISPLAY "Stop!"
+    END-IF
+    SET IS-GREEN TO TRUE
+    DISPLAY "Light is now " WS-LIGHT
+    IF IS-GREEN
+        DISPLAY "Go!"
+    END-IF
+    STOP RUN.
+@@task
+Read a number from 1 to 99 into `WS-N`. Give it an 88 called `IS-SMALL` for `1 THRU 9` and display `SMALL` if it's true, otherwise `BIG`.
+@@stdin
+42
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SIZES.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-N  PIC 99.
+   88 IS-SMALL  VALUE 1 THRU 9.
+PROCEDURE DIVISION.
+    ACCEPT WS-N
+    IF IS-SMALL
+        DISPLAY "SMALL"
+    ELSE
+        DISPLAY "BIG"
+    END-IF
+    STOP RUN.
+@@code
+88 ;; Make an 88 level condition.
+IF\s+IS-SMALL ;; Use IF IS-SMALL.
+
+@@lesson Text tools
+- `STRING a DELIMITED BY SPACE b DELIMITED BY SIZE INTO c` joins text (`BY SPACE` stops at the first space, `BY SIZE` uses all of it)
+- `FUNCTION UPPER-CASE(x)`, `FUNCTION LOWER-CASE(x)`, `FUNCTION REVERSE(x)`
+- `FUNCTION LENGTH(FUNCTION TRIM(x))` length without padding
+- `INSPECT x TALLYING n FOR ALL "a"` counts letters
+@@ex
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TEXTS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-FIRST  PIC X(10) VALUE "Ada".
+01 WS-LAST   PIC X(10) VALUE "Lovelace".
+01 WS-FULL   PIC X(25).
+01 WS-LEN    PIC 99.
+01 WS-AS     PIC 99 VALUE 0.
+PROCEDURE DIVISION.
+    STRING WS-FIRST DELIMITED BY SPACE
+           " " DELIMITED BY SIZE
+           WS-LAST DELIMITED BY SPACE
+        INTO WS-FULL
+    END-STRING
+    DISPLAY FUNCTION TRIM(WS-FULL)
+    DISPLAY FUNCTION UPPER-CASE(WS-FULL)
+    MOVE FUNCTION LENGTH(FUNCTION TRIM(WS-FULL)) TO WS-LEN
+    DISPLAY "Letters: " WS-LEN
+    INSPECT WS-FULL TALLYING WS-AS FOR ALL "a"
+    DISPLAY "Letter a: " WS-AS
+    STOP RUN.
+@@task
+Read a word into `WS-WORD PIC X(20)`. Display it in capitals (trimmed), then display its length (without the padding) in a `PIC 99` variable.
+@@stdin
+coding
+@@sol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. WORDS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-WORD  PIC X(20).
+01 WS-LEN   PIC 99.
+PROCEDURE DIVISION.
+    ACCEPT WS-WORD
+    DISPLAY FUNCTION UPPER-CASE(FUNCTION TRIM(WS-WORD))
+    MOVE FUNCTION LENGTH(FUNCTION TRIM(WS-WORD)) TO WS-LEN
+    DISPLAY WS-LEN
+    STOP RUN.
+@@code
+UPPER-CASE ;; Use FUNCTION UPPER-CASE.
+LENGTH ;; Use FUNCTION LENGTH.
