@@ -4,8 +4,8 @@ name: ESP32 (C++)
 lang: esp32
 icon: 📟
 color: #E7352C
-blurb: Program a real microchip: blink lights, read buttons, use WiFi.
-about: The ESP32 is a tiny, cheap computer with WiFi and Bluetooth. You program it in C++ to control lights, buttons, motors and sensors. No board? No problem: this app has a pretend ESP32 inside, so everything here runs offline. The code is real Arduino code, so it works on a real board too. If C++ is brand new to you, peek at the C++ course first.
+blurb: Program a real microchip: plug it in with USB, blink lights, read buttons.
+about: The ESP32 is a tiny, cheap computer. You plug it into your computer with a USB cable and program it in C++ to control lights, buttons, motors and sensors. No board? No problem: this app has a pretend ESP32 inside, so everything here runs offline. The code is real Arduino code, so it works on a real board too. If C++ is brand new to you, peek at the C++ course first.
 
 @@unit First steps
 @@review
@@ -107,6 +107,51 @@ void loop() {
 }
 @@code
 delay\s*\(\s*1000\s*\) ;; Wait one second with delay(1000);
+
+@@lesson Put it on a real ESP32
+Got a board? Plug it into your computer with a USB cable. The cable powers it, uploads your code and carries the Serial messages. Use a **data** cable, because many cheap ones only charge.
+
+- Install the free [Arduino IDE](https://www.arduino.cc/en/software)
+- Open **Boards Manager**, search `esp32`, and install the one by **Espressif Systems**
+- Plug in the board. Pick **ESP32 Dev Module** and its port.
+- Paste your code and press the **Upload** arrow
+- Open the **Serial Monitor** and set it to `115200`
+
+**If it doesn't work**
+
+- Stuck on `Connecting...`? Hold the **BOOT** button on the board while it uploads.
+- No port in the list? Try another cable first, then install the CP210x or CH340 USB driver.
+- Weird symbols in the Serial Monitor? The speed doesn't match `Serial.begin`.
+- Missed the first message? Press **EN** on the board to restart it.
+
+No board? Skip the plugging in. The pretend one here works for the whole course.
+@@quiz
+The Serial Monitor shows strange symbols. What's wrong?
+* The speed doesn't match Serial.begin
+- The board is broken
+- The cable is too long
+@@task
+Write a test program: print `Board OK` once in `setup()`, then `Still running` every `1000` ms in `loop()`. If you have a board, upload it and watch the Serial Monitor!
+@@stdin
+run 3
+@@start
+void setup() {
+
+}
+
+void loop() {
+
+}
+@@sol
+void setup() {
+  Serial.begin(115200);
+  Serial.println("Board OK");
+}
+
+void loop() {
+  Serial.println("Still running");
+  delay(1000);
+}
 
 @@lesson Printing values
 `Serial.print` stays on the same line and `Serial.println` ends the line. Chain them to mix text and numbers.
@@ -619,7 +664,7 @@ Copy the example, then add `presses++` and print inside the `if`.
 @@lesson Analog sensors
 Knobs, light sensors and many others don't just say on or off. They give a **voltage** anywhere from 0 to 3.3 volts.
 
-`analogRead(pin)` turns that into a number from `0` to `4095`. Use pins **32 to 39** for this: the other analog pins stop working when WiFi is on.
+`analogRead(pin)` turns that into a number from `0` to `4095`. Pins **32 to 39** are the safest ones for this.
 
 In the Input box, `pin 34 = 2000` sets what the sensor reads.
 @@ex
@@ -1165,297 +1210,220 @@ attachInterrupt ;; Use attachInterrupt in setup().
 IRAM_ATTR ;; Mark the function with IRAM_ATTR, or a real ESP32 can crash.
 INPUT_PULLUP ;; Set the pin with pinMode(4, INPUT_PULLUP);
 
-@@unit WiFi
+@@unit Over the USB cable
 @@review
-What does `WiFi.localIP()` give you?
-* The ESP32's address on your network
-- Your WiFi password
-- The internet speed
+What does the USB cable do for your ESP32?
+* Powers it, uploads your code and carries Serial messages
+- Only powers it
+- Only uploads code
 
-Which WiFi can a classic ESP32 join?
-* 2.4 GHz only
-- 5 GHz only
-- Both
+What does `text.toInt()` do?
+* Turns text like "128" into the number 128
+- Turns a number into text
+- Counts the letters
 
-What does `server.handleClient()` do in `loop()`?
-* Answers anyone who opened a page
-- Connects to WiFi
-- Restarts the server
+Why should you close the Serial Monitor before a web page connects?
+* Only one program can use the port at a time
+- The board gets too hot
+- It deletes your code
 
-@@lesson Connect to WiFi
-WiFi is what makes the ESP32 special. Add `#include <WiFi.h>` at the top, call `WiFi.begin(name, password)`, then wait until `WiFi.status()` is `WL_CONNECTED`.
+@@lesson Commands with numbers
+You can already send `on` and `off` through the cable. Now send a **number** too, like `bright 128`.
 
-`WiFi.localIP()` is the board's address on your network.
+A few String tools make that easy:
 
-- The classic ESP32 only joins **2.4 GHz** WiFi, not 5 GHz
-- Never upload code with your real password to a public GitHub repo
-
-The WiFi here is pretend, so any name and password work.
+- `text.startsWith("bright ")` checks how it begins
+- `text.substring(7)` is everything from letter 7 on (counting starts at 0)
+- `.toInt()` turns that text into a number
 @@ex
-#include <WiFi.h>
-
 void setup() {
   Serial.begin(115200);
-  WiFi.begin("MyWiFi", "password123");
-
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println(" connected!");
 }
 
 void loop() {
+  String text = "speed 42";
+  int value = text.substring(6).toInt();
+  Serial.println(value + 1);
+  delay(1000);
 }
 @@task
-Connect to the WiFi `Home` with password `pizza1234`. Print a `.` every `500` ms while waiting. Then, on a **new line**, print `IP: ` followed by the address.
-@@start
-#include <WiFi.h>
-
-void setup() {
-  Serial.begin(115200);
-
-}
-
-void loop() {
-}
-@@sol
-#include <WiFi.h>
-
-void setup() {
-  Serial.begin(115200);
-  WiFi.begin("Home", "pizza1234");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println();
-  Serial.print("IP: ");
-  Serial.println(WiFi.localIP());
-}
-
-void loop() {
-}
-@@code
-"Home" ;; Connect to the WiFi called Home.
-WL_CONNECTED|isConnected ;; Wait until WiFi.status() is WL_CONNECTED.
-localIP ;; Print WiFi.localIP().
-
-@@lesson A website on a chip
-Your ESP32 can be a **web server**. Open its address on any phone on the same WiFi and it sends back a page you wrote.
-
-- `WebServer server(80);` makes it (80 is the normal web port)
-- `server.on("/", home);` runs `home` when someone opens the main page
-- `server.send(200, "text/html", page);` sends the answer. 200 means OK.
-- `server.handleClient();` must be in `loop()`
-
-In the Input box, `at 3000 visit /` pretends someone opened the page after 3 seconds.
-@@ex
-#include <WiFi.h>
-#include <WebServer.h>
-
-WebServer server(80);
-
-void home() {
-  server.send(200, "text/html", "<h1>Hello from my ESP32!</h1>");
-}
-
-void setup() {
-  Serial.begin(115200);
-  WiFi.begin("Home", "pizza1234");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-  }
-  Serial.println(WiFi.localIP());
-  server.on("/", home);
-  server.begin();
-}
-
-void loop() {
-  server.handleClient();
-}
-@@task
-Add a second page at `/uptime`. It should send `text/plain` with how many **whole seconds** the board has been on, like `Up for 3 seconds`.
+Read lines from Serial. For `bright` and a number, like `bright 128`, set the LED on pin `2` to that brightness with `analogWrite`. For anything else, print `?`
 @@stdin
-at 3500 visit /uptime
-at 4200 visit /
+bright 128
+at 1000 serial bright 255
+at 2000 serial hello
+at 3000 serial bright 0
 @@start
-#include <WiFi.h>
-#include <WebServer.h>
-
-WebServer server(80);
-
-void home() {
-  server.send(200, "text/html", "<h1>Hello!</h1>");
-}
+const int LED = 2;
 
 void setup() {
-  WiFi.begin("Home", "pizza1234");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-  }
-  server.on("/", home);
-
-  server.begin();
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
 }
 
 void loop() {
-  server.handleClient();
+  if (Serial.available() > 0) {
+    String text = Serial.readStringUntil('\n');
+    text.trim();
+
+  }
 }
 @@sol
-#include <WiFi.h>
-#include <WebServer.h>
-
-WebServer server(80);
-
-void home() {
-  server.send(200, "text/html", "<h1>Hello!</h1>");
-}
-
-void uptime() {
-  server.send(200, "text/plain", "Up for " + String(millis() / 1000) + " seconds");
-}
+const int LED = 2;
 
 void setup() {
-  WiFi.begin("Home", "pizza1234");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-  }
-  server.on("/", home);
-  server.on("/uptime", uptime);
-  server.begin();
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
 }
 
 void loop() {
-  server.handleClient();
+  if (Serial.available() > 0) {
+    String text = Serial.readStringUntil('\n');
+    text.trim();
+    if (text.startsWith("bright ")) {
+      analogWrite(LED, text.substring(7).toInt());
+    } else {
+      Serial.println("?");
+    }
+  }
 }
-@@has
-200 text/plain: Up for 3 seconds
-200 text/html: <h1>Hello!</h1>
 @@code
-millis ;; Use millis() / 1000 for the seconds.
+toInt ;; Turn the text into a number with .toInt()
+analogWrite ;; Set the brightness with analogWrite.
 @@hint
-Join text and numbers with `"Up for " + String(millis() / 1000) + " seconds"`.
+`"bright "` is 7 letters long with the space, so the number starts at `substring(7)`.
 
-@@lesson Project: Phone light switch
-Put it all together: a web page with buttons that control a real light. Links on the page open `/on` and `/off`, and those pages switch the LED.
+@@lesson Live graphs
+The Arduino IDE can draw your sensor as a moving graph. Open **Tools → Serial Plotter** while the board is plugged in.
 
-A long page is easier to write as a **raw string**: everything between `R"(` and `)"` is kept exactly as you typed it, quotes and all.
+It draws every line you print. Give each value a name with `:` and split them with `,` to get several coloured lines:
+
+```
+light:740,limit:1000
+```
+
+Don't put spaces in, and print nothing else, or the graph gets confused.
 @@ex
-#include <WiFi.h>
-#include <WebServer.h>
-
-WebServer server(80);
-
-const char page[] = R"(
-<h1>My lamp</h1>
-<a href="/on">ON</a>
-<a href="/off">OFF</a>
-)";
-
-void home() {
-  server.send(200, "text/html", page);
-}
-
 void setup() {
-  WiFi.begin("Home", "pizza1234");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-  }
-  server.on("/", home);
-  server.begin();
+  Serial.begin(115200);
 }
 
 void loop() {
-  server.handleClient();
+  int light = analogRead(34);
+  Serial.printf("light:%d,limit:%d\n", light, 1000);
+  delay(500);
 }
 @@task
-Make `/on` turn on the LED on pin `2` and `/off` turn it off. After each one, send the same `page` again so the buttons stay on screen.
+Two knobs are on pins `34` and `35`. Every `1000` ms, print both for the plotter, like `a:100,b:200`.
 @@stdin
-at 3000 visit /
-at 3500 visit /on
-at 4000 visit /off
-at 4500 visit /on
+run 3
+pin 34 = 100
+pin 35 = 200
+at 900 pin 34 = 1500
+at 1900 pin 35 = 4095
 @@start
-#include <WiFi.h>
-#include <WebServer.h>
-
-const int LED = 2;
-WebServer server(80);
-
-const char page[] = R"(
-<h1>My lamp</h1>
-<a href="/on">ON</a>
-<a href="/off">OFF</a>
-)";
-
-void home() {
-  server.send(200, "text/html", page);
-}
-
 void setup() {
-  pinMode(LED, OUTPUT);
-  WiFi.begin("Home", "pizza1234");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-  }
-  server.on("/", home);
-
-  server.begin();
+  Serial.begin(115200);
 }
 
 void loop() {
-  server.handleClient();
+
 }
 @@sol
-#include <WiFi.h>
-#include <WebServer.h>
-
-const int LED = 2;
-WebServer server(80);
-
-const char page[] = R"(
-<h1>My lamp</h1>
-<a href="/on">ON</a>
-<a href="/off">OFF</a>
-)";
-
-void home() {
-  server.send(200, "text/html", page);
-}
-
-void turnOn() {
-  digitalWrite(LED, HIGH);
-  home();
-}
-
-void turnOff() {
-  digitalWrite(LED, LOW);
-  home();
-}
-
 void setup() {
-  pinMode(LED, OUTPUT);
-  WiFi.begin("Home", "pizza1234");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-  }
-  server.on("/", home);
-  server.on("/on", turnOn);
-  server.on("/off", turnOff);
-  server.begin();
+  Serial.begin(115200);
 }
 
 void loop() {
-  server.handleClient();
+  Serial.printf("a:%d,b:%d\n", analogRead(34), analogRead(35));
+  delay(1000);
+}
+@@code
+analogRead\s*\(\s*34 ;; Read pin 34 with analogRead.
+analogRead\s*\(\s*35 ;; Read pin 35 with analogRead.
+
+@@lesson Project: Control it from a web page
+A web page can talk to your ESP32 **through the cable**. It's called **Web Serial**. It works in Chrome and Edge on a computer, but not in Safari or on phones.
+
+This is the web page part. Its buttons send `on` and `off`:
+
+```html
+<button onclick="connect()">Connect</button>
+<button onclick="send('on')">ON</button>
+<button onclick="send('off')">OFF</button>
+<script>
+let writer;
+async function connect() {
+  const port = await navigator.serial.requestPort();
+  await port.open({ baudRate: 115200 });
+  writer = port.writable.getWriter();
+}
+function send(text) {
+  writer.write(new TextEncoder().encode(text + "\n"));
+}
+</script>
+```
+
+- Put it on an `https` site, or Web Serial won't work
+- Press **Connect** first, and pick your board from the list
+- Close the Serial Monitor before that. Only one program can use the board at a time.
+
+You write the ESP32 part.
+@@ex
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    String text = Serial.readStringUntil('\n');
+    text.trim();
+    Serial.println("Page says: " + text);
+  }
+}
+@@task
+Listen for the page. `on` turns on the LED on pin `2` and prints `LED is on`. `off` turns it off and prints `LED is off`.
+@@stdin
+at 1000 serial on
+at 2000 serial off
+at 3000 serial on
+@@start
+const int LED = 2;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+
+}
+@@sol
+const int LED = 2;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    String text = Serial.readStringUntil('\n');
+    text.trim();
+    if (text == "on") {
+      digitalWrite(LED, HIGH);
+      Serial.println("LED is on");
+    } else if (text == "off") {
+      digitalWrite(LED, LOW);
+      Serial.println("LED is off");
+    }
+  }
 }
 @@check
-if (/404/.test(out)) return 'A page is missing. Add server.on("/on", ...) and server.on("/off", ...).';
-if ((out.match(/↳ 200/g) || []).length < 4) return 'Every page should answer with server.send(200, ...).';
-const ev = [...out.matchAll(/\[([\d.]+)s\] GPIO 2 → (HIGH|LOW)/g)].filter(m => +m[1] >= 2.9).map(m => m[2]).join(' ');
-return ev === 'HIGH LOW HIGH' ? true : 'Opening /on, /off and /on should turn pin 2 on, off and on again.';
-@@hint
-Write `void turnOn()` that calls `digitalWrite(LED, HIGH);` and then `home();`
+const pins = [...out.matchAll(/GPIO 2 → (HIGH|LOW)/g)].map(m => m[1]).join(' ').replace(/^LOW (?=HIGH)/, '');
+if (pins !== 'HIGH LOW HIGH') return 'The LED should go on, off, then on again.';
+const said = out.split('\n').filter(x => /^LED is/.test(x)).join(', ');
+return said === 'LED is on, LED is off, LED is on' ? true : 'It should print LED is on, LED is off, LED is on.';
 
 @@unit Real projects
 @@review
@@ -1472,7 +1440,7 @@ A servo is told `write(90)`. What happens?
 A motor makes your ESP32 keep restarting. What's the likely reason?
 * It takes too much power, so give it its own supply
 - The code is too long
-- The WiFi is off
+- The cable is too short
 
 @@lesson Moving a servo
 A **servo** is a motor that turns to an exact angle, from 0 to 180 degrees. Great for robot arms, locks and flags.
@@ -1675,44 +1643,3 @@ if (at(1.8) !== 'HIGH' || at(2.8) !== 'HIGH') return 'Between 1000 and 1500 the 
 if (at(3.3) !== 'LOW') return 'At 3 seconds it reads 1600, so the lamp should turn off.';
 if (at(3.8) !== 'LOW') return 'At 3.5 seconds it reads 1200, so the lamp should stay off.';
 return at(4.5) === 'HIGH' ? true : 'At 4 seconds it reads 800, so the lamp should turn on again.';
-
-@@lesson Put it on a real ESP32
-Ready for the real thing? You need an ESP32 board (search for "ESP32 DevKit"), a computer, and a USB cable that carries **data**. Many cheap cables only charge.
-
-- Install the free [Arduino IDE](https://www.arduino.cc/en/software)
-- Open **Boards Manager**, search `esp32`, and install the one by **Espressif Systems**
-- Plug in the board. Pick **ESP32 Dev Module** and its port.
-- Paste your code and press the **Upload** arrow
-- Open the **Serial Monitor** and set it to `115200`
-
-**If it doesn't work**
-
-- Stuck on `Connecting...`? Hold the **BOOT** button on the board while it uploads.
-- No port in the list? Try another cable first, then install the CP210x or CH340 USB driver.
-- Weird symbols in the Serial Monitor? The speed doesn't match `Serial.begin`.
-@@quiz
-The Serial Monitor shows strange symbols. What's wrong?
-* The speed doesn't match Serial.begin
-- The board is broken
-- The LED is backwards
-@@task
-Write a test program for your new board: in `setup()` print `Board OK`, then blink the LED on pin `2` in `loop()`, `500` ms on and `500` ms off. Copy it to your computer and try it for real!
-@@stdin
-run 3
-@@start
-
-@@sol
-const int LED = 2;
-
-void setup() {
-  Serial.begin(115200);
-  pinMode(LED, OUTPUT);
-  Serial.println("Board OK");
-}
-
-void loop() {
-  digitalWrite(LED, HIGH);
-  delay(500);
-  digitalWrite(LED, LOW);
-  delay(500);
-}
