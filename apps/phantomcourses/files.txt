@@ -7,6 +7,8 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+asmbasic.js
+esolangs.js
 rlang.js
 ruby.js
 php.js
@@ -59,3 +61,8 @@ lessons/md.txt
 lessons/php.txt
 lessons/ruby.txt
 lessons/r.txt
+lessons/bf.txt
+lessons/lol.txt
+lessons/emoji.txt
+lessons/asm.txt
+lessons/basic.txt

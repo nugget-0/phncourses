@@ -183,7 +183,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -300,6 +300,11 @@ KW["md"] = "";
 KW["php"] = "echo print if else elseif while do for foreach as switch case default break continue function return class new public private protected static extends implements interface abstract const try catch finally throw true false null array match fn use global isset empty unset";
 KW["ruby"] = "def end if elsif else unless while until for in do case when then begin rescue ensure raise return class module self nil true false and or not yield puts print p gets attr_accessor attr_reader new each map select";
 KW["r"] = "if else for in while repeat function return break next TRUE FALSE NULL NA Inf NaN";
+KW["bf"] = "";
+KW["lol"] = "HAI KTHXBYE VISIBLE GIMMEH I HAS A ITZ R SUM OF DIFF PRODUKT QUOSHUNT MOD BIGGR SMALLR BOTH SAEM DIFFRINT EITHER WON NOT ALL ANY SMOOSH MKAY MAEK IS NOW O RLY? YA RLY MEBBE NO WAI OIC WTF? OMG OMGWTF GTFO IM IN YR OUTTA UPPIN NERFIN TIL WILE HOW IZ IF U SAY SO FOUND WIN FAIL NOOB NUMBR NUMBAR YARN TROOF IT AN BTW CAN HAS";
+KW["emoji"] = "";
+KW["asm"] = "mov add sub inc dec mul imul div idiv cmp jmp je jne jg jl jge jle jz jnz loop call ret push pop and or xor not shl shr lea int section global db dd resb equ";
+KW["basic"] = "PRINT INPUT LET IF THEN ELSE ELSEIF END FOR TO STEP NEXT WHILE WEND DO LOOP UNTIL GOTO GOSUB RETURN DIM REM SELECT CASE SUB FUNCTION CALL EXIT AND OR NOT MOD";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -370,6 +375,11 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["bf"] = HL["none"];
+HL["lol"] = HL["python"];
+HL["emoji"] = HL["none"];
+HL["asm"] = HL["python"];
+HL["basic"] = HL["python"];
 HL["php"] = HL["js"];
 HL["ruby"] = HL["python"];
 HL["r"] = HL["python"];
@@ -426,6 +436,11 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["bf"] = "";
+AC_WORDS["lol"] = "HAI 1.2 KTHXBYE VISIBLE GIMMEH I HAS A ITZ SUM OF DIFF OF PRODUKT OF QUOSHUNT OF MOD OF BOTH SAEM DIFFRINT BIGGR OF SMALLR OF O RLY? YA RLY NO WAI OIC IM IN YR IM OUTTA YR UPPIN YR NERFIN YR TIL WILE HOW IZ I IF U SAY SO FOUND YR I IZ MKAY SMOOSH MAEK NUMBR YARN WIN FAIL";
+AC_WORDS["emoji"] = "";
+AC_WORDS["asm"] = "mov add sub inc dec imul idiv cdq cmp jmp je jne jg jl jge jle loop call ret push pop and or xor not shl shr lea PRINT_DEC PRINT_STRING PRINT_CHAR NEWLINE GET_DEC eax ebx ecx edx esi edi section .data section .text global main db dd";
+AC_WORDS["basic"] = "PRINT INPUT LET IF THEN ELSE ELSEIF END IF FOR TO STEP NEXT WHILE WEND DO LOOP UNTIL GOTO GOSUB RETURN DIM SELECT CASE SUB FUNCTION LEN LEFT$ RIGHT$ MID$ UCASE$ STR$ VAL INT RND ABS SQR";
 AC_WORDS["php"] = "echo print_r var_dump readline fgets(STDIN) trim strlen strtoupper strtolower ucfirst str_repeat str_replace substr strpos explode implode count array_push array_pop in_array array_keys array_values sort rsort array_map array_filter array_sum max min round floor ceil rand intval sprintf printf number_format foreach function return class public private __construct $this new";
 AC_WORDS["ruby"] = "puts print p gets.chomp gets.to_i to_s to_i to_f each map select reject reduce sum times upto length upcase downcase capitalize reverse include? split join sort uniq first last push each_with_index attr_accessor initialize def end class";
 AC_WORDS["r"] = "print cat paste paste0 c length sum mean median max min round seq rep sort rev which ifelse nchar toupper tolower substr sprintf readLines as.numeric function return list data.frame nrow ncol head sapply lapply table names is.na";
@@ -689,6 +704,11 @@ SYMS["md"] = ["#", "*", "_", "-", "`", "[", "]", "(", ")", "!", ">", "|", "~", "
 SYMS["php"] = ["$", "<?php", "\"", "'", ";", "{", "}", "(", ")", "[", "]", "->", "=>", ".", "=", "==", "===", "!", "&&", "||", "<", ">"];
 SYMS["ruby"] = ["\"", "#", "{", "}", "|", "(", ")", "[", "]", ":", "@", "=", "==", "<", ">", ".", "=>", "->", "!", "?"];
 SYMS["r"] = ["<-", "\"", "(", ")", "{", "}", "[", "]", "$", "c(", ",", ":", "%%", "==", "!", "&", "|", "#", "~"];
+SYMS["bf"] = ["+", "-", "<", ">", ".", ",", "[", "]"];
+SYMS["lol"] = ["\"", ":)", "!", "?", ","];
+SYMS["emoji"] = ["\ud83c\udfc1", "\ud83c\udf47", "\ud83c\udf49", "\ud83d\ude00", "\ud83d\udd24", "\u2757\ufe0f", "\u27a1\ufe0f", "\ud83d\udd8d\ud83c\udd95", "\ud83e\uddf2", "\u21aa\ufe0f", "\ud83d\ude45", "\ud83d\udd01", "\ud83d\udd02", "\u2795", "\u2796", "\u2716\ufe0f", "\u2797", "\u25c0\ufe0f", "\u25b6\ufe0f", "\ud83d\ude4c", "\ud83d\udc4d", "\ud83d\udc4e", "\ud83d\udd21", "\ud83d\udd22"];
+SYMS["asm"] = [",", "[", "]", ";", ":", "eax", "ebx", "ecx", "edx", "esi", "edi"];
+SYMS["basic"] = ["\"", ";", "$", "(", ")", "=", "<>", "<", ">", ":", "'"];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -1409,7 +1429,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2611,7 +2631,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2646,6 +2666,11 @@ const STARTER = {
   "php": "<?php\n$name = \"Nugget\";\necho \"Hello, $name!\\n\";\n\nfor ($i = 1; $i <= 3; $i++) {\n    echo \"Round $i\\n\";\n}\n",
   "ruby": "name = \"Nugget\"\nputs \"Hello, #{name}!\"\n\n3.times do |i|\n  puts \"Round #{i + 1}\"\nend\n",
   "r": "name <- \"Nugget\"\ncat(\"Hello,\", name, \"\\n\")\n\nscores <- c(40, 75, 60)\nprint(mean(scores))\n",
+  "bf": "Prints Hi\n++++++++[>+++++++++<-]>.  H is 72\n+++++++++++++++++++++++++++++++++.  i is 105\n",
+  "lol": "HAI 1.2\nI HAS A name ITZ \"Nugget\"\nVISIBLE \"HAI \" name \"!\"\nIM IN YR loop UPPIN YR i TIL BOTH SAEM i AN 3\n  VISIBLE \"ROUND \" SUM OF i AN 1\nIM OUTTA YR loop\nKTHXBYE\n",
+  "emoji": "\ud83c\udfc1 \ud83c\udf47\n  \ud83d\udd24Nugget\ud83d\udd24 \u27a1\ufe0f name\n  \ud83d\ude00 \ud83d\udd24Hello, \ud83e\uddf2name\ud83e\uddf2!\ud83d\udd24\u2757\ufe0f\n  \ud83d\udd02 i \ud83c\udd95\u23e9 1 4\u2757\ufe0f \ud83c\udf47\n    \ud83d\ude00 \ud83d\udd24Round \ud83e\uddf2i\ud83e\uddf2\ud83d\udd24\u2757\ufe0f\n  \ud83c\udf49\n\ud83c\udf49\n",
+  "asm": "%include \"io.inc\"\n\nsection .data\nname db \"Nugget\", 0\n\nsection .text\nglobal main\nmain:\n    PRINT_STRING \"Hello, \"\n    PRINT_STRING name\n    NEWLINE\n    mov ecx, 3\n.again:\n    PRINT_DEC 4, ecx\n    NEWLINE\n    loop .again\n    xor eax, eax\n    ret\n",
+  "basic": "name$ = \"Nugget\"\nPRINT \"Hello, \"; name$; \"!\"\nFOR i = 1 TO 3\n    PRINT \"Round\"; i\nNEXT i\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

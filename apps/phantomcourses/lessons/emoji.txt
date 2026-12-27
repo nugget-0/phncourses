@@ -1,0 +1,479 @@
+@@course
+id: emoji
+name: Emojicode
+lang: emoji
+icon: 🍇
+color: #FF6F61
+blurb: A real programming language written with emoji! 🏁🍇😀
+about: **Emojicode** is a real language where the code is made of **emoji**. 🏁 is where the program starts, 🍇 and 🍉 are like `{` and `}`, 😀 prints, 🔤 wraps text, and ❗️ ends a call. It's strongly typed like Java or Swift: whole numbers are 🔢, decimals 💯, text 🔡 and true/false 👌 (👍 or 👎). On a phone, use your emoji keyboard (and the buttons above the keyboard). This app runs a **learning version** of Emojicode: variables, maths, ↪️ if, 🔁 and 🔂 loops, 🍿 lists, closures and 🐇 classes work like the real thing.
+
+@@unit Basics
+@@review
+Where does an Emojicode program start?
+* 🏁 🍇 ... 🍉
+- main()
+- 😀
+
+How do you write text?
+* 🔤Hello🔤
+- "Hello"
+- 💬Hello💬
+
+What ends a call like 😀 ...?
+* ❗️
+- 🍉
+- a new line
+
+
+@@lesson Hello, emoji
+The program starts at 🏁 and runs everything between 🍇 and 🍉. `😀 🔤text🔤❗️` prints text on its own line. 💭 starts a comment.
+@@ex
+🏁 🍇
+  💭 This prints two lines
+  😀 🔤Hello, Nugget!🔤❗️
+  😀 🔤Emoji are code now 🎉🔤❗️
+🍉
+@@task
+Print `I can code with emoji` and then `🦄` on the next line.
+@@sol
+🏁 🍇
+  😀 🔤I can code with emoji🔤❗️
+  😀 🔤🦄🔤❗️
+🍉
+@@code
+🏁 ;; Start with 🏁 🍇
+😀 ;; Print with 😀
+
+@@lesson Variables
+The value goes **first**, then ➡️ and the name:
+- `🔤Ava🔤 ➡️ name` makes a **constant** (it can't change)
+- `5 ➡️ 🖍🆕 score` makes a **mutable** variable
+- `8 ➡️ 🖍score` changes it
+- `🧲name🧲` inside 🔤 text puts a value in
+@@ex
+🏁 🍇
+  🔤Ava🔤 ➡️ name
+  5 ➡️ 🖍🆕 score
+  😀 🔤🧲name🧲 has 🧲score🧲 points🔤❗️
+  8 ➡️ 🖍score
+  😀 🔤Now 🧲score🧲 points🔤❗️
+🍉
+@@task
+Make a constant `game` with `Snake` and a constant `score` with `42`, then print `Snake score: 42`.
+@@sol
+🏁 🍇
+  🔤Snake🔤 ➡️ game
+  42 ➡️ score
+  😀 🔤🧲game🧲 score: 🧲score🧲🔤❗️
+🍉
+@@code
+➡️?\s*game ;; Make game with 🔤Snake🔤 ➡️ game
+🧲 ;; Use 🧲 to put the values in the text.
+
+@@lesson Maths
+`➕` add, `➖` take away, `✖️` times, `➗` divide, `🚮` remainder. Group with 🤜 ... 🤛 (like brackets).
+
+Whole numbers (🔢) divide to a whole number: `7 ➗ 2` is `3`. Use `7.0` (a 💯) to get `3.5`.
+
+To print a number on its own, turn it into text with `🔡 number 10❗️` (10 means normal base-10 digits).
+@@ex
+🏁 🍇
+  😀 🔡 7 ➕ 3 10❗️❗️
+  😀 🔡 7 ➗ 2 10❗️❗️
+  😀 🔡 7 🚮 2 10❗️❗️
+  😀 🔤🧲7.0 ➗ 2.0🧲🔤❗️
+  😀 🔤🧲🤜2 ➕ 3🤛 ✖️ 4🧲🔤❗️
+🍉
+@@task
+A pizza has 8 slices and there are 3 people. Print how many whole slices each gets, then how many are left over.
+@@sol
+🏁 🍇
+  8 ➡️ slices
+  3 ➡️ people
+  😀 🔡 slices ➗ people 10❗️❗️
+  😀 🔡 slices 🚮 people 10❗️❗️
+🍉
+@@code
+➗ ;; Divide with ➗
+🚮 ;; Get the leftover with 🚮
+
+@@lesson Reading input
+`🆕🔡▶️👂🏼❗️` reads a line of input as 🔡 text. To get a number, use `🔢 text 10❗️`. That gives an **optional** (it might not be a number!), so put 🍺 in front to unwrap it.
+@@ex
+🏁 🍇
+  🆕🔡▶️👂🏼❗️ ➡️ name
+  🍺🔢 🆕🔡▶️👂🏼❗️ 10❗️ ➡️ age
+  😀 🔤Hi 🧲name🧲!🔤❗️
+  😀 🔤In 10 years you'll be 🧲age ➕ 10🧲🔤❗️
+🍉
+@@stdin
+Ava
+12
+@@task
+Read two whole numbers (one per line) and print their sum.
+@@stdin
+15
+27
+@@sol
+🏁 🍇
+  🍺🔢 🆕🔡▶️👂🏼❗️ 10❗️ ➡️ a
+  🍺🔢 🆕🔡▶️👂🏼❗️ 10❗️ ➡️ b
+  😀 🔡 a ➕ b 10❗️❗️
+🍉
+@@code
+👂 ;; Read input with 🆕🔡▶️👂🏼❗️
+🍺 ;; Unwrap the number with 🍺
+
+@@lesson Text tricks
+- `🐔 text❗️` counts the characters
+- `🍪 a b 🍪` joins text together
+- `🔠 text❗️` makes CAPITALS (in this learning version)
+- `❌n` inside 🔤 text makes a new line
+@@ex
+🏁 🍇
+  🔤nugget🔤 ➡️ word
+  😀 🔡 🐔 word❗️ 10❗️❗️
+  😀 🍪 word 🔤s are tasty🔤 🍪❗️
+  😀 🔤Line 1❌nLine 2🔤❗️
+🍉
+@@task
+Read a word. Print it joined with `!!!` (using 🍪), then how many characters the word has.
+@@stdin
+emoji
+@@sol
+🏁 🍇
+  🆕🔡▶️👂🏼❗️ ➡️ word
+  😀 🍪 word 🔤!!!🔤 🍪❗️
+  😀 🔡 🐔 word❗️ 10❗️❗️
+🍉
+@@code
+🍪 ;; Join with 🍪 ... 🍪
+🐔 ;; Count with 🐔
+
+@@unit Decisions and loops
+@@review
+What does ▶️ mean?
+* Greater than
+- Play
+- Less than
+
+Which emoji means "else"?
+* 🙅
+- 🙅‍↪️
+- 🔁
+
+What does 🆕⏩ 0 3❗️ give?
+* 0, 1, 2
+- 0, 1, 2, 3
+- 3
+
+
+@@lesson If
+`↪️ condition 🍇 ... 🍉` runs the block if the condition is 👍. `🙅 🍇 ... 🍉` is the "else".
+
+Compare with ◀️ (less), ▶️ (greater), ◀️🙌 (≤), ▶️🙌 (≥) and 🙌 (equal).
+@@ex
+🏁 🍇
+  31 ➡️ temp
+  ↪️ temp ▶️🙌 30 🍇
+    😀 🔤Hot!🔤❗️
+  🍉
+  🙅 🍇
+    😀 🔤Not hot🔤❗️
+  🍉
+🍉
+@@task
+Read a number. Print `even` if it's even (its 🚮 2 is 0), otherwise `odd`.
+@@stdin
+14
+@@sol
+🏁 🍇
+  🍺🔢 🆕🔡▶️👂🏼❗️ 10❗️ ➡️ n
+  ↪️ n 🚮 2 🙌 0 🍇
+    😀 🔤even🔤❗️
+  🍉
+  🙅 🍇
+    😀 🔤odd🔤❗️
+  🍉
+🍉
+@@code
+↪️? ;; Use ↪️
+🙌 ;; Check equal with 🙌
+
+@@lesson Else if
+`🙅↪️ condition 🍇 ... 🍉` checks another condition if the ones before were 👎. Put as many as you need between ↪️ and 🙅.
+@@ex
+🏁 🍇
+  22 ➡️ temp
+  ↪️ temp ▶️🙌 30 🍇
+    😀 🔤Hot🔤❗️
+  🍉
+  🙅↪️ temp ▶️🙌 20 🍇
+    😀 🔤Warm🔤❗️
+  🍉
+  🙅 🍇
+    😀 🔤Cold🔤❗️
+  🍉
+🍉
+@@task
+Read a score. Print `A` if it's 80 or more, `B` if 60 or more, otherwise `C`.
+@@stdin
+72
+@@sol
+🏁 🍇
+  🍺🔢 🆕🔡▶️👂🏼❗️ 10❗️ ➡️ score
+  ↪️ score ▶️🙌 80 🍇
+    😀 🔤A🔤❗️
+  🍉
+  🙅↪️ score ▶️🙌 60 🍇
+    😀 🔤B🔤❗️
+  🍉
+  🙅 🍇
+    😀 🔤C🔤❗️
+  🍉
+🍉
+@@code
+🙅‍?↪️? ;; Use 🙅↪️ for the middle grade.
+
+@@lesson Repeat while
+`🔁 condition 🍇 ... 🍉` repeats while the condition is 👍. Change a 🖍 variable inside so it stops! `n ⬅️✖️ 2` is short for "n becomes n times 2" (there's ⬅️➕, ⬅️➖ and ⬅️➗ too).
+@@ex
+🏁 🍇
+  1 ➡️ 🖍🆕 n
+  🔁 n ◀️ 100 🍇
+    n ⬅️✖️ 2
+  🍉
+  😀 🔤First power of 2 over 100: 🧲n🧲🔤❗️
+🍉
+@@task
+Start `n` at 1000 and keep halving it (`n ⬅️➗ 2`) while it's bigger than 1. Count the halvings and print the count.
+@@sol
+🏁 🍇
+  1000 ➡️ 🖍🆕 n
+  0 ➡️ 🖍🆕 steps
+  🔁 n ▶️ 1 🍇
+    n ⬅️➗ 2
+    steps ⬅️➕ 1
+  🍉
+  😀 🔡 steps 10❗️❗️
+🍉
+@@code
+🔁 ;; Use 🔁
+🖍🆕 ;; The counter must be mutable (🖍🆕).
+
+@@lesson For each
+`🔂 i 🆕⏩ 1 6❗️ 🍇 ... 🍉` runs the block for i = 1, 2, 3, 4, 5. The end number is **not** included. Add a third number for the step: `🆕⏩ 0 10 2❗️` gives 0, 2, 4, 6, 8.
+@@ex
+🏁 🍇
+  🔂 i 🆕⏩ 1 4❗️ 🍇
+    😀 🔤Round 🧲i🧲🔤❗️
+  🍉
+  🔂 e 🆕⏩ 0 10 2❗️ 🍇
+    😀 🔡 e 10❗️❗️
+  🍉
+🍉
+@@task
+Read a number and print its times table from 1 to 10, like `3 x 1 = 3`.
+@@stdin
+7
+@@sol
+🏁 🍇
+  🍺🔢 🆕🔡▶️👂🏼❗️ 10❗️ ➡️ n
+  🔂 i 🆕⏩ 1 11❗️ 🍇
+    😀 🔤🧲n🧲 x 🧲i🧲 = 🧲n ✖️ i🧲🔤❗️
+  🍉
+🍉
+@@code
+🔂 ;; Use 🔂
+⏩ ;; Count with a ⏩ range.
+
+@@lesson True and false
+👌 values are 👍 (true) or 👎 (false):
+- `a 🤝 b` 👍 if both are 👍 (and)
+- `a 👐 b` 👍 if either is (or)
+- `❎ a` flips it (not)
+@@ex
+🏁 🍇
+  👍 ➡️ sunny
+  👎 ➡️ weekend
+  😀 🔤🧲sunny 🤝 weekend🧲🔤❗️
+  😀 🔤🧲sunny 👐 weekend🧲🔤❗️
+  😀 🔤🧲❎ weekend🧲🔤❗️
+🍉
+@@task
+Read a number. Print `yes` if it's between 1 and 10 (both included), otherwise `no`.
+@@stdin
+7
+@@sol
+🏁 🍇
+  🍺🔢 🆕🔡▶️👂🏼❗️ 10❗️ ➡️ n
+  ↪️ n ▶️🙌 1 🤝 n ◀️🙌 10 🍇
+    😀 🔤yes🔤❗️
+  🍉
+  🙅 🍇
+    😀 🔤no🔤❗️
+  🍉
+🍉
+@@code
+🤝 ;; Combine the two checks with 🤝
+
+@@unit Lists, closures and classes
+@@review
+How do you make a list?
+* 🍿 1 2 3 🍆
+- [1, 2, 3]
+- 🍇 1 2 3 🍉
+
+What does ⁉️ do?
+* Calls a closure
+- Asks a question
+- Ends the program
+
+What does 🐇 make?
+* A class
+- A loop
+- A rabbit sound
+
+
+@@lesson Lists
+`🍿 a b c 🍆` makes a list. Counting starts at 0.
+- `🐽 list 0❗️` gets an item
+- `🐔 list❗️` counts them
+- `🐻 list item❗️` adds to the end (the list must be 🖍 mutable)
+- `🔂 x list 🍇 ... 🍉` goes through them
+@@ex
+🏁 🍇
+  🍿 🔤cat🔤 🔤dog🔤 🍆 ➡️ 🖍🆕 pets
+  🐻 pets 🔤fish🔤❗️
+  😀 🐽 pets 0❗️❗️
+  😀 🔡 🐔 pets❗️ 10❗️❗️
+  🔂 pet pets 🍇
+    😀 🔤- 🧲pet🧲🔤❗️
+  🍉
+🍉
+@@task
+Make a list of `4 9 2 7`, add `5` to the end, then print the total of all the numbers.
+@@sol
+🏁 🍇
+  🍿 4 9 2 7 🍆 ➡️ 🖍🆕 nums
+  🐻 nums 5❗️
+  0 ➡️ 🖍🆕 total
+  🔂 n nums 🍇
+    total ⬅️➕ n
+  🍉
+  😀 🔡 total 10❗️❗️
+🍉
+@@code
+🍿 ;; Make the list with 🍿 ... 🍆
+🐻 ;; Add 5 with 🐻
+
+@@lesson Closures
+A **closure** is a function you keep in a variable: `🍇 x 🔢 ➡️ 🔢 ... 🍉`. Each argument has a name and a type; after ➡️ is the type it gives back with ↩️. Call it with `⁉️ name args❗️`.
+@@ex
+🏁 🍇
+  🍇 x 🔢 ➡️ 🔢
+    ↩️ x ✖️ x
+  🍉 ➡️ square
+  🍇 who 🔡 ➡️ 🔡
+    ↩️ 🍪 🔤Hi 🔤 who 🍪
+  🍉 ➡️ greet
+  😀 🔡 ⁉️ square 7❗️ 10❗️❗️
+  😀 ⁉️ greet 🔤Ava🔤❗️❗️
+🍉
+@@task
+Make a closure `area` that takes `w 🔢` and `h 🔢` and gives back `w ✖️ h`. Print `⁉️ area 6 7❗️`.
+@@sol
+🏁 🍇
+  🍇 w 🔢 h 🔢 ➡️ 🔢
+    ↩️ w ✖️ h
+  🍉 ➡️ area
+  😀 🔡 ⁉️ area 6 7❗️ 10❗️❗️
+🍉
+@@code
+↩️? ;; Give the answer back with ↩️
+⁉️? ;; Call it with ⁉️
+
+@@lesson Classes
+`🐇 🐱 🍇 ... 🍉` makes a class called 🐱.
+- `🖍🆕 name 🔡` is an instance variable
+- `🆕 🍼 name 🔡 🍇 🍉` is the initializer (🍼 copies the argument straight into `name`)
+- `❗️ 😺 🍇 ... 🍉` is a method called 😺
+- `🆕🐱 🔤Tom🔤❗️` makes a cat, and `😺 tom❗️` calls the method
+@@ex
+🐇 🐱 🍇
+  🖍🆕 name 🔡
+  🖍🆕 lives 🔢
+
+  🆕 🍼 name 🔡 🍇
+    9 ➡️ 🖍lives
+  🍉
+
+  ❗️ 😺 🍇
+    😀 🔤🧲name🧲 says meow (🧲lives🧲 lives)🔤❗️
+  🍉
+
+  ❗️ 💀 🍇
+    lives ⬅️➖ 1
+  🍉
+🍉
+
+🏁 🍇
+  🆕🐱 🔤Tom🔤❗️ ➡️ tom
+  😺 tom❗️
+  💀 tom❗️
+  😺 tom❗️
+🍉
+@@task
+Make a class `🐶` with a mutable `count 🔢`, an initializer `🆕 🍇 0 ➡️ 🖍count 🍉`, a method `🦴` that adds 1 to `count`, and a method `📢` that prints the count. Make one with `🆕🐶❗️`, call `🦴` three times, then `📢`.
+@@sol
+🐇 🐶 🍇
+  🖍🆕 count 🔢
+
+  🆕 🍇
+    0 ➡️ 🖍count
+  🍉
+
+  ❗️ 🦴 🍇
+    count ⬅️➕ 1
+  🍉
+
+  ❗️ 📢 🍇
+    😀 🔤🧲count🧲🔤❗️
+  🍉
+🍉
+
+🏁 🍇
+  🆕🐶❗️ ➡️ rex
+  🦴 rex❗️
+  🦴 rex❗️
+  🦴 rex❗️
+  📢 rex❗️
+🍉
+@@code
+🐇 ;; Make a class with 🐇
+🦴 ;; Make a 🦴 method.
+
+@@lesson Project: FizzBuzz
+Put it all together: a 🔂 loop with a ⏩ range, ↪️ 🙅↪️ 🙅 and 🚮 to check multiples.
+@@task
+Print FizzBuzz from 1 to 15: multiples of 3 print `Fizz`, multiples of 5 print `Buzz`, multiples of both print `FizzBuzz`, and others print the number.
+@@sol
+🏁 🍇
+  🔂 n 🆕⏩ 1 16❗️ 🍇
+    ↪️ n 🚮 15 🙌 0 🍇
+      😀 🔤FizzBuzz🔤❗️
+    🍉
+    🙅↪️ n 🚮 3 🙌 0 🍇
+      😀 🔤Fizz🔤❗️
+    🍉
+    🙅↪️ n 🚮 5 🙌 0 🍇
+      😀 🔤Buzz🔤❗️
+    🍉
+    🙅 🍇
+      😀 🔡 n 10❗️❗️
+    🍉
+  🍉
+🍉
+@@code
+🔂 ;; Use a 🔂 loop.
+🚮 ;; Check multiples with 🚮

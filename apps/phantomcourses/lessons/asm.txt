@@ -1,0 +1,662 @@
+@@course
+id: asm
+name: Assembly
+lang: asm
+icon: asm
+color: #6E4C13
+blurb: Talk to the CPU almost directly: registers, memory and jumps.
+about: **Assembly** is as close to the computer as you can get: each line is one tiny instruction for the **CPU**, like "copy this number into register eax" or "jump to that label". Every other language is turned into instructions like these in the end. This course uses **x86 assembly** (NASM, Intel syntax, 32-bit), the kind used by most PCs. Printing numbers by hand is very hard in assembly, so we use the `io.inc` helpers from the SASM learning IDE: `PRINT_DEC`, `PRINT_STRING`, `NEWLINE` and `GET_DEC`. The app runs your code on a **simulated CPU** with registers, flags, memory and a stack. Linux `int 0x80` system calls work too.
+
+@@unit Registers
+@@review
+What is a register?
+* A tiny, super fast storage slot inside the CPU
+- A file on the disk
+- A kind of loop
+
+What does mov eax, 5 do?
+* Puts 5 into eax
+- Adds 5 to eax
+- Moves eax 5 places
+
+Where does the program start?
+* At the main: label
+- At the first line
+- At the end
+
+
+@@lesson Hello, CPU
+An assembly program has **sections**: `.data` for stored values and `.text` for code. The CPU starts at the `main:` label. `PRINT_STRING` prints text, `NEWLINE` starts a new line, and `ret` ends `main`.
+
+`;` starts a comment.
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    PRINT_STRING "Hello, Nugget!"   ; print some text
+    NEWLINE
+    PRINT_STRING "I speak CPU"
+    NEWLINE
+    xor eax, eax                    ; return 0 (all good)
+    ret
+@@task
+Print `Beep boop` and then `I am a CPU` on the next line.
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    PRINT_STRING "Beep boop"
+    NEWLINE
+    PRINT_STRING "I am a CPU"
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+main: ;; Start with the main: label.
+PRINT_STRING ;; Print with PRINT_STRING
+NEWLINE ;; Use NEWLINE for a new line.
+
+@@lesson Registers and mov
+The CPU has a few **registers**: little slots that hold one number each. The main ones are `eax`, `ebx`, `ecx`, `edx`, `esi` and `edi`.
+
+`mov destination, source` copies a value. (The destination always comes **first**!)
+
+`PRINT_DEC 4, eax` prints the number in eax (4 means 4 bytes = a 32-bit number).
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov eax, 42
+    mov ebx, eax        ; ebx is now 42 too
+    PRINT_DEC 4, ebx
+    NEWLINE
+    xor eax, eax
+    ret
+@@task
+Put `7` in `ecx` and `100` in `edx`, then print `edx`, a new line, `ecx`, and a new line.
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov ecx, 7
+    mov edx, 100
+    PRINT_DEC 4, edx
+    NEWLINE
+    PRINT_DEC 4, ecx
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+mov\s+ecx ;; Put 7 in ecx with mov
+PRINT_DEC ;; Print with PRINT_DEC 4, register
+
+@@lesson Adding and subtracting
+- `add eax, 5` means eax = eax + 5
+- `sub eax, ebx` means eax = eax - ebx
+- `inc eax` adds 1, `dec eax` takes 1 away
+- `neg eax` flips the sign
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov eax, 10
+    add eax, 5          ; 15
+    mov ebx, 3
+    sub eax, ebx        ; 12
+    inc eax             ; 13
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@task
+Start with `eax` = 50. Add 25, take away 5, then add 1 with `inc` and print it (it should be 71).
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov eax, 50
+    add eax, 25
+    sub eax, 5
+    inc eax
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+add ;; Use add
+sub ;; Use sub
+inc ;; Use inc
+
+@@lesson Multiplying and dividing
+- `imul eax, ebx` means eax = eax × ebx (`imul eax, ebx, 3` means eax = ebx × 3)
+- dividing is trickier: `idiv ebx` divides the 64-bit number **edx:eax** by ebx. The answer goes into `eax` and the **remainder** into `edx`. Always do `cdq` first: it gets edx ready.
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov eax, 6
+    imul eax, eax, 7    ; 42
+    PRINT_DEC 4, eax
+    NEWLINE
+    mov eax, 17
+    mov ebx, 5
+    cdq                 ; get edx ready for dividing
+    idiv ebx            ; eax = 3, edx = 2
+    PRINT_DEC 4, eax
+    NEWLINE
+    PRINT_DEC 4, edx
+    NEWLINE
+    xor eax, eax
+    ret
+@@task
+A pizza has 8 slices and there are 3 people. Print how many whole slices each gets, then how many are left over.
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov eax, 8
+    mov ebx, 3
+    cdq
+    idiv ebx
+    PRINT_DEC 4, eax
+    NEWLINE
+    PRINT_DEC 4, edx
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+idiv ;; Divide with idiv
+cdq ;; Don't forget cdq before idiv!
+
+@@lesson Reading input
+`GET_DEC 4, eax` reads a whole number from the input into eax.
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    GET_DEC 4, eax
+    imul eax, eax, 2
+    PRINT_STRING "Double: "
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@stdin
+21
+@@task
+Read two numbers and print their sum.
+@@stdin
+15
+27
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    GET_DEC 4, eax
+    GET_DEC 4, ebx
+    add eax, ebx
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+GET_DEC ;; Read with GET_DEC 4, register
+
+@@unit Jumps and loops
+@@review
+What does cmp eax, 10 do?
+* Compares eax with 10 and remembers the result in the flags
+- Copies 10 into eax
+- Prints the comparison
+
+What does jl mean?
+* Jump if less
+- Jump later
+- Jump left
+
+What does loop do?
+* Takes 1 from ecx, and jumps if ecx isn't 0
+- Repeats forever
+- Loops through an array
+
+
+@@lesson Compare and jump
+There's no `if` in assembly! Instead:
+1. `cmp a, b` compares and remembers the result in the **flags**
+2. a **jump** goes to a label if the comparison matched:
+   `je` (equal), `jne` (not equal), `jg` (greater), `jl` (less), `jge`, `jle`
+3. `jmp` always jumps
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov eax, 31
+    cmp eax, 30
+    jl not_hot          ; skip the next lines if eax < 30
+    PRINT_STRING "Hot!"
+    NEWLINE
+not_hot:
+    PRINT_STRING "Done"
+    NEWLINE
+    xor eax, eax
+    ret
+@@task
+Read a number. If it's bigger than 100 print `Big`. Always print `End` after.
+@@stdin
+150
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    GET_DEC 4, eax
+    cmp eax, 100
+    jle finish
+    PRINT_STRING "Big"
+    NEWLINE
+finish:
+    PRINT_STRING "End"
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+cmp ;; Compare with cmp
+j(le|g|ng) ;; Jump with jle (or jg)
+
+@@lesson If and else
+For if/else you need two labels: one for the "else" part, and one to jump **over** it when the "if" part is done.
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov eax, 7
+    test eax, 1         ; is the lowest bit 1?
+    jz is_even
+    PRINT_STRING "odd"
+    jmp done
+is_even:
+    PRINT_STRING "even"
+done:
+    NEWLINE
+    xor eax, eax
+    ret
+@@task
+Read a score. Print `pass` if it's 50 or more, otherwise `fail`.
+@@stdin
+72
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    GET_DEC 4, eax
+    cmp eax, 50
+    jl failed
+    PRINT_STRING "pass"
+    jmp done
+failed:
+    PRINT_STRING "fail"
+done:
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+jmp ;; Jump over the else part with jmp
+
+@@lesson Loops with jumps
+A loop is a jump **backwards**. Use a register as a counter, and jump back to the top while it's not finished.
+
+Labels starting with `.` are **local** labels: they belong to the label above them.
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov ecx, 1          ; counter
+.top:
+    PRINT_DEC 4, ecx
+    NEWLINE
+    inc ecx
+    cmp ecx, 5
+    jle .top            ; jump back while ecx <= 5
+    xor eax, eax
+    ret
+@@task
+Read a number and print its times table from 1 to 10, one answer per line (just the answers: 7, 14, 21...).
+@@stdin
+7
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    GET_DEC 4, ebx
+    mov ecx, 1
+.top:
+    mov eax, ebx
+    imul eax, ecx
+    PRINT_DEC 4, eax
+    NEWLINE
+    inc ecx
+    cmp ecx, 10
+    jle .top
+    xor eax, eax
+    ret
+@@code
+cmp ;; Compare the counter with cmp
+j(le|l|ne) ;; Jump back to the top.
+
+@@lesson The loop instruction
+`loop label` is a shortcut: it takes 1 away from **ecx** and jumps if ecx isn't 0 yet. So put the number of rounds in ecx first. It counts **down**.
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    mov ecx, 3
+.again:
+    PRINT_DEC 4, ecx
+    PRINT_STRING "..."
+    NEWLINE
+    loop .again
+    PRINT_STRING "Liftoff!"
+    NEWLINE
+    xor eax, eax
+    ret
+@@task
+Use `loop` to add up the numbers 1 to 10 (count ecx down from 10, adding ecx to eax each time), then print the total.
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    xor eax, eax
+    mov ecx, 10
+.add:
+    add eax, ecx
+    loop .add
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+loop ;; Use the loop instruction.
+
+@@lesson Variables in memory
+There are only a few registers, so most values live in **memory**. In `section .data`:
+- `count dd 5` stores a 4-byte number (dd = "define double word")
+- `msg db "Hi!", 0` stores text, ending with a 0
+
+`[count]` means "the value stored at count". You often need to say the size: `dword [count]`.
+@@ex
+%include "io.inc"
+
+section .data
+score   dd 10
+msg     db "Score: ", 0
+
+section .text
+global main
+main:
+    add dword [score], 5     ; change the value in memory
+    mov eax, [score]
+    PRINT_STRING msg
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@task
+Make `lives dd 3` in `.data`. Take 1 away from it in memory with `dec dword [lives]`, then print `Lives: ` and its value.
+@@sol
+%include "io.inc"
+
+section .data
+lives dd 3
+
+section .text
+global main
+main:
+    dec dword [lives]
+    PRINT_STRING "Lives: "
+    PRINT_DEC 4, [lives]
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+section \.data ;; Store lives in section .data
+\[lives\] ;; Use [lives] to reach the value.
+
+@@unit Memory, stack and functions
+@@review
+How big is each item in a dd array?
+* 4 bytes
+- 1 byte
+- 8 bytes
+
+What does push do?
+* Puts a value on top of the stack
+- Pushes a button
+- Moves to the next line
+
+What does call do?
+* Remembers where it was, then jumps to a function
+- Phones another program
+- Ends the program
+
+
+@@lesson Arrays
+An array is just values next to each other in memory: `nums dd 4, 9, 2, 7`. Each `dd` is **4 bytes**, so item i is at `[nums + i*4]`. You can use registers inside the brackets!
+@@ex
+%include "io.inc"
+
+section .data
+nums dd 4, 9, 2, 7
+
+section .text
+global main
+main:
+    mov esi, 0                  ; index
+.next:
+    PRINT_DEC 4, [nums + esi*4]
+    NEWLINE
+    inc esi
+    cmp esi, 4
+    jl .next
+    xor eax, eax
+    ret
+@@task
+Make `nums dd 4, 9, 2, 7, 5` and print the total of all five numbers.
+@@sol
+%include "io.inc"
+
+section .data
+nums dd 4, 9, 2, 7, 5
+
+section .text
+global main
+main:
+    xor eax, eax
+    mov esi, 0
+.next:
+    add eax, [nums + esi*4]
+    inc esi
+    cmp esi, 5
+    jl .next
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+dd ;; Make the array with dd
+\*4 ;; Each item is 4 bytes: use esi*4
+
+@@lesson The stack
+The **stack** is a pile of values in memory. `push eax` puts eax on top; `pop ebx` takes the top value off into ebx. Last in, first out: like a stack of plates! `esp` points at the top.
+@@ex
+%include "io.inc"
+
+section .text
+global main
+main:
+    push 1
+    push 2
+    push 3
+    pop eax             ; 3 (the last one pushed)
+    PRINT_DEC 4, eax
+    pop eax             ; 2
+    PRINT_DEC 4, eax
+    pop eax             ; 1
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@task
+Read three numbers, pushing each onto the stack, then pop and print them so they come out in **reverse** order, one per line.
+@@stdin
+10
+20
+30
+@@sol
+%include "io.inc"
+
+section .text
+global main
+main:
+    GET_DEC 4, eax
+    push eax
+    GET_DEC 4, eax
+    push eax
+    GET_DEC 4, eax
+    push eax
+    pop eax
+    PRINT_DEC 4, eax
+    NEWLINE
+    pop eax
+    PRINT_DEC 4, eax
+    NEWLINE
+    pop eax
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+push ;; Use push
+pop ;; Use pop
+
+@@lesson Functions
+`call name` pushes where it was onto the stack and jumps to `name`. The function ends with `ret`, which pops that place and jumps back. By habit, functions take their input in registers (or on the stack) and give back their answer in **eax**.
+@@ex
+%include "io.inc"
+
+section .text
+global main
+
+square:                 ; input: ebx, answer: eax
+    mov eax, ebx
+    imul eax, ebx
+    ret
+
+main:
+    mov ebx, 9
+    call square
+    PRINT_DEC 4, eax
+    NEWLINE
+    mov ebx, 12
+    call square
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@task
+Write a function `triple` that puts `ebx` × 3 into `eax`. Read a number into ebx, call `triple`, and print the answer.
+@@stdin
+14
+@@sol
+%include "io.inc"
+
+section .text
+global main
+
+triple:
+    imul eax, ebx, 3
+    ret
+
+main:
+    GET_DEC 4, ebx
+    call triple
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+triple: ;; Make a triple: label
+call\s+triple ;; Call it with call triple
+ret ;; End the function with ret
+
+@@lesson Project: biggest number
+Put it together: an array in memory, a loop, compares and jumps, and a function.
+@@task
+Make `nums dd 31, 7, 58, 12, 44`. Write a function `max` that loops over the 5 numbers and leaves the biggest in `eax`. Call it from `main` and print `Max: ` and the answer.
+@@sol
+%include "io.inc"
+
+section .data
+nums dd 31, 7, 58, 12, 44
+
+section .text
+global main
+
+max:
+    mov eax, [nums]
+    mov esi, 1
+.next:
+    mov ebx, [nums + esi*4]
+    cmp ebx, eax
+    jle .skip
+    mov eax, ebx
+.skip:
+    inc esi
+    cmp esi, 5
+    jl .next
+    ret
+
+main:
+    call max
+    PRINT_STRING "Max: "
+    PRINT_DEC 4, eax
+    NEWLINE
+    xor eax, eax
+    ret
+@@code
+call ;; Call your function.
+cmp ;; Compare numbers with cmp

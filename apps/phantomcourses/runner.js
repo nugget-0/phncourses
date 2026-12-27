@@ -308,6 +308,11 @@
       await load('shell.js');
       return G.Shell.run(code, stdin, { git: job.lang === 'git' });
     }
+    case 'bf': await load('esolangs.js'); return G.BF.run(code, stdin);
+    case 'lol': await load('esolangs.js'); return G.LOL.run(code, stdin);
+    case 'emoji': await load('esolangs.js'); return G.Emojicode.run(code, stdin);
+    case 'asm': await load('asmbasic.js'); return G.ASM.run(code, stdin);
+    case 'basic': await load('asmbasic.js'); return G.Basic.run(code, stdin);
     case 'php': await load('php.js'); return G.PHP.run(code, stdin);
     case 'ruby': await load('ruby.js'); return G.RubyLang.run(code, stdin);
     case 'r': await load('rlang.js'); return G.RLang.run(code, stdin);

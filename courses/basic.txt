@@ -1,0 +1,410 @@
+@@course
+id: basic
+name: BASIC
+lang: basic
+icon: BAS
+color: #1E3A8A
+blurb: The classic beginner language from the home computer days.
+about: **BASIC** ("Beginner's All-purpose Symbolic Instruction Code") was made in 1964 to be easy, and in the 1980s nearly every home computer came with it built in. Millions of people, including lots of today's game developers, wrote their first program in BASIC. This course uses the style of **QBasic**: no line numbers needed, words in CAPITALS, text variables end with `$`. One classic quirk: `PRINT` puts a space before positive numbers and after every number.
+
+@@unit Basics
+@@review
+Which variable can hold text?
+* NAME$
+- NAME
+- $NAME
+
+What does ; do in PRINT?
+* Prints the next thing right after, with no new line
+- Ends the program
+- Starts a comment
+
+What does INPUT do?
+* Asks for a value and stores it in a variable
+- Prints a value
+- Repeats a line
+
+
+@@lesson Hello, BASIC
+`PRINT` shows something on the screen. Text goes in "double quotes". `'` (or `REM`) starts a comment.
+@@ex
+' My first program
+PRINT "Hello, Nugget!"
+PRINT "BASIC is from 1964"
+PRINT 6 * 7
+@@task
+Print `READY.` and then `I AM A COMPUTER` on the next line.
+@@sol
+PRINT "READY."
+PRINT "I AM A COMPUTER"
+@@code
+PRINT ;; Use PRINT.
+
+@@lesson Variables
+- number variables: `score = 42`
+- text variables end with `$`: `name$ = "Ava"`
+- in `PRINT`, a `;` sticks things together and a `,` jumps to the next column
+- remember: numbers get a space in front (for the sign) and after
+@@ex
+name$ = "Ava"
+score = 42
+PRINT name$; " has"; score; "points"
+PRINT "A", "B", "C"
+@@task
+Make `game$` = `"Snake"` and `score` = `42`, then print `Snake score: 42` using `;`.
+@@sol
+game$ = "Snake"
+score = 42
+PRINT game$; " score:"; score
+@@code
+game\$ ;; Make game$ (text needs a $).
+
+@@lesson Maths
+`+ - * /` work as usual, `^` is power, `\` divides to a whole number, `MOD` is the remainder. `INT(x)` rounds down, `SQR(x)` is the square root.
+@@ex
+PRINT 17 / 5
+PRINT 17 \ 5
+PRINT 17 MOD 5
+PRINT 2 ^ 10
+PRINT INT(3.99)
+PRINT SQR(144)
+@@task
+A pizza has 8 slices and there are 3 people. Print how many whole slices each gets, then how many are left over.
+@@sol
+slices = 8
+people = 3
+PRINT slices \ people
+PRINT slices MOD people
+@@code
+\\ ;; Divide to a whole number with \
+MOD ;; Get the leftover with MOD
+
+@@lesson INPUT
+`INPUT "Question"; var` prints the question with a `? ` and reads an answer. Use a `$` variable for text, a normal one for numbers.
+@@ex
+INPUT "What's your name"; name$
+INPUT "How old are you"; age
+PRINT "Hi "; name$
+PRINT "In 10 years you'll be"; age + 10
+@@stdin
+Ava
+12
+@@task
+Read two numbers with `INPUT` (no question needed: `INPUT a`) and print their sum.
+@@stdin
+15
+27
+@@sol
+INPUT a
+INPUT b
+PRINT a + b
+@@code
+INPUT ;; Read with INPUT
+
+@@lesson Text functions
+- `LEN(s$)` length, `UCASE$(s$)` capitals, `LCASE$(s$)`
+- `LEFT$(s$, 3)` first 3 letters, `RIGHT$(s$, 3)` last 3, `MID$(s$, 2, 3)` 3 letters from the 2nd
+- `STR$(n)` number to text, `VAL(s$)` text to number
+- `+` joins text
+@@ex
+w$ = "nugget"
+PRINT LEN(w$)
+PRINT UCASE$(w$)
+PRINT LEFT$(w$, 3)
+PRINT MID$(w$, 3, 2)
+PRINT "I like " + w$ + "s"
+@@task
+Read a word with `INPUT w$`. Print it in capitals, then its length.
+@@stdin
+coding
+@@sol
+INPUT w$
+PRINT UCASE$(w$)
+PRINT LEN(w$)
+@@code
+UCASE\$ ;; Use UCASE$
+LEN ;; Use LEN
+
+@@unit Decisions and loops
+@@review
+How do you say "not equal" in BASIC?
+* <>
+- !=
+- =/=
+
+What does NEXT i do?
+* Adds STEP to i and goes back to the FOR if it's not done
+- Goes to the next program
+- Skips a line
+
+What ends a block IF?
+* END IF
+- FI
+- ENDIF THEN
+
+
+@@lesson IF
+- one line: `IF x > 5 THEN PRINT "big"`
+- many lines: `IF ... THEN` ... `ELSEIF ... THEN` ... `ELSE` ... `END IF`
+
+Compare with `=`, `<>` (not equal), `<`, `>`, `<=`, `>=` and combine with `AND`, `OR`, `NOT`.
+@@ex
+temp = 31
+IF temp >= 30 THEN PRINT "Hot!"
+IF temp >= 30 THEN
+    PRINT "Wear a hat"
+ELSEIF temp >= 20 THEN
+    PRINT "Nice day"
+ELSE
+    PRINT "Bring a coat"
+END IF
+@@task
+Read a score. Print `A` if it's 80 or more, `B` if 60 or more, otherwise `C`.
+@@stdin
+72
+@@sol
+INPUT score
+IF score >= 80 THEN
+    PRINT "A"
+ELSEIF score >= 60 THEN
+    PRINT "B"
+ELSE
+    PRINT "C"
+END IF
+@@code
+ELSEIF ;; Use ELSEIF for the middle grade.
+END IF ;; Finish with END IF
+
+@@lesson SELECT CASE
+`SELECT CASE x` checks one value against many `CASE`s. A case can be a list (`CASE 1, 2`), a range (`CASE 3 TO 5`) or a comparison (`CASE IS > 90`). `CASE ELSE` catches everything else.
+@@ex
+score = 85
+SELECT CASE score
+    CASE IS >= 90
+        PRINT "A"
+    CASE 80 TO 89
+        PRINT "B"
+    CASE ELSE
+        PRINT "Keep trying"
+END SELECT
+@@task
+Read a number 1 to 3 and print `ROCK`, `PAPER` or `SCISSORS`. Anything else prints `INVALID`.
+@@stdin
+2
+@@sol
+INPUT n
+SELECT CASE n
+    CASE 1
+        PRINT "ROCK"
+    CASE 2
+        PRINT "PAPER"
+    CASE 3
+        PRINT "SCISSORS"
+    CASE ELSE
+        PRINT "INVALID"
+END SELECT
+@@code
+SELECT CASE ;; Use SELECT CASE
+CASE ELSE ;; Use CASE ELSE for anything else.
+
+@@lesson FOR loops
+`FOR i = 1 TO 10` ... `NEXT i` repeats with i going 1, 2, 3... up to 10. Add `STEP 2` to count in 2s (or `STEP -1` to count down).
+@@ex
+FOR i = 1 TO 3
+    PRINT "Round"; i
+NEXT i
+FOR n = 10 TO 0 STEP -5
+    PRINT n
+NEXT n
+@@task
+Read a number and print its times table from 1 to 10, like `7 x 1 = 7` (use `;` between the parts).
+@@stdin
+7
+@@sol
+INPUT n
+FOR i = 1 TO 10
+    PRINT n; "x"; i; "="; n * i
+NEXT i
+@@code
+FOR ;; Use a FOR loop.
+NEXT ;; End it with NEXT
+
+@@lesson WHILE and DO
+- `WHILE condition` ... `WEND` repeats while it's true
+- `DO` ... `LOOP UNTIL condition` always runs at least once
+- `EXIT DO` / `EXIT FOR` jump out early
+@@ex
+n = 1
+WHILE n < 100
+    n = n * 2
+WEND
+PRINT n
+count = 0
+DO
+    count = count + 1
+LOOP UNTIL count = 3
+PRINT count
+@@task
+Start at 1000 and keep halving (dividing by 2) while it's more than 1. Count the halvings and print the count.
+@@sol
+x = 1000
+steps = 0
+WHILE x > 1
+    x = x / 2
+    steps = steps + 1
+WEND
+PRINT steps
+@@code
+WHILE|DO ;; Use a WHILE (or DO) loop.
+
+@@lesson GOTO and GOSUB
+In old BASIC, programs jumped around with **labels**:
+- `GOTO label` jumps there
+- `GOSUB label` jumps there, and `RETURN` comes back
+They're easy to tangle into "spaghetti code", which is why loops and SUBs came along. Old programs also had **line numbers** like `10 PRINT "HI"`: they're labels too!
+@@ex
+10 PRINT "Counting..."
+20 n = 1
+30 PRINT n
+40 n = n + 1
+50 IF n <= 3 THEN GOTO 30
+60 GOSUB 100
+70 END
+100 PRINT "In the subroutine"
+110 RETURN
+@@task
+Using line numbers and `GOTO`, print the numbers 5, 4, 3, 2, 1 (one per line), then `Liftoff!`.
+@@sol
+10 n = 5
+20 PRINT n
+30 n = n - 1
+40 IF n >= 1 THEN GOTO 20
+50 PRINT "Liftoff!"
+@@code
+GOTO ;; Jump back with GOTO
+
+@@unit Arrays, SUBs and games
+@@review
+What does DIM scores(5) make?
+* An array with spots 0 to 5
+- A variable that equals 5
+- A dim light
+
+What's the difference between a SUB and a FUNCTION?
+* A FUNCTION gives back a value; a SUB just does something
+- There is none
+- A SUB is faster
+
+What does RND give?
+* A random number from 0 up to (but not including) 1
+- A round number
+- The remainder
+
+
+@@lesson Arrays
+`DIM scores(5)` makes an array with spots 0 to 5. Use `scores(2) = 75` to set one and `scores(2)` to read it. Loops and arrays go great together.
+@@ex
+DIM pets$(2)
+pets$(0) = "cat"
+pets$(1) = "dog"
+pets$(2) = "fish"
+FOR i = 0 TO 2
+    PRINT i; pets$(i)
+NEXT i
+@@task
+Make an array of 5 numbers: 4, 9, 2, 7, 5. Use a loop to add them up and print the total.
+@@sol
+DIM nums(4)
+nums(0) = 4
+nums(1) = 9
+nums(2) = 2
+nums(3) = 7
+nums(4) = 5
+total = 0
+FOR i = 0 TO 4
+    total = total + nums(i)
+NEXT i
+PRINT total
+@@code
+DIM ;; Make the array with DIM
+FOR ;; Add them with a FOR loop.
+
+@@lesson SUBs and FUNCTIONs
+- `SUB name (params)` ... `END SUB` does something. Call it with `name args` or `CALL name(args)`.
+- `FUNCTION name (params)` ... `END FUNCTION` gives back a value: set `name = value` inside.
+
+Variables inside them are **local**: they don't mix with the rest of the program.
+@@ex
+Greet "Ava"
+PRINT Square(9)
+
+SUB Greet (who$)
+    PRINT "Hello, "; who$; "!"
+END SUB
+
+FUNCTION Square (n)
+    Square = n * n
+END FUNCTION
+@@task
+Write a `FUNCTION Area (w, h)` that gives back w × h. Print `Area(6, 7)`.
+@@sol
+PRINT Area(6, 7)
+
+FUNCTION Area (w, h)
+    Area = w * h
+END FUNCTION
+@@code
+FUNCTION Area ;; Write FUNCTION Area
+END FUNCTION ;; End it with END FUNCTION
+
+@@lesson Random numbers
+`RND` gives a random number from 0 up to (but not including) 1. So `INT(RND * 6) + 1` is a dice roll from 1 to 6. `RANDOMIZE TIMER` mixes up the randomness at the start.
+
+Since it's random, the output is different every time, so this lesson's task checks a pattern instead.
+@@ex
+RANDOMIZE TIMER
+FOR i = 1 TO 3
+    PRINT "Dice:"; INT(RND * 6) + 1
+NEXT i
+@@task
+Roll a dice 5 times and print each roll. Then print `Done`. (Each roll should be from 1 to 6.)
+@@sol
+RANDOMIZE TIMER
+FOR i = 1 TO 5
+    PRINT INT(RND * 6) + 1
+NEXT i
+PRINT "Done"
+@@code
+RND ;; Use RND
+INT ;; Round down with INT
+@@check
+const lines = out.trim().split('\n').map(s => s.trim());
+if (lines.length !== 6) return 'Print 5 rolls and then Done (6 lines).';
+for (let i = 0; i < 5; i++) { const n = Number(lines[i]); if (!Number.isInteger(n) || n < 1 || n > 6) return 'Each roll should be a whole number from 1 to 6.'; }
+if (lines[5] !== 'Done') return 'Finish with Done.';
+return true;
+
+@@lesson Project: number guessing game
+The classic BASIC game! The computer picks a secret number and you guess. To make it testable, the secret is fixed at 42 here.
+@@task
+Set `secret = 42`. Use a `DO` ... `LOOP` to `INPUT guess` until it's right: print `Too low` or `Too high` for wrong guesses, and when it's right print `You got it in` and the number of tries, like `You got it in 3 tries`.
+@@stdin
+50
+30
+42
+@@sol
+secret = 42
+tries = 0
+DO
+    INPUT guess
+    tries = tries + 1
+    IF guess < secret THEN
+        PRINT "Too low"
+    ELSEIF guess > secret THEN
+        PRINT "Too high"
+    END IF
+LOOP UNTIL guess = secret
+PRINT "You got it in"; tries; "tries"
+@@code
+DO ;; Use a DO loop.
+LOOP UNTIL ;; End it with LOOP UNTIL guess = secret

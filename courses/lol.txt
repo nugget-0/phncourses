@@ -1,0 +1,501 @@
+@@course
+id: lol
+name: LOLCODE
+lang: lol
+icon: LOL
+color: #F5A623
+blurb: A joke language that talks like a LOLcat. I CAN HAS CODE?
+about: **LOLCODE** is a funny **esoteric** language from 2007, written the way the "LOLcats" internet cats talk. Programs start with `HAI 1.2` and end with `KTHXBYE`. Even though it looks silly, it's a real language with variables, maths, if/else, loops and functions, just with very different words. It's great practice for seeing that every language has the same ideas underneath. This app runs LOLCODE 1.2.
+
+@@unit Basics
+@@review
+How does every LOLCODE program end?
+* KTHXBYE
+- BYE
+- OIC
+
+How do you make a variable?
+* I HAS A name
+- VAR name
+- name ITZ
+
+What is SUM OF 3 AN 4?
+* 7
+- 34
+- 12
+
+
+@@lesson HAI WORLD
+Every program starts with `HAI 1.2` and ends with `KTHXBYE`. `VISIBLE` prints something, and adds a new line. `BTW` starts a comment.
+@@ex
+HAI 1.2
+VISIBLE "HAI WORLD!"
+BTW this is a comment
+VISIBLE "I CAN HAS CODE?"
+KTHXBYE
+@@task
+Print `OH HAI` and then `KTHX` on the next line.
+@@sol
+HAI 1.2
+VISIBLE "OH HAI"
+VISIBLE "KTHX"
+KTHXBYE
+@@code
+HAI ;; Start with HAI 1.2
+VISIBLE ;; Print with VISIBLE
+KTHXBYE ;; End with KTHXBYE
+
+@@lesson Variables
+- `I HAS A name ITZ value` makes a variable
+- `name R value` changes it
+- `VISIBLE` can print several things in a row: they're stuck together with no spaces
+@@ex
+HAI 1.2
+I HAS A cat ITZ "Ceiling Cat"
+I HAS A lives ITZ 9
+VISIBLE cat " has " lives " lives"
+lives R 8
+VISIBLE "now " lives
+KTHXBYE
+@@task
+Make a variable `game` with `"Snake"` and `score` with `42`, then print `Snake score: 42`.
+@@sol
+HAI 1.2
+I HAS A game ITZ "Snake"
+I HAS A score ITZ 42
+VISIBLE game " score: " score
+KTHXBYE
+@@code
+I HAS A game ;; Make game with I HAS A
+I HAS A score ;; Make score with I HAS A
+
+@@lesson Maths
+Maths goes **first**, then the two numbers:
+- `SUM OF a AN b` (+), `DIFF OF a AN b` (-)
+- `PRODUKT OF a AN b` (×), `QUOSHUNT OF a AN b` (÷)
+- `MOD OF a AN b` (remainder), `BIGGR OF` / `SMALLR OF` (bigger / smaller)
+
+Whole numbers are **NUMBR**s and divide to a whole number. Numbers with a dot are **NUMBAR**s.
+@@ex
+HAI 1.2
+VISIBLE SUM OF 3 AN 4
+VISIBLE PRODUKT OF 6 AN 7
+VISIBLE QUOSHUNT OF 7 AN 2
+VISIBLE QUOSHUNT OF 7.0 AN 2
+VISIBLE MOD OF 7 AN 2
+VISIBLE SUM OF 2 AN PRODUKT OF 3 AN 4
+KTHXBYE
+@@task
+A pizza has 8 slices and there are 3 cats. Print how many whole slices each cat gets, then how many are left over.
+@@sol
+HAI 1.2
+I HAS A slices ITZ 8
+I HAS A cats ITZ 3
+VISIBLE QUOSHUNT OF slices AN cats
+VISIBLE MOD OF slices AN cats
+KTHXBYE
+@@code
+QUOSHUNT OF ;; Divide with QUOSHUNT OF
+MOD OF ;; Get the leftover with MOD OF
+
+@@lesson GIMMEH input
+`GIMMEH var` reads a line of input into a variable. Input is always a **YARN** (text), so turn it into a number before doing maths:
+- `MAEK x A NUMBR` gives a number version
+- `x IS NOW A NUMBR` changes x itself
+@@ex
+HAI 1.2
+I HAS A name
+GIMMEH name
+I HAS A age
+GIMMEH age
+age IS NOW A NUMBR
+VISIBLE "HAI " name "!"
+VISIBLE "IN 10 YEARS U WILL BE " SUM OF age AN 10
+KTHXBYE
+@@stdin
+Ava
+12
+@@task
+Read two whole numbers (one per line) and print their sum.
+@@stdin
+15
+27
+@@sol
+HAI 1.2
+I HAS A a
+GIMMEH a
+I HAS A b
+GIMMEH b
+VISIBLE SUM OF MAEK a A NUMBR AN MAEK b A NUMBR
+KTHXBYE
+@@code
+GIMMEH ;; Read the input with GIMMEH
+NUMBR ;; Turn the YARN into a NUMBR
+
+@@lesson YARNs
+YARNs (text) have special codes that start with `:`
+- `:)` new line, `:>` tab, `:"` a quote mark, `::` a colon
+- `:{name}` puts a variable inside the YARN
+- `SMOOSH a AN b MKAY` sticks YARNs together into a new one
+- `VISIBLE "..."!` (with `!`) doesn't add a new line
+@@ex
+HAI 1.2
+I HAS A who ITZ "Bukkit Cat"
+VISIBLE "HAI :{who}!:)SECOND LINE"
+I HAS A shout ITZ SMOOSH who AN "!!!" MKAY
+VISIBLE shout
+VISIBLE "NO NEW LINE... "!
+VISIBLE "SEE?"
+KTHXBYE
+@@task
+Make `name` = `"Fluffy"` and use `SMOOSH` to make `"Fluffy the cat"` in a new variable `title`, then print `title`.
+@@sol
+HAI 1.2
+I HAS A name ITZ "Fluffy"
+I HAS A title ITZ SMOOSH name AN " the cat" MKAY
+VISIBLE title
+KTHXBYE
+@@code
+SMOOSH ;; Use SMOOSH ... MKAY
+
+@@unit Decisions and loops
+@@review
+What does BOTH SAEM a AN b check?
+* If a and b are the same
+- If both are true
+- If a is bigger
+
+What does O RLY? look at?
+* IT, the value of the line before
+- The next line
+- The input
+
+What stops a loop?
+* GTFO, or the TIL / WILE condition
+- KTHXBYE
+- OIC
+
+
+@@lesson Comparing
+- `BOTH SAEM a AN b` is `WIN` (true) if they're the same, else `FAIL`
+- `DIFFRINT a AN b` is the opposite
+- there's no "bigger than"! Use `BOTH SAEM a AN BIGGR OF a AN b` (a ≥ b)
+
+A YARN `"5"` is **not** the same as the NUMBR `5`.
+@@ex
+HAI 1.2
+VISIBLE BOTH SAEM 3 AN 3
+VISIBLE DIFFRINT 3 AN 4
+VISIBLE BOTH SAEM "5" AN 5
+VISIBLE BOTH SAEM 9 AN BIGGR OF 9 AN 4
+KTHXBYE
+@@task
+Make `a` = `10` and `b` = `7`. Print `WIN` if `a` is at least as big as `b` (use the BIGGR trick).
+@@sol
+HAI 1.2
+I HAS A a ITZ 10
+I HAS A b ITZ 7
+VISIBLE BOTH SAEM a AN BIGGR OF a AN b
+KTHXBYE
+@@code
+BIGGR OF ;; Use BIGGR OF inside BOTH SAEM
+
+@@lesson O RLY? (if)
+Put a comparison on its own line: its answer goes into the special variable **IT**. Then:
+```
+O RLY?
+  YA RLY
+    ... runs if IT is WIN
+  NO WAI
+    ... runs if not
+OIC
+```
+@@ex
+HAI 1.2
+I HAS A temp ITZ 31
+BOTH SAEM temp AN BIGGR OF temp AN 30
+O RLY?
+  YA RLY
+    VISIBLE "HOT!"
+  NO WAI
+    VISIBLE "NOT HOT"
+OIC
+KTHXBYE
+@@task
+Read a number. Print `EVEN` if it's even (its MOD OF 2 is 0), otherwise `ODD`.
+@@stdin
+14
+@@sol
+HAI 1.2
+I HAS A n
+GIMMEH n
+n IS NOW A NUMBR
+BOTH SAEM MOD OF n AN 2 AN 0
+O RLY?
+  YA RLY
+    VISIBLE "EVEN"
+  NO WAI
+    VISIBLE "ODD"
+OIC
+KTHXBYE
+@@code
+O RLY\? ;; Use O RLY?
+YA RLY ;; Use YA RLY
+NO WAI ;; Use NO WAI
+
+@@lesson MEBBE (else if)
+`MEBBE condition` is "maybe": it's checked if the YA RLY one wasn't WIN. You can have as many as you like before `NO WAI`.
+@@ex
+HAI 1.2
+I HAS A temp ITZ 22
+BOTH SAEM temp AN BIGGR OF temp AN 30
+O RLY?
+  YA RLY
+    VISIBLE "HOT"
+  MEBBE BOTH SAEM temp AN BIGGR OF temp AN 20
+    VISIBLE "WARM"
+  NO WAI
+    VISIBLE "COLD"
+OIC
+KTHXBYE
+@@task
+Read a score. Print `A` if it's 80 or more, `B` if 60 or more, otherwise `C`.
+@@stdin
+72
+@@sol
+HAI 1.2
+I HAS A score
+GIMMEH score
+score IS NOW A NUMBR
+BOTH SAEM score AN BIGGR OF score AN 80
+O RLY?
+  YA RLY
+    VISIBLE "A"
+  MEBBE BOTH SAEM score AN BIGGR OF score AN 60
+    VISIBLE "B"
+  NO WAI
+    VISIBLE "C"
+OIC
+KTHXBYE
+@@code
+MEBBE ;; Use MEBBE for the middle grade.
+
+@@lesson WTF? (switch)
+`WTF?` compares IT with each `OMG value`. When one matches, it runs from there **until `GTFO`** (don't forget it!). `OMGWTF` is the "anything else" case.
+@@ex
+HAI 1.2
+I HAS A color ITZ "R"
+color
+WTF?
+  OMG "R"
+    VISIBLE "RED"
+    GTFO
+  OMG "G"
+    VISIBLE "GREEN"
+    GTFO
+  OMGWTF
+    VISIBLE "NO IDEA"
+OIC
+KTHXBYE
+@@task
+Read a number 1 to 3 and print `ROCK`, `PAPER` or `SCISSORS`. Anything else prints `NOPE`. (Turn the input into a NUMBR first.)
+@@stdin
+2
+@@sol
+HAI 1.2
+I HAS A n
+GIMMEH n
+n IS NOW A NUMBR
+n
+WTF?
+  OMG 1
+    VISIBLE "ROCK"
+    GTFO
+  OMG 2
+    VISIBLE "PAPER"
+    GTFO
+  OMG 3
+    VISIBLE "SCISSORS"
+    GTFO
+  OMGWTF
+    VISIBLE "NOPE"
+OIC
+KTHXBYE
+@@code
+WTF\? ;; Use WTF?
+OMG ;; Add an OMG for each choice.
+
+@@lesson Loops
+```
+IM IN YR loop UPPIN YR i TIL BOTH SAEM i AN 5
+  ...
+IM OUTTA YR loop
+```
+`loop` is just a name. `UPPIN YR i` adds 1 to `i` each round (starting at 0). `TIL` stops when the condition becomes WIN.
+@@ex
+HAI 1.2
+IM IN YR loop UPPIN YR i TIL BOTH SAEM i AN 3
+  VISIBLE "ROUND " i
+IM OUTTA YR loop
+KTHXBYE
+@@task
+Read a number and print its times table from 1 to 10, like `3 X 1 = 3`. (Count `i` from 1: use `SUM OF i AN 1`.)
+@@stdin
+7
+@@sol
+HAI 1.2
+I HAS A n
+GIMMEH n
+n IS NOW A NUMBR
+IM IN YR loop UPPIN YR i TIL BOTH SAEM i AN 10
+  I HAS A k ITZ SUM OF i AN 1
+  VISIBLE n " X " k " = " PRODUKT OF n AN k
+IM OUTTA YR loop
+KTHXBYE
+@@code
+IM IN YR ;; Start the loop with IM IN YR
+IM OUTTA YR ;; End it with IM OUTTA YR
+
+@@unit Functions and logic
+@@review
+How do you make a function?
+* HOW IZ I name YR arg ... IF U SAY SO
+- FUNCTION name
+- I HAS A FUNCTION
+
+How do you give a value back from a function?
+* FOUND YR value
+- RETURN value
+- GTFO value
+
+How do you call a function?
+* I IZ name YR arg MKAY
+- CALL name
+- name()
+
+
+@@lesson WILE, NERFIN and GTFO
+- `WILE condition` keeps looping **while** it's WIN (the opposite of TIL)
+- `NERFIN YR i` takes 1 away instead of adding
+- `GTFO` jumps out of a loop straight away
+@@ex
+HAI 1.2
+I HAS A n ITZ 3
+IM IN YR countdown NERFIN YR n WILE BOTH SAEM n AN BIGGR OF n AN 1
+  VISIBLE n "..."
+IM OUTTA YR countdown
+VISIBLE "LIFTOFF!"
+IM IN YR forever UPPIN YR x
+  BOTH SAEM x AN 2
+  O RLY?
+    YA RLY
+      GTFO
+  OIC
+  VISIBLE "x IS " x
+IM OUTTA YR forever
+KTHXBYE
+@@task
+Start `n` at `1000` and keep halving it (`QUOSHUNT OF n AN 2`) while it's more than 1. Count the halvings in `steps` and print `steps` at the end. (Use a loop with no UPPIN, and `GTFO` when `n` gets to 1.)
+@@sol
+HAI 1.2
+I HAS A n ITZ 1000
+I HAS A steps ITZ 0
+IM IN YR halving
+  BOTH SAEM n AN 1
+  O RLY?
+    YA RLY
+      GTFO
+  OIC
+  n R QUOSHUNT OF n AN 2
+  steps R SUM OF steps AN 1
+IM OUTTA YR halving
+VISIBLE steps
+KTHXBYE
+@@code
+GTFO ;; Leave the loop with GTFO
+
+@@lesson Functions
+```
+HOW IZ I name YR a AN YR b
+  FOUND YR value
+IF U SAY SO
+```
+Call it with `I IZ name YR 1 AN YR 2 MKAY`. Functions can only see their own `YR` values, not your other variables.
+@@ex
+HAI 1.2
+HOW IZ I twice YR x
+  FOUND YR PRODUKT OF x AN 2
+IF U SAY SO
+HOW IZ I greet YR who
+  FOUND YR SMOOSH "OH HAI " AN who MKAY
+IF U SAY SO
+VISIBLE I IZ twice YR 21 MKAY
+VISIBLE I IZ greet YR "Ava" MKAY
+KTHXBYE
+@@task
+Make a function `area` with two `YR` values (`w` and `h`) that gives back `w` times `h`. Print `I IZ area YR 6 AN YR 7 MKAY`.
+@@sol
+HAI 1.2
+HOW IZ I area YR w AN YR h
+  FOUND YR PRODUKT OF w AN h
+IF U SAY SO
+VISIBLE I IZ area YR 6 AN YR 7 MKAY
+KTHXBYE
+@@code
+HOW IZ I area ;; Make it with HOW IZ I area
+FOUND YR ;; Give the answer back with FOUND YR
+
+@@lesson Logic
+- `BOTH OF a AN b` WIN if both are WIN (and)
+- `EITHER OF a AN b` WIN if at least one is (or)
+- `WON OF a AN b` WIN if exactly one is
+- `NOT a` flips it
+- `ALL OF a AN b AN c MKAY` / `ANY OF ... MKAY` for lots at once
+@@ex
+HAI 1.2
+I HAS A sunny ITZ WIN
+I HAS A weekend ITZ FAIL
+VISIBLE BOTH OF sunny AN weekend
+VISIBLE EITHER OF sunny AN weekend
+VISIBLE NOT weekend
+VISIBLE ALL OF WIN AN WIN AN FAIL MKAY
+KTHXBYE
+@@task
+Read a number. Print `WIN` if it's between 1 and 10 (both included), otherwise `FAIL`.
+@@stdin
+7
+@@sol
+HAI 1.2
+I HAS A n
+GIMMEH n
+n IS NOW A NUMBR
+VISIBLE BOTH OF BOTH SAEM n AN BIGGR OF n AN 1 AN BOTH SAEM n AN SMALLR OF n AN 10
+KTHXBYE
+@@code
+BOTH OF ;; Combine the two checks with BOTH OF
+
+@@lesson Project: FIZZBUZZ
+The classic: count from 1 to 15. For multiples of 3 print `FIZZ`, multiples of 5 `BUZZ`, multiples of both `FIZZBUZZ`, and otherwise the number.
+@@task
+Print FizzBuzz from 1 to 15 in LOLCODE (with `FIZZ`, `BUZZ` and `FIZZBUZZ` in capitals).
+@@sol
+HAI 1.2
+IM IN YR loop UPPIN YR i TIL BOTH SAEM i AN 15
+  I HAS A n ITZ SUM OF i AN 1
+  BOTH SAEM MOD OF n AN 15 AN 0
+  O RLY?
+    YA RLY
+      VISIBLE "FIZZBUZZ"
+    MEBBE BOTH SAEM MOD OF n AN 3 AN 0
+      VISIBLE "FIZZ"
+    MEBBE BOTH SAEM MOD OF n AN 5 AN 0
+      VISIBLE "BUZZ"
+    NO WAI
+      VISIBLE n
+  OIC
+IM OUTTA YR loop
+KTHXBYE
+@@code
+IM IN YR ;; Use a loop.
+MOD OF ;; Check multiples with MOD OF
+MEBBE ;; Use MEBBE for the other cases.

@@ -36,6 +36,11 @@ md
 php
 ruby
 r
+bf
+lol
+emoji
+asm
+basic
 whitespace
 esp32
 puzzles
