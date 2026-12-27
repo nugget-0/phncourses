@@ -1,0 +1,451 @@
+@@course
+id: ruby
+name: Ruby
+lang: ruby
+icon: rb
+color: #CC342D
+blurb: A friendly language made to make programmers happy.
+about: **Ruby** was made in Japan to be fun and easy to read. It powers websites built with Ruby on Rails (like GitHub and Shopify started out). In Ruby **everything is an object**: even numbers have methods, like `5.times`. You'll use **blocks** a lot: little chunks of code you hand to a method with `do ... end` or `{ }`. This app runs a **learning version** of Ruby: strings, arrays, hashes, blocks, methods, classes and errors all work like the real thing. Read input with `gets`.
+
+@@unit Basics
+@@review
+What's the difference between puts and print?
+* puts adds a new line, print doesn't
+- print adds a new line, puts doesn't
+- They're the same
+
+How do you put a variable inside a string?
+* "Hi #{name}"
+- "Hi $name"
+- "Hi {name}"
+
+What is 7 / 2 in Ruby?
+* 3 (whole numbers stay whole)
+- 3.5
+- 4
+
+
+@@lesson Hello, Ruby
+`puts` prints something and starts a new line. `print` doesn't add the new line. No semicolons needed!
+@@ex
+puts "Hello, Nugget!"
+print "No new line... "
+puts "see?"
+puts 5 + 3
+@@task
+Print `I am learning Ruby` and then `It is fun` on the next line.
+@@sol
+puts "I am learning Ruby"
+puts "It is fun"
+@@code
+puts ;; Use puts.
+
+@@lesson Variables
+Make a variable just by giving it a value. Put Ruby code inside a string with `#{ }` (this is called **interpolation**, and it only works in double quotes).
+@@ex
+name = "Ava"
+age = 12
+puts "My name is #{name}."
+puts "Next year I'll be #{age + 1}."
+puts 'Single quotes: #{name}'
+@@task
+Make `game` = `"Snake"` and `score` = `42`, then print `Snake score: 42` using both variables.
+@@sol
+game = "Snake"
+score = 42
+puts "#{game} score: #{score}"
+@@code
+#\{ ;; Use #{ } to put the variables in the string.
+
+@@lesson Numbers
+- Whole numbers (**Integers**) stay whole: `7 / 2` is `3`
+- Use a decimal (**Float**) to get decimals: `7.0 / 2` is `3.5`
+- `%` remainder, `**` power
+- Numbers have methods: `-5.abs`, `3.7.round`, `10.even?`
+@@ex
+puts 7 / 2
+puts 7.0 / 2
+puts 7 % 2
+puts 2 ** 10
+puts 3.14159.round(2)
+puts 10.even?
+puts 7.fdiv(2)
+@@task
+A pizza has `8` slices and there are `3` people. Print how many whole slices each person gets, then how many are left over.
+@@sol
+slices = 8
+people = 3
+puts slices / people
+puts slices % people
+@@code
+% ;; Use % for the leftover.
+
+@@lesson Reading input
+`gets` reads a line of input (with the Enter at the end). `.chomp` removes the Enter, `.to_i` turns it into a whole number, `.to_f` into a decimal.
+@@ex
+name = gets.chomp
+age = gets.to_i
+puts "Hi #{name}!"
+puts "In 10 years you'll be #{age + 10}"
+@@stdin
+Ava
+12
+@@task
+Read two whole numbers (one per line) and print their sum.
+@@stdin
+15
+27
+@@sol
+a = gets.to_i
+b = gets.to_i
+puts a + b
+@@code
+gets ;; Read with gets.
+to_i ;; Turn the text into a number with .to_i
+
+@@lesson String methods
+Strings have lots of methods: `.upcase`, `.downcase`, `.capitalize`, `.reverse`, `.length`, `.include?("x")`, `.gsub("a", "b")`.
+
+Methods ending in `?` answer yes or no.
+@@ex
+word = "nugget"
+puts word.length
+puts word.upcase
+puts word.capitalize
+puts word.reverse
+puts word.include?("gg")
+puts word.gsub("g", "*")
+puts "-" * 10
+@@task
+Read a word. Print it in capitals, then its length, then the word backwards.
+@@stdin
+coding
+@@sol
+w = gets.chomp
+puts w.upcase
+puts w.length
+puts w.reverse
+@@code
+upcase ;; Use .upcase
+reverse ;; Use .reverse
+
+@@unit Decisions, loops and blocks
+@@review
+What does unless mean?
+* "if not"
+- "or else"
+- "repeat until"
+
+What is a block?
+* A chunk of code given to a method with do...end or { }
+- A type of variable
+- An error
+
+What does 5.times do?
+* Runs the block 5 times, counting 0 to 4
+- Multiplies by 5
+- Waits 5 seconds
+
+
+@@lesson If, elsif, unless
+`if`, `elsif`, `else` and `end`. Ruby also has `unless` (if not), and you can put a short `if` at the **end** of a line.
+@@ex
+temp = 31
+if temp >= 30
+  puts "Hot!"
+elsif temp >= 20
+  puts "Warm"
+else
+  puts "Cold"
+end
+puts "Bring water" if temp > 25
+puts "No jacket" unless temp < 15
+@@task
+Read a score. Print `A` if it's 80 or more, `B` if 60 or more, otherwise `C`.
+@@stdin
+72
+@@sol
+score = gets.to_i
+if score >= 80
+  puts "A"
+elsif score >= 60
+  puts "B"
+else
+  puts "C"
+end
+@@code
+elsif ;; Use elsif (with no e between s and i!).
+
+@@lesson case and when
+`case` checks one value against many. `when` can match numbers, words, and even **ranges** like `90..100`.
+@@ex
+score = 85
+grade = case score
+        when 90..100 then "A"
+        when 80...90 then "B"
+        when 60...80 then "C"
+        else "F"
+        end
+puts grade
+
+day = "sat"
+case day
+when "sat", "sun"
+  puts "Weekend!"
+else
+  puts "School day"
+end
+@@task
+Read a number 1 to 3 and use `case` to print `Rock`, `Paper` or `Scissors`. Anything else prints `Invalid`.
+@@stdin
+2
+@@sol
+n = gets.to_i
+case n
+when 1 then puts "Rock"
+when 2 then puts "Paper"
+when 3 then puts "Scissors"
+else puts "Invalid"
+end
+@@code
+case ;; Use case.
+when ;; Use when for each choice.
+
+@@lesson Loops and blocks
+Ruby loops mostly use **blocks**:
+- `5.times do |i| ... end` (i goes 0 to 4)
+- `1.upto(10) { |i| ... }`
+- `(1..5).each { |i| ... }`
+- `while` works too
+The `|i|` is the block's variable.
+@@ex
+3.times do |i|
+  puts "Round #{i + 1}"
+end
+1.upto(3) { |n| puts n * 10 }
+(5..7).each { |x| print x, " " }
+puts
+n = 1
+n *= 2 while n < 100
+puts n
+@@task
+Read a number and print its times table from 1 to 10, like `3 x 1 = 3`.
+@@stdin
+7
+@@sol
+n = gets.to_i
+1.upto(10) do |i|
+  puts "#{n} x #{i} = #{n * i}"
+end
+@@code
+upto|times|each|\.\. ;; Use a block loop like 1.upto(10) or (1..10).each.
+
+@@lesson Methods
+`def name(args) ... end` makes a method. The **last line** is returned automatically (you can still write `return`). Arguments can have defaults.
+@@ex
+def greet(name, greeting = "Hello")
+  "#{greeting}, #{name}!"
+end
+
+def area(w, h)
+  w * h
+end
+
+puts greet("Ava")
+puts greet("Kai", "Hey")
+puts area(3, 4.5)
+@@task
+Write a method `double_it(n)` that returns `n` times 2. Then read a number and print it doubled.
+@@stdin
+21
+@@sol
+def double_it(n)
+  n * 2
+end
+
+puts double_it(gets.to_i)
+@@code
+def\s+double_it ;; Write a method called double_it.
+
+@@lesson Arrays
+`pets = ["cat", "dog"]` makes an array. Counting starts at 0, and `-1` is the last one.
+- `pets << "fish"` adds to the end
+- `.length`, `.first`, `.last`, `.sort`, `.include?`
+- `.each { |p| ... }` goes through them
+- `p pets` shows the whole array
+@@ex
+pets = ["cat", "dog"]
+pets << "fish"
+puts pets[0]
+puts pets[-1]
+puts pets.length
+pets.each { |pet| puts "- #{pet}" }
+p pets.sort
+@@task
+Make an array of the numbers `4, 9, 2, 7`, add `5` to the end, then print the biggest with `.max` and the total with `.sum`.
+@@sol
+nums = [4, 9, 2, 7]
+nums << 5
+puts nums.max
+puts nums.sum
+@@code
+<< ;; Add 5 with <<
+
+@@unit Collections and classes
+@@review
+What does .map do?
+* Makes a new array by changing every item
+- Prints every item
+- Finds one item
+
+How do you write a hash with symbol keys?
+* { name: "Ava", age: 12 }
+- [ name = "Ava" ]
+- ( "name" -> "Ava" )
+
+What does attr_accessor :name make?
+* A name method and a name= method
+- A private variable
+- A new class
+
+
+@@lesson Hashes
+A **hash** stores values by key. Keys are often **symbols** like `:name`.
+- `{ name: "Ava", level: 7 }`
+- `player[:name]` reads, `player[:coins] = 5` sets
+- `.each { |key, value| ... }`
+- `.key?(:email)` checks a key
+@@ex
+player = { name: "Ava", level: 7, coins: 120 }
+puts player[:name]
+player[:coins] += 30
+player.each do |key, value|
+  puts "#{key}: #{value}"
+end
+puts player.key?(:email)
+p player
+@@task
+Make a hash of prices: `apple: 2, bread: 5, milk: 3`. Print each like `apple costs $2`, then the total like `Total: $10`.
+@@sol
+prices = { apple: 2, bread: 5, milk: 3 }
+prices.each do |item, price|
+  puts "#{item} costs $#{price}"
+end
+puts "Total: $#{prices.values.sum}"
+@@code
+\w+:\s*\d ;; Make the hash with apple: 2 style keys.
+each ;; Use .each
+
+@@lesson Map, select and friends
+Blocks make arrays super powerful:
+- `.map { |x| x * 2 }` changes every item
+- `.select { |x| x.even? }` keeps some, `.reject` removes some
+- `.sum`, `.min`, `.max`, `.sort_by`, `.count { }`
+- `.map(&:upcase)` is short for `.map { |x| x.upcase }`
+@@ex
+nums = [1, 2, 3, 4, 5, 6]
+p nums.map { |n| n * 2 }
+p nums.select(&:even?)
+p nums.reject { |n| n > 4 }
+puts nums.count(&:odd?)
+words = %w[pear fig banana]
+p words.sort_by(&:length)
+p words.map(&:upcase)
+@@task
+Read a line of numbers separated by spaces. Print only the ones bigger than 10, joined with ` | `.
+@@stdin
+4 15 8 23 11 2
+@@sol
+nums = gets.split.map(&:to_i)
+big = nums.select { |n| n > 10 }
+puts big.join(" | ")
+@@code
+split ;; Split the line with .split
+select ;; Use .select
+
+@@lesson Classes
+A **class** is a blueprint for objects.
+- `initialize` runs when you call `.new`
+- `@name` is an **instance variable**: each object has its own
+- `attr_reader :name` lets others read it, `attr_accessor` read and change it
+- `to_s` controls how `puts` shows the object
+@@ex
+class Pet
+  attr_reader :name
+
+  def initialize(name)
+    @name = name
+    @hunger = 5
+  end
+
+  def feed
+    @hunger = [@hunger - 3, 0].max
+    puts "#{@name} eats. Hunger: #{@hunger}"
+  end
+
+  def to_s
+    "Pet #{@name}"
+  end
+end
+
+rex = Pet.new("Rex")
+rex.feed
+rex.feed
+puts rex.name
+puts rex
+@@task
+Make a class `Counter` with `@count` starting at 0, a method `add` that adds 1, and an `attr_reader :count`. Call `add` three times and print the count.
+@@sol
+class Counter
+  attr_reader :count
+
+  def initialize
+    @count = 0
+  end
+
+  def add
+    @count += 1
+  end
+end
+
+c = Counter.new
+c.add
+c.add
+c.add
+puts c.count
+@@code
+class\s+Counter ;; Make a class called Counter.
+@count ;; Use an instance variable @count.
+attr_reader ;; Use attr_reader :count
+
+@@lesson Project: shop receipt
+Put it all together: a class, an array of objects, blocks and nicely formatted money with `format("%.2f", x)` (2 decimal places) and `.ljust(8)` (pads text).
+@@ex
+puts "Apple".ljust(8) + "|" + format("%6.2f", 1.5)
+puts format("%.2f", 1234.5)
+@@task
+Make a class `Item` with `name`, `price` and `qty` (use `attr_reader`) and a method `total`. Make 3 items: `Pen` 1.25 x4, `Book` 8.50 x1, `Bag` 15 x2. Print each line as `format("%-6s x%d  %6.2f", ...)`, then `Total: ` and the grand total with 2 decimals.
+@@sol
+class Item
+  attr_reader :name, :price, :qty
+
+  def initialize(name, price, qty)
+    @name = name
+    @price = price
+    @qty = qty
+  end
+
+  def total
+    price * qty
+  end
+end
+
+items = [Item.new("Pen", 1.25, 4), Item.new("Book", 8.50, 1), Item.new("Bag", 15, 2)]
+items.each do |item|
+  puts format("%-6s x%d  %6.2f", item.name, item.qty, item.total)
+end
+puts "Total: " + format("%.2f", items.sum(&:total))
+@@code
+class\s+Item ;; Make a class called Item.
+each ;; Loop over the items.
+format ;; Use format() for the money.

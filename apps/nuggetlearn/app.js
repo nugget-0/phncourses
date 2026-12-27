@@ -150,7 +150,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -264,6 +264,9 @@ KW["regex"] = "replace";
 KW["json"] = "true false null";
 KW["yaml"] = "true false null";
 KW["md"] = "";
+KW["php"] = "echo print if else elseif while do for foreach as switch case default break continue function return class new public private protected static extends implements interface abstract const try catch finally throw true false null array match fn use global isset empty unset";
+KW["ruby"] = "def end if elsif else unless while until for in do case when then begin rescue ensure raise return class module self nil true false and or not yield puts print p gets attr_accessor attr_reader new each map select";
+KW["r"] = "if else for in while repeat function return break next TRUE FALSE NULL NA Inf NaN";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -334,6 +337,9 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["php"] = HL["js"];
+HL["ruby"] = HL["python"];
+HL["r"] = HL["python"];
 HL["bash"] = HL["python"];
 HL["git"] = HL["python"];
 HL["regex"] = HL["none"];
@@ -387,6 +393,9 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["php"] = "echo print_r var_dump readline fgets(STDIN) trim strlen strtoupper strtolower ucfirst str_repeat str_replace substr strpos explode implode count array_push array_pop in_array array_keys array_values sort rsort array_map array_filter array_sum max min round floor ceil rand intval sprintf printf number_format foreach function return class public private __construct $this new";
+AC_WORDS["ruby"] = "puts print p gets.chomp gets.to_i to_s to_i to_f each map select reject reduce sum times upto length upcase downcase capitalize reverse include? split join sort uniq first last push each_with_index attr_accessor initialize def end class";
+AC_WORDS["r"] = "print cat paste paste0 c length sum mean median max min round seq rep sort rev which ifelse nchar toupper tolower substr sprintf readLines as.numeric function return list data.frame nrow ncol head sapply lapply table names is.na";
 AC_WORDS["bash"] = "echo read printf if then elif else fi for in do done while until case esac function local ls cd pwd mkdir touch cat rm cp mv wc grep sort head tail seq";
 AC_WORDS["git"] = "git init git status git add git commit -m git log --oneline git diff git branch git switch -c git merge git restore git push git pull echo cat ls";
 AC_WORDS["regex"] = "replace: \\d \\w \\s \\b [a-z] [0-9] .* .+ ^ $ ( ) | {2} {2,5}";
@@ -644,6 +653,9 @@ SYMS["regex"] = ["/", "\\", ".", "*", "+", "?", "^", "$", "[", "]", "(", ")", "{
 SYMS["json"] = ["{", "}", "[", "]", "\"", ":", ",", "true", "false", "null"];
 SYMS["yaml"] = [":", "-", "\"", "'", "#", "|", ">", "[", "]", "{", "}", ","];
 SYMS["md"] = ["#", "*", "_", "-", "`", "[", "]", "(", ")", "!", ">", "|", "~", "1."];
+SYMS["php"] = ["$", "<?php", "\"", "'", ";", "{", "}", "(", ")", "[", "]", "->", "=>", ".", "=", "==", "===", "!", "&&", "||", "<", ">"];
+SYMS["ruby"] = ["\"", "#", "{", "}", "|", "(", ")", "[", "]", ":", "@", "=", "==", "<", ">", ".", "=>", "->", "!", "?"];
+SYMS["r"] = ["<-", "\"", "(", ")", "{", "}", "[", "]", "$", "c(", ",", ":", "%%", "==", "!", "&", "|", "#", "~"];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -1364,7 +1376,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2566,7 +2578,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Nugget";\nconsole.log(`Hello, ${name}!`);\n',
   ts: 'const name: string = "Nugget";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2598,6 +2610,9 @@ const STARTER = {
   "json": "{\n  \"name\": \"Nugget\",\n  \"level\": 5,\n  \"games\": [\"Brickfist\", \"Nugget Dash\"],\n  \"online\": true\n}\n",
   "yaml": "name: Nugget\nlevel: 5\ngames:\n  - Brickfist\n  - Nugget Dash\nonline: true\n",
   "md": "# Nugget's Games\n\nI make **browser games** and *apps*.\n\n## Favourites\n\n- Brickfist\n- Nugget Dash\n\n[My site](https://example.com)\n",
+  "php": "<?php\n$name = \"Nugget\";\necho \"Hello, $name!\\n\";\n\nfor ($i = 1; $i <= 3; $i++) {\n    echo \"Round $i\\n\";\n}\n",
+  "ruby": "name = \"Nugget\"\nputs \"Hello, #{name}!\"\n\n3.times do |i|\n  puts \"Round #{i + 1}\"\nend\n",
+  "r": "name <- \"Nugget\"\ncat(\"Hello,\", name, \"\\n\")\n\nscores <- c(40, 75, 60)\nprint(mean(scores))\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Nugget"\nprint("Hello, " .. name .. "!")\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

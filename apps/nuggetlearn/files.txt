@@ -7,6 +7,9 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+rlang.js
+ruby.js
+php.js
 data.js
 shell.js
 langs4.js
@@ -53,3 +56,6 @@ lessons/regex.txt
 lessons/json.txt
 lessons/yaml.txt
 lessons/md.txt
+lessons/php.txt
+lessons/ruby.txt
+lessons/r.txt

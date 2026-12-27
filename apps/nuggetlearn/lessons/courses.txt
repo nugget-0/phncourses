@@ -33,6 +33,9 @@ regex
 json
 yaml
 md
+php
+ruby
+r
 whitespace
 esp32
 puzzles

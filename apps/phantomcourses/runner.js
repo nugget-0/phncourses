@@ -308,6 +308,9 @@
       await load('shell.js');
       return G.Shell.run(code, stdin, { git: job.lang === 'git' });
     }
+    case 'php': await load('php.js'); return G.PHP.run(code, stdin);
+    case 'ruby': await load('ruby.js'); return G.RubyLang.run(code, stdin);
+    case 'r': await load('rlang.js'); return G.RLang.run(code, stdin);
     case 'regex': case 'json': case 'yaml': {
       await load('data.js');
       return job.lang === 'regex' ? G.Data.regex(code, stdin) : G.Data[job.lang](code);

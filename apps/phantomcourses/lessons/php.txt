@@ -1,0 +1,479 @@
+@@course
+id: php
+name: PHP
+lang: php
+icon: php
+color: #777BB4
+blurb: The language behind WordPress and millions of websites.
+about: **PHP** runs on web servers. It builds web pages before they're sent to your browser, and powers WordPress, Wikipedia and Facebook's early days. PHP code goes between `<?php` and `?>`, variables start with `$`, and every statement ends with `;`. This app runs a **learning version** of PHP 8: echo, variables, strings, arrays, loops, functions, classes and errors all work like the real thing. Reading input works with `readline()` or `fgets(STDIN)`. Databases and real web requests need a real server.
+
+@@unit Basics
+@@review
+How does every PHP file start?
+* <?php
+- <php>
+- #!php
+
+What does every PHP variable start with?
+* $
+- @
+- var
+
+What joins two strings in PHP?
+* . (a dot)
+- + (a plus)
+- & (an ampersand)
+
+
+@@lesson Hello, PHP
+PHP code starts with `<?php`. `echo` prints text, and every statement ends with a `;`.
+
+`"\n"` makes a new line (it only works inside **double** quotes).
+@@ex
+<?php
+echo "Hello, Nugget!\n";
+echo "PHP runs on servers.\n";
+@@task
+Print `I am learning PHP` and then `It is fun` on the next line.
+@@sol
+<?php
+echo "I am learning PHP\n";
+echo "It is fun\n";
+@@code
+<\?php ;; Start with <?php
+echo ;; Use echo to print.
+
+@@lesson Variables
+Variables start with `$`. PHP works out the type for you.
+- Inside **double quotes**, variables are filled in: `"Hi $name"`
+- Inside **single quotes**, they aren't: `'Hi $name'` prints `Hi $name`
+- `.` joins strings together
+@@ex
+<?php
+$name = "Ava";
+$age = 12;
+echo "My name is $name.\n";
+echo "Next year I'll be " . ($age + 1) . ".\n";
+echo 'Single quotes: $name' . "\n";
+@@task
+Make `$game` = `Snake` and `$score` = `42`, then print `Snake score: 42` using both variables.
+@@sol
+<?php
+$game = "Snake";
+$score = 42;
+echo "$game score: $score\n";
+@@code
+\$game\s*= ;; Make a $game variable.
+\$score\s*= ;; Make a $score variable.
+
+@@lesson Maths
+- `+ - * /` work as usual (and `/` can give decimals: `7 / 2` is `3.5`)
+- `%` is the remainder, `**` is power
+- `intdiv(7, 2)` gives a whole number: `3`
+- `round(3.14159, 2)` rounds to 2 decimal places
+@@ex
+<?php
+$a = 17;
+$b = 5;
+echo $a / $b, "\n";
+echo intdiv($a, $b), "\n";
+echo $a % $b, "\n";
+echo 2 ** 8, "\n";
+echo round(3.14159, 2), "\n";
+@@task
+A pizza has `8` slices and there are `3` people. Print how many whole slices each person gets, then how many are left over, each on its own line.
+@@sol
+<?php
+$slices = 8;
+$people = 3;
+echo intdiv($slices, $people), "\n";
+echo $slices % $people, "\n";
+@@code
+% ;; Use % for the leftover slices.
+
+@@lesson Reading input
+`fgets(STDIN)` reads one line of input (with the Enter at the end). `trim()` removes that, and `(int)` turns text into a whole number.
+@@ex
+<?php
+$name = trim(fgets(STDIN));
+$age = (int) trim(fgets(STDIN));
+echo "Hi $name!\n";
+echo "In 10 years you'll be " . ($age + 10) . "\n";
+@@stdin
+Ava
+12
+@@task
+Read two whole numbers (one per line) and print their sum.
+@@stdin
+15
+27
+@@sol
+<?php
+$a = (int) trim(fgets(STDIN));
+$b = (int) trim(fgets(STDIN));
+echo $a + $b, "\n";
+@@code
+fgets|readline ;; Read the input with fgets(STDIN).
+
+@@lesson String functions
+PHP has hundreds of built-in functions. Some favourites for text:
+- `strlen($s)` length, `strtoupper($s)`, `strtolower($s)`, `ucfirst($s)`
+- `str_repeat("-", 10)`, `strrev($s)`
+- `substr($s, 0, 3)` the first 3 characters
+- `str_replace("a", "b", $s)` swap text
+@@ex
+<?php
+$word = "nugget";
+echo strlen($word), "\n";
+echo strtoupper($word), "\n";
+echo ucfirst($word), "\n";
+echo substr($word, 0, 3), "\n";
+echo str_replace("g", "*", $word), "\n";
+echo str_repeat("=", 10), "\n";
+@@task
+Read a word. Print it in capitals, then its length, then the word backwards.
+@@stdin
+coding
+@@sol
+<?php
+$w = trim(fgets(STDIN));
+echo strtoupper($w), "\n";
+echo strlen($w), "\n";
+echo strrev($w), "\n";
+@@code
+strtoupper ;; Use strtoupper().
+strrev ;; Use strrev() to reverse it.
+
+@@unit Decisions and loops
+@@review
+What's the difference between == and ===?
+* === also checks the type ("5" === 5 is false)
+- They are the same
+- === is for strings only
+
+What does match() use to compare?
+* === (strict)
+- ==
+- It doesn't compare
+
+Which loop is made for going through an array?
+* foreach
+- while
+- repeat
+
+
+@@lesson If and else
+`if`, `elseif` and `else` choose what to run. Compare with `<`, `>`, `<=`, `>=`, `==`, `!=`, and combine with `&&` (and), `||` (or), `!` (not).
+
+Use `===` to check the value **and** the type.
+@@ex
+<?php
+$temp = 31;
+if ($temp >= 30) {
+    echo "Hot!\n";
+} elseif ($temp >= 20) {
+    echo "Warm\n";
+} else {
+    echo "Cold\n";
+}
+var_dump("5" == 5);
+var_dump("5" === 5);
+@@task
+Read a score. Print `A` if it's 80 or more, `B` if 60 or more, otherwise `C`.
+@@stdin
+72
+@@sol
+<?php
+$score = (int) trim(fgets(STDIN));
+if ($score >= 80) {
+    echo "A\n";
+} elseif ($score >= 60) {
+    echo "B\n";
+} else {
+    echo "C\n";
+}
+@@code
+elseif ;; Use elseif for the middle grade.
+
+@@lesson match and switch
+`match` (PHP 8) picks a value. It's short, compares with `===`, and gives an error if nothing matches (unless there's a `default`).
+
+`switch` is the older way: remember `break`!
+@@ex
+<?php
+$day = 6;
+$type = match($day) {
+    6, 7 => "Weekend",
+    1, 2, 3, 4, 5 => "School day",
+    default => "Not a day",
+};
+echo "$type\n";
+
+$animal = "cat";
+switch ($animal) {
+    case "dog":
+        echo "Woof\n";
+        break;
+    case "cat":
+        echo "Meow\n";
+        break;
+    default:
+        echo "...\n";
+}
+@@task
+Read a number 1 to 3 and use `match` to print `Rock`, `Paper` or `Scissors`. Anything else prints `Invalid`.
+@@stdin
+2
+@@sol
+<?php
+$n = (int) trim(fgets(STDIN));
+echo match($n) {
+    1 => "Rock",
+    2 => "Paper",
+    3 => "Scissors",
+    default => "Invalid",
+}, "\n";
+@@code
+match ;; Use match().
+
+@@lesson Loops
+- `for ($i = 1; $i <= 5; $i++)` counts
+- `while (condition)` repeats while it's true
+- `break` stops a loop, `continue` skips to the next round
+@@ex
+<?php
+for ($i = 1; $i <= 5; $i++) {
+    echo "Count $i\n";
+}
+$n = 1;
+while ($n < 100) {
+    $n *= 2;
+}
+echo "First power of 2 over 100: $n\n";
+@@task
+Read a number and print its times table from 1 to 10, like `3 x 1 = 3`.
+@@stdin
+7
+@@sol
+<?php
+$n = (int) trim(fgets(STDIN));
+for ($i = 1; $i <= 10; $i++) {
+    echo "$n x $i = " . ($n * $i) . "\n";
+}
+@@code
+for\s*\( ;; Use a for loop.
+
+@@lesson Functions
+`function name($a, $b = 2) { ... }` makes a function. `return` gives a value back. You can say what type each argument should be, like `int $a`.
+
+Functions can't see variables from outside them: pass what they need as arguments.
+@@ex
+<?php
+function greet(string $name, string $greeting = "Hello"): string {
+    return "$greeting, $name!";
+}
+echo greet("Ava"), "\n";
+echo greet("Kai", "Hey"), "\n";
+
+function area(float $w, float $h): float {
+    return $w * $h;
+}
+echo area(3, 4.5), "\n";
+@@task
+Write a function `isEven($n)` that returns `true` or `false`. Then read a number and print `even` or `odd` using it.
+@@stdin
+14
+@@sol
+<?php
+function isEven(int $n): bool {
+    return $n % 2 === 0;
+}
+$n = (int) trim(fgets(STDIN));
+echo isEven($n) ? "even" : "odd", "\n";
+@@code
+function\s+isEven ;; Write a function called isEven.
+return ;; Return true or false.
+
+@@lesson Arrays
+An array holds a list: `$pets = ["cat", "dog"]`. Counting starts at **0**.
+- `$pets[] = "fish"` adds to the end
+- `count($pets)` how many
+- `foreach ($pets as $pet)` goes through them
+- `sort($pets)` sorts it
+- `print_r($pets)` shows the whole array
+@@ex
+<?php
+$pets = ["cat", "dog"];
+$pets[] = "fish";
+echo $pets[0], "\n";
+echo count($pets), "\n";
+foreach ($pets as $pet) {
+    echo "- $pet\n";
+}
+sort($pets);
+print_r($pets);
+@@task
+Make an array of the numbers `4, 9, 2, 7`, add `5` to the end, then print the biggest with `max()` and the total with `array_sum()`, each on its own line.
+@@sol
+<?php
+$nums = [4, 9, 2, 7];
+$nums[] = 5;
+echo max($nums), "\n";
+echo array_sum($nums), "\n";
+@@code
+\[\] ;; Add 5 with $nums[] = 5;
+
+@@unit Arrays and objects
+@@review
+How do you write a key and value in an associative array?
+* "key" => value
+- "key": value
+- key = value
+
+What does $this mean inside a class?
+* The object the method was called on
+- The class itself
+- A new object
+
+What does private mean?
+* It can only be used from inside the class
+- It's hidden from the whole program
+- It can't change
+
+
+@@lesson Associative arrays
+Arrays can use **names** (keys) instead of numbers: `["name" => "Ava", "age" => 12]`.
+- `$p["name"]` reads a value
+- `foreach ($p as $key => $value)` goes through both
+- `isset($p["email"])` checks if a key exists
+@@ex
+<?php
+$player = ["name" => "Ava", "level" => 7, "coins" => 120];
+echo $player["name"], "\n";
+$player["coins"] += 30;
+foreach ($player as $key => $value) {
+    echo "$key: $value\n";
+}
+echo isset($player["email"]) ? "has email\n" : "no email\n";
+@@task
+Make an array of prices: `apple` => 2, `bread` => 5, `milk` => 3. Print each like `apple costs $2`, then the total like `Total: $10`.
+@@sol
+<?php
+$prices = ["apple" => 2, "bread" => 5, "milk" => 3];
+foreach ($prices as $item => $price) {
+    echo "$item costs \$$price\n";
+}
+echo "Total: \$" . array_sum($prices) . "\n";
+@@code
+=> ;; Use key => value.
+foreach ;; Use foreach.
+
+@@lesson Array power tools
+- `array_map(fn, $arr)` changes every item
+- `array_filter($arr, fn)` keeps the ones you want
+- `implode(", ", $arr)` joins into text, `explode(",", $text)` splits text
+- `fn($x) => $x * 2` is a short function (an **arrow function**)
+@@ex
+<?php
+$nums = [1, 2, 3, 4, 5, 6];
+$doubled = array_map(fn($n) => $n * 2, $nums);
+$evens = array_filter($nums, fn($n) => $n % 2 === 0);
+echo implode(", ", $doubled), "\n";
+echo implode(", ", $evens), "\n";
+$words = explode(" ", "the quick brown fox");
+echo count($words), "\n";
+@@task
+Read a line of numbers separated by spaces. Print only the ones bigger than 10, joined with ` | `.
+@@stdin
+4 15 8 23 11 2
+@@sol
+<?php
+$nums = explode(" ", trim(fgets(STDIN)));
+$big = array_filter($nums, fn($n) => (int) $n > 10);
+echo implode(" | ", $big), "\n";
+@@code
+explode ;; Split the line with explode().
+array_filter ;; Use array_filter().
+
+@@lesson Classes
+A **class** is a blueprint for objects. PHP 8 lets the constructor make properties for you (**constructor promotion**).
+- `private` properties can only be changed inside the class
+- `$this->name` means "this object's name"
+- `new Pet("Rex")` makes an object, `->` calls its methods
+@@ex
+<?php
+class Pet {
+    public function __construct(
+        public string $name,
+        private int $hunger = 5
+    ) {}
+
+    public function feed(): void {
+        $this->hunger = max(0, $this->hunger - 3);
+        echo "{$this->name} eats. Hunger: {$this->hunger}\n";
+    }
+}
+
+$rex = new Pet("Rex");
+$rex->feed();
+$rex->feed();
+echo $rex->name, "\n";
+@@task
+Make a class `Counter` with a private `$count` starting at 0, a method `add()` that adds 1, and a method `get()` that returns the count. Call `add()` three times and print `get()`.
+@@sol
+<?php
+class Counter {
+    private int $count = 0;
+
+    public function add(): void {
+        $this->count++;
+    }
+
+    public function get(): int {
+        return $this->count;
+    }
+}
+
+$c = new Counter();
+$c->add();
+$c->add();
+$c->add();
+echo $c->get(), "\n";
+@@code
+class\s+Counter ;; Make a class called Counter.
+private ;; Make $count private.
+\$this->count ;; Use $this->count inside the methods.
+
+@@lesson Project: shop receipt
+Put it all together: a class for items, an array of them, a loop, and nicely formatted money with `printf` (`%-8s` pads text, `%5.2f` shows 2 decimal places) and `number_format`.
+@@ex
+<?php
+printf("%-8s|%6.2f\n", "Apple", 1.5);
+echo number_format(1234.5, 2), "\n";
+@@task
+Make a class `Item` with `$name`, `$price` and `$qty`, and a method `total()`. Make 3 items: `Pen` 1.25 x4, `Book` 8.50 x1, `Bag` 15 x2. Print each line with `printf("%-6s x%d  %6.2f\n", ...)`, then `Total: ` and the grand total with 2 decimals.
+@@sol
+<?php
+class Item {
+    public function __construct(
+        public string $name,
+        public float $price,
+        public int $qty
+    ) {}
+
+    public function total(): float {
+        return $this->price * $this->qty;
+    }
+}
+
+$items = [new Item("Pen", 1.25, 4), new Item("Book", 8.50, 1), new Item("Bag", 15, 2)];
+$sum = 0;
+foreach ($items as $item) {
+    printf("%-6s x%d  %6.2f\n", $item->name, $item->qty, $item->total());
+    $sum += $item->total();
+}
+echo "Total: " . number_format($sum, 2) . "\n";
+@@code
+class\s+Item ;; Make a class called Item.
+foreach ;; Loop over the items.
+printf ;; Use printf for each line.

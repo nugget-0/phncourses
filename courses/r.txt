@@ -1,0 +1,390 @@
+@@course
+id: r
+name: R
+lang: r
+icon: R
+color: #276DC3
+blurb: The language of statistics, data and charts.
+about: **R** is made for working with **data**: scientists, doctors and analysts use it to crunch numbers, run statistics and make charts. In R almost everything is a **vector** (a list of values), so maths works on a whole list at once: `c(1, 2, 3) * 2` gives `2 4 6`. Variables are made with `<-`. Typing a value on its own line prints it. This app runs a **learning version** of R: vectors, strings, if/for/while, functions, lists, apply functions and data frames work like the real thing. Charts and packages need real R. Read input with `readLines("stdin")`.
+
+@@unit Basics
+@@review
+How do you usually make a variable in R?
+* x <- 5
+- x := 5
+- var x = 5
+
+What does [1] mean in R's output?
+* The line starts with item number 1
+- There is only one value
+- It's an error code
+
+What does c(2, 4, 6) / 2 give?
+* 1 2 3
+- 6
+- An error
+
+
+@@lesson Hello, R
+`print()` shows a value the R way, with `[1]` in front (it means "this line starts at item 1"). `cat()` just prints text; add `"\n"` for a new line.
+
+A value on its own line is printed too.
+@@ex
+print("Hello, Nugget!")
+cat("Hello again\n")
+5 + 3
+@@task
+Use `cat` to print `I am learning R` and then `It is fun` on the next line.
+@@sol
+cat("I am learning R\n")
+cat("It is fun\n")
+@@code
+cat ;; Use cat().
+
+@@lesson Variables and maths
+Make variables with `<-` (say it "gets"). Maths:
+- `+ - * /` and `^` for power
+- `%%` remainder, `%/%` whole-number division
+- `round(x, 2)`, `sqrt(x)`, `abs(x)`
+@@ex
+age <- 12
+age <- age + 1
+age
+17 / 5
+17 %/% 5
+17 %% 5
+2 ^ 10
+round(3.14159, 2)
+sqrt(144)
+@@task
+A pizza has `8` slices and there are `3` people. Print how many whole slices each person gets, then how many are left over (use `print`).
+@@sol
+slices <- 8
+people <- 3
+print(slices %/% people)
+print(slices %% people)
+@@code
+<- ;; Make variables with <-
+%% ;; Use %% for the leftover.
+
+@@lesson Vectors
+`c()` combines values into a **vector**. `1:5` is the numbers 1 to 5. Maths happens to **every item at once**!
+- `length(x)`, `sum(x)`, `mean(x)`, `max(x)`, `min(x)`
+- `x[1]` is the **first** item (R counts from 1!)
+@@ex
+scores <- c(40, 75, 60, 90)
+scores * 2
+scores[1]
+length(scores)
+mean(scores)
+1:10
+@@task
+Make a vector of the prices `2.5, 4, 1.25` and print the total, then the prices with 10% added (times 1.1).
+@@sol
+prices <- c(2.5, 4, 1.25)
+print(sum(prices))
+print(prices * 1.1)
+@@code
+c\( ;; Make the vector with c(...)
+
+@@lesson Reading input
+`readLines("stdin")` reads all the input lines into a vector of text. Take one with `[1]`, `[2]`... and turn text into a number with `as.numeric()`.
+@@ex
+input <- readLines("stdin")
+name <- input[1]
+age <- as.numeric(input[2])
+cat("Hi", name, "\n")
+cat("In 10 years you'll be", age + 10, "\n")
+@@stdin
+Ava
+12
+@@task
+Read two numbers (one per line) and print their sum with `cat`.
+@@stdin
+15
+27
+@@sol
+input <- readLines("stdin")
+a <- as.numeric(input[1])
+b <- as.numeric(input[2])
+cat(a + b, "\n")
+@@code
+readLines ;; Read with readLines("stdin")
+as.numeric ;; Turn text into numbers with as.numeric()
+
+@@lesson Text
+- `paste("a", "b")` joins with a space, `paste0("a", "b")` with nothing
+- `nchar(s)` length, `toupper(s)`, `tolower(s)`
+- `substr(s, 1, 3)` the first 3 characters
+- `sprintf("%.2f", x)` formats numbers
+@@ex
+word <- "nugget"
+nchar(word)
+toupper(word)
+substr(word, 1, 3)
+paste("I", "like", word)
+paste0(word, "s")
+sprintf("Pi is about %.2f", pi)
+@@task
+Read a word. Print it in capitals, then its length, using `cat` for each.
+@@stdin
+coding
+@@sol
+w <- readLines("stdin")[1]
+cat(toupper(w), "\n")
+cat(nchar(w), "\n")
+@@code
+toupper ;; Use toupper()
+nchar ;; Use nchar()
+
+@@unit Decisions and loops
+@@review
+Where must else go?
+* On the same line as the closing } of the if
+- On its own line
+- Before the if
+
+What does x[x > 5] give?
+* Only the items bigger than 5
+- TRUE or FALSE
+- The number of items bigger than 5
+
+What does sum(c(TRUE, FALSE, TRUE)) give?
+* 2
+- TRUE
+- An error
+
+
+@@lesson If and else
+`if (condition) { ... } else { ... }`. Compare with `>`, `<`, `>=`, `<=`, `==`, `!=` and combine with `&&` (and), `||` (or).
+
+Careful: `else` must go on the **same line** as the `}` before it.
+@@ex
+temp <- 31
+if (temp >= 30) {
+  cat("Hot!\n")
+} else if (temp >= 20) {
+  cat("Warm\n")
+} else {
+  cat("Cold\n")
+}
+@@task
+Read a score. Print `A` if it's 80 or more, `B` if 60 or more, otherwise `C`.
+@@stdin
+72
+@@sol
+score <- as.numeric(readLines("stdin")[1])
+if (score >= 80) {
+  cat("A\n")
+} else if (score >= 60) {
+  cat("B\n")
+} else {
+  cat("C\n")
+}
+@@code
+else if ;; Use else if for the middle grade.
+
+@@lesson For loops
+`for (i in 1:5) { ... }` runs once for each item. You can loop over any vector, even words!
+@@ex
+for (i in 1:3) {
+  cat("Round", i, "\n")
+}
+pets <- c("cat", "dog", "fish")
+for (p in pets) {
+  cat("I have a", p, "\n")
+}
+@@task
+Read a number and print its times table from 1 to 10, like `3 x 1 = 3`.
+@@stdin
+7
+@@sol
+n <- as.numeric(readLines("stdin")[1])
+for (i in 1:10) {
+  cat(n, "x", i, "=", n * i, "\n")
+}
+@@code
+for\s*\( ;; Use a for loop.
+
+@@lesson While and repeat
+- `while (condition) { ... }` repeats while it's true
+- `repeat { ... }` repeats forever, until `break`
+- `next` skips to the next round
+@@ex
+n <- 1
+while (n < 100) {
+  n <- n * 2
+}
+n
+count <- 0
+repeat {
+  count <- count + 1
+  if (count == 3) break
+}
+count
+@@task
+Start at `1000` and keep halving it (dividing by 2) while it's bigger than `1`. Print how many halvings it took.
+@@sol
+x <- 1000
+steps <- 0
+while (x > 1) {
+  x <- x / 2
+  steps <- steps + 1
+}
+print(steps)
+@@code
+while ;; Use a while loop.
+
+@@lesson Functions
+`name <- function(a, b = 2) { ... }` makes a function. The **last value** is given back automatically, or use `return()`.
+@@ex
+greet <- function(name, greeting = "Hello") {
+  paste0(greeting, ", ", name, "!")
+}
+greet("Ava")
+greet("Kai", greeting = "Hey")
+area <- function(w, h) w * h
+area(3, 4.5)
+@@task
+Write a function `is_even(n)` that returns `TRUE` or `FALSE`. Read a number and print `even` or `odd` using it.
+@@stdin
+14
+@@sol
+is_even <- function(n) {
+  n %% 2 == 0
+}
+n <- as.numeric(readLines("stdin")[1])
+if (is_even(n)) {
+  cat("even\n")
+} else {
+  cat("odd\n")
+}
+@@code
+is_even\s*<-\s*function ;; Make is_even with <- function(n)
+
+@@lesson Vector power
+Vectors can answer questions without any loop:
+- `x > 50` gives TRUE/FALSE for every item
+- `x[x > 50]` keeps only the big ones
+- `sum(x > 50)` counts them (TRUE counts as 1)
+- `which(x > 50)` gives their positions
+- `ifelse(x > 50, "pass", "fail")` picks for each item
+@@ex
+scores <- c(40, 75, 60, 90, 35)
+scores > 50
+scores[scores > 50]
+sum(scores > 50)
+which(scores > 50)
+ifelse(scores >= 50, "pass", "fail")
+@@task
+Read a line of numbers separated by spaces (use `strsplit`). Print only the ones bigger than 10 with `print`.
+@@stdin
+4 15 8 23 11 2
+@@sol
+line <- readLines("stdin")[1]
+nums <- as.numeric(strsplit(line, " ")[[1]])
+print(nums[nums > 10])
+@@code
+strsplit ;; Split the line with strsplit()
+\[\s*nums\s*> ;; Keep the big ones with nums[nums > 10]
+
+@@unit Lists and data
+@@review
+How do you get the item called name from a list?
+* person$name
+- person.name
+- person->name
+
+What does sapply do?
+* Runs a function on every item and simplifies the result
+- Sorts a vector
+- Saves a file
+
+In a data frame, what is each column?
+* A vector
+- A function
+- A single number
+
+
+@@lesson Lists
+A **list** can hold different kinds of things, each with a name.
+- `list(name = "Ava", age = 12)`
+- `person$name` or `person[["name"]]` reads
+- `person$level <- 7` adds or changes
+@@ex
+person <- list(name = "Ava", age = 12, pets = c("cat", "dog"))
+person$name
+person$pets[2]
+person$level <- 7
+names(person)
+str(person)
+@@task
+Make a list `game` with `title` = `"Snake"`, `players` = `2` and `levels` = `c("easy", "hard")`. Print the title with `cat`, then the number of levels.
+@@sol
+game <- list(title = "Snake", players = 2, levels = c("easy", "hard"))
+cat(game$title, "\n")
+print(length(game$levels))
+@@code
+list\( ;; Make it with list(...)
+\$ ;; Read items with $
+
+@@lesson sapply and lapply
+- `sapply(x, f)` runs `f` on every item and gives back a vector
+- `lapply(x, f)` does the same but gives back a list
+- `function(x) x * 2` can be written right inside!
+@@ex
+nums <- 1:5
+sapply(nums, function(n) n ^ 2)
+words <- c("pear", "fig", "banana")
+sapply(words, nchar)
+lapply(1:2, function(i) i * 10)
+@@task
+Make a function `shout(w)` that returns the word in capitals with `"!"` added. Use `sapply` to shout `c("hi", "go", "yes")` and print the result **without names** using `unname()`.
+@@sol
+shout <- function(w) paste0(toupper(w), "!")
+print(unname(sapply(c("hi", "go", "yes"), shout)))
+@@code
+sapply ;; Use sapply()
+
+@@lesson Data frames
+A **data frame** is a table: each column is a vector, each row is one thing.
+- `data.frame(name = ..., score = ...)`
+- `df$score` is a column
+- `nrow(df)`, `mean(df$score)`
+- `df[df$score > 50, ]` keeps some rows (note the comma!)
+- `df[order(df$score), ]` sorts the rows
+@@ex
+df <- data.frame(name = c("Ava", "Kai", "Zed"), score = c(40, 75, 60))
+df
+nrow(df)
+mean(df$score)
+df[df$score > 50, ]
+df[order(-df$score), ]
+@@task
+Make a data frame of `fruit` = `apple, kiwi, mango` and `price` = `2, 1, 3`. Add a column `sale` that is the price times 0.5, then print the whole data frame.
+@@sol
+shop <- data.frame(fruit = c("apple", "kiwi", "mango"), price = c(2, 1, 3))
+shop$sale <- shop$price * 0.5
+print(shop)
+@@code
+data.frame ;; Make it with data.frame(...)
+\$sale\s*<- ;; Add the column with shop$sale <- ...
+
+@@lesson Project: class report
+Put it all together into a report for a class's test scores.
+@@task
+Make a data frame with `name` = `Ava, Kai, Zed, Mia` and `score` = `82, 45, 67, 91`. Then:
+- add a column `grade` using `ifelse(score >= 60, "pass", "fail")`
+- print the data frame sorted from highest to lowest score
+- use `cat` to print `Average: ` and the mean rounded to 1 decimal place
+- use `cat` to print `Top: ` and the name with the highest score
+@@sol
+class <- data.frame(name = c("Ava", "Kai", "Zed", "Mia"), score = c(82, 45, 67, 91))
+class$grade <- ifelse(class$score >= 60, "pass", "fail")
+print(class[order(-class$score), ])
+cat("Average:", round(mean(class$score), 1), "\n")
+cat("Top:", class$name[which.max(class$score)], "\n")
+@@code
+ifelse ;; Use ifelse() for the grade.
+order ;; Sort with order().
+which.max|max ;; Find the top score.
