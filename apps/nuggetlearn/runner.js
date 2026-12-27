@@ -296,7 +296,29 @@
       case 'lua': return runLua(code, stdin);
       case 'ps': return runPS(code, stdin);
       case 'ws': await load('whitespace.js'); return G.WS.run(code, stdin, TIME);
-      case 'scratch': {
+      case 'java': case 'csharp': case 'dart': case 'go': {
+      await load('langs3.js');
+      var c3 = G.Langs3.compile(job.lang, code);
+      if (c3.err) return { out: '', err: c3.err };
+      var res3 = await runJS(c3.js, stdin);
+      res3.err = G.Langs3.fixError(job.lang, res3.err);
+      return res3;
+    }
+    case 'luau': {
+      await load('langs4.js');
+      var lu = G.Luau.toLua(code);
+      if (lu.err) return { out: '', err: lu.err };
+      var resL = await runLua(lu.lua, stdin);
+      resL.err = G.Luau.fixError(resL.err);
+      return resL;
+    }
+    case 'gdscript': {
+      await load('langs4.js');
+      var resG = await runPython(G.GDScript.toPython(code), stdin);
+      resG.err = G.GDScript.fixError(resG.err);
+      return resG;
+    }
+    case 'scratch': {
       await load('scratch.js');
       return G.Scratch.run(code, stdin);
     }

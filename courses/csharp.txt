@@ -1,0 +1,400 @@
+@@course
+id: csharp
+name: C#
+lang: csharp
+icon: C#
+color: #9B4F96
+blurb: Unity games, Windows apps and Xbox.
+about: **C#** (say "C sharp") is the language of **Unity**, the game engine behind tons of phone and PC games. It's made by Microsoft and is a close cousin of Java. Modern C# lets you write code straight at the top of the file, with no class needed for small programs. This app runs a **learning version** of C#: variables, string interpolation, if, switch, loops, methods, arrays, List, Dictionary, classes and exceptions work like the real thing.
+
+@@unit Basics
+@@review
+How do you put a variable inside text in C#?
+* $"Hi {name}"
+- "Hi $name"
+- "Hi " name
+
+What does Console.ReadLine() give you?
+* A line of text
+- A number
+- Nothing
+
+What is 7 / 2 in C# when both are int?
+* 3
+- 3.5
+- 4
+
+
+@@lesson Hello, C#
+`Console.WriteLine(...)` shows a line. Each statement ends with `;`. Small programs can start right at the top of the file.
+@@ex
+Console.WriteLine("Hello, C#!");
+Console.WriteLine("Unity games are made with me");
+@@task
+Print `Hello, C#!` and then `I am learning C#`.
+@@sol
+Console.WriteLine("Hello, C#!");
+Console.WriteLine("I am learning C#");
+@@code
+Console\.WriteLine ;; Use Console.WriteLine.
+
+@@lesson Variables and $ strings
+Say the type, or let C# work it out with `var`:
+- `int`, `double`, `string`, `bool`, `char`
+
+Put values in text with **string interpolation**: `$"Level {level}"`.
+@@ex
+string name = "Ava";
+int level = 3;
+var speed = 2.5;
+bool online = true;
+Console.WriteLine($"{name} is level {level}");
+Console.WriteLine($"Speed {speed}, online {online}");
+Console.WriteLine($"Next level: {level + 1}");
+@@task
+Make `string hero = "Kai"` and `int coins = 10`. Add 15 with `coins += 15;` then print `Kai has 25 coins` using `$"..."`.
+@@sol
+string hero = "Kai";
+int coins = 10;
+coins += 15;
+Console.WriteLine($"{hero} has {coins} coins");
+@@code
+\$" ;; Use a $"..." string.
+
+@@lesson Numbers
+- `int / int` stays whole: `7 / 2` is `3`
+- `%` is the remainder
+- with a `double` you get decimals: `7 / 2.0` is `3.5`
+- `{x:F2}` inside `$"..."` shows 2 decimal places
+@@ex
+Console.WriteLine(7 / 2);
+Console.WriteLine(7 % 2);
+Console.WriteLine(7 / 2.0);
+double price = 4.5;
+Console.WriteLine($"Price: {price:F2}");
+Console.WriteLine(Math.Max(3, 8));
+@@task
+Make `int sum = 17` and `int n = 4`. Print `sum / n`, then `sum % n`, then `(double)sum / n`.
+@@sol
+int sum = 17;
+int n = 4;
+Console.WriteLine(sum / n);
+Console.WriteLine(sum % n);
+Console.WriteLine((double)sum / n);
+@@code
+\(double\) ;; Use (double) for the real average.
+
+@@lesson Reading input
+`Console.ReadLine()` reads a line of text. Turn it into a number with `int.Parse(...)`.
+@@ex
+string name = Console.ReadLine();
+int age = int.Parse(Console.ReadLine());
+Console.WriteLine($"{name} will be {age + 1} next year");
+@@stdin
+Zed
+12
+@@task
+Read two numbers (one per line) and print `Sum: 12`.
+@@stdin
+7
+5
+@@sol
+int a = int.Parse(Console.ReadLine());
+int b = int.Parse(Console.ReadLine());
+Console.WriteLine($"Sum: {a + b}");
+@@code
+int\.Parse ;; Turn the text into numbers with int.Parse.
+
+@@unit Decisions and loops
+@@review
+What does foreach do?
+* Runs once for each item in a collection
+- Runs forever
+- Picks one random item
+
+What do you write after each case in a C# switch?
+* break;
+- end;
+- next;
+
+What does && mean?
+* And
+- Or
+- Not
+
+
+@@lesson If and else
+Conditions go in `( )`. Compare with `==`, `!=`, `<`, `>`, `<=`, `>=`; join with `&&` (and), `||` (or). In C#, `==` works for strings too.
+@@ex
+int temp = 22;
+if (temp > 30)
+{
+    Console.WriteLine("Hot");
+}
+else if (temp > 15)
+{
+    Console.WriteLine("Nice");
+}
+else
+{
+    Console.WriteLine("Cold");
+}
+string pw = "fish";
+if (pw == "fish") Console.WriteLine("Welcome!");
+@@task
+Make `int score = 72`. Print `pass` if it's at least 50, otherwise `fail`.
+@@sol
+int score = 72;
+if (score >= 50)
+{
+    Console.WriteLine("pass");
+}
+else
+{
+    Console.WriteLine("fail");
+}
+@@code
+\bif\s*\( ;; Use if.
+
+@@lesson Switch
+`switch` picks a `case` by value. Every case ends with `break;`, and `default` catches everything else.
+@@ex
+string day = "sat";
+switch (day)
+{
+    case "sat":
+    case "sun":
+        Console.WriteLine("Weekend!");
+        break;
+    default:
+        Console.WriteLine("School day");
+        break;
+}
+@@task
+Make `int dice = 3`. Use a switch to print `Ouch` for 1, `Meh` for 2 or 3, `Good` for 4 or 5, and `Six!` for anything else.
+@@sol
+int dice = 3;
+switch (dice)
+{
+    case 1:
+        Console.WriteLine("Ouch");
+        break;
+    case 2:
+    case 3:
+        Console.WriteLine("Meh");
+        break;
+    case 4:
+    case 5:
+        Console.WriteLine("Good");
+        break;
+    default:
+        Console.WriteLine("Six!");
+        break;
+}
+@@code
+switch ;; Use switch.
+
+@@lesson For and while
+- `for (int i = 1; i <= 5; i++)` counts
+- `while (x < 10)` repeats while something is true
+@@ex
+for (int i = 1; i <= 3; i++)
+{
+    Console.WriteLine($"Round {i}");
+}
+int fuel = 3;
+while (fuel > 0)
+{
+    Console.WriteLine($"Fuel: {fuel}");
+    fuel--;
+}
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 10 = 70`.
+@@sol
+for (int i = 1; i <= 10; i++)
+{
+    Console.WriteLine($"7 x {i} = {7 * i}");
+}
+@@code
+for\s*\( ;; Use a for loop.
+
+@@lesson Arrays and foreach
+`int[] nums = { 4, 8, 15 };` holds values. `nums[0]` is the first (counting from 0), `nums.Length` is how many.
+
+`foreach (var n in nums)` visits each one.
+@@ex
+int[] nums = { 4, 8, 15, 16 };
+Console.WriteLine(nums[0]);
+Console.WriteLine(nums.Length);
+int total = 0;
+foreach (var n in nums)
+{
+    total += n;
+}
+Console.WriteLine($"Total: {total}");
+Console.WriteLine(string.Join(", ", nums));
+@@task
+`int[] scores = { 55, 72, 90, 64 };`. Use foreach to find the biggest, then print `Best: 90`.
+@@sol
+int[] scores = { 55, 72, 90, 64 };
+int best = scores[0];
+foreach (var s in scores)
+{
+    if (s > best) best = s;
+}
+Console.WriteLine($"Best: {best}");
+@@code
+foreach ;; Use foreach.
+
+@@unit Methods, collections and classes
+@@review
+What does void mean on a method?
+* It doesn't give a value back
+- It's empty
+- It can't be called
+
+How do you get how many items are in a List?
+* list.Count
+- list.Length
+- list.size()
+
+What does a constructor do?
+* Sets up a new object
+- Deletes an object
+- Prints an object
+
+
+@@lesson Methods
+A **method** is reusable code. Give its return type, name and inputs. At the top level you can write them anywhere in the file.
+@@ex
+int Add(int a, int b)
+{
+    return a + b;
+}
+
+void Greet(string name)
+{
+    Console.WriteLine($"Hi {name}!");
+}
+
+Console.WriteLine(Add(2, 3));
+Greet("Ava");
+@@task
+Write `int Area(int w, int h)` that returns `w * h`. Print `Area(3, 4)` and `Area(7, 5)`.
+@@sol
+int Area(int w, int h)
+{
+    return w * h;
+}
+
+Console.WriteLine(Area(3, 4));
+Console.WriteLine(Area(7, 5));
+@@code
+int\s+Area ;; Write int Area(int w, int h).
+
+@@lesson List and Dictionary
+- `List<int>` can grow: `Add`, `Remove`, `Count`, `Contains`, `[i]`
+- `Dictionary<string, int>` stores values by key: `d["apple"] = 3`, `ContainsKey`
+@@ex
+var pets = new List<string> { "cat", "dog" };
+pets.Add("bat");
+Console.WriteLine($"{pets.Count} pets, first is {pets[0]}");
+var stock = new Dictionary<string, int>();
+stock["apple"] = 3;
+stock["pear"] = 5;
+Console.WriteLine(stock["pear"]);
+foreach (var item in stock)
+{
+    Console.WriteLine($"{item.Key}: {item.Value}");
+}
+@@task
+Make a `List<int>` called `nums` with `4`, `8` and `15`. Add `16`, then print `Count: 4` and `Sum: 43` (add them with a foreach).
+@@sol
+var nums = new List<int> { 4, 8, 15 };
+nums.Add(16);
+Console.WriteLine($"Count: {nums.Count}");
+int sum = 0;
+foreach (var n in nums)
+{
+    sum += n;
+}
+Console.WriteLine($"Sum: {sum}");
+@@code
+List<int> ;; Make a List<int>.
+\.Add\( ;; Add 16 with .Add
+
+@@lesson Classes and objects
+A **class** is a blueprint with **fields** and **methods**. A **constructor** has the class's name and sets things up. `new` makes an object.
+@@ex
+var d = new Dog("Rex", 3);
+d.Bark();
+Console.WriteLine($"{d.Name} is {d.Age}");
+
+class Dog
+{
+    public string Name;
+    public int Age;
+
+    public Dog(string name, int age)
+    {
+        Name = name;
+        Age = age;
+    }
+
+    public void Bark()
+    {
+        Console.WriteLine($"{Name} says woof!");
+    }
+}
+@@task
+Make a class `Player` with `public string Name` and `public int Hp`, a constructor, and `public void Hit(int dmg)` that takes dmg from Hp and prints `Ava has 70 hp`. Make `new Player("Ava", 100)` and call `Hit(30)`.
+@@sol
+var p = new Player("Ava", 100);
+p.Hit(30);
+
+class Player
+{
+    public string Name;
+    public int Hp;
+
+    public Player(string name, int hp)
+    {
+        Name = name;
+        Hp = hp;
+    }
+
+    public void Hit(int dmg)
+    {
+        Hp -= dmg;
+        Console.WriteLine($"{Name} has {Hp} hp");
+    }
+}
+@@code
+class\s+Player ;; Make a class called Player.
+
+@@lesson Project: safe number reader
+`try { } catch (FormatException) { }` catches errors instead of crashing. Put it together with a loop and a method.
+@@task
+Read 3 lines. For each, try `int.Parse`; add good numbers to a total, and for bad ones print `Skipping: hi`. At the end print `Total: 12`.
+@@stdin
+5
+hi
+7
+@@sol
+int total = 0;
+for (int i = 0; i < 3; i++)
+{
+    string line = Console.ReadLine();
+    try
+    {
+        total += int.Parse(line);
+    }
+    catch (FormatException)
+    {
+        Console.WriteLine($"Skipping: {line}");
+    }
+}
+Console.WriteLine($"Total: {total}");
+@@code
+try ;; Use try.
+catch ;; Catch the FormatException.

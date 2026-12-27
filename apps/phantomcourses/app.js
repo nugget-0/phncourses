@@ -183,7 +183,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -284,6 +284,12 @@ KW.kotlin = 'fun val var if else when while for in do return break continue true
 KW.swift = 'func let var if else switch case default while repeat for in return break continue true false nil guard where Int Double Float Bool String Character';
 KW.matlab = 'if elseif else end for while break continue return function switch case otherwise true false disp fprintf input zeros ones length numel sum max min mod num2str';
 KW.julia = 'if elseif else end for in while break continue return function begin let local global const true false nothing println print readline parse Int Float64 String Bool push! length';
+KW["java"] = "public private protected static final class void int double boolean char String new return if else for while do switch case default break continue try catch finally throw extends implements interface this super null true false var import long float";
+KW["csharp"] = "using namespace class public private protected static void int double bool char string var new return if else for foreach in while do switch case default break continue try catch finally throw this base null true false const readonly override virtual";
+KW["dart"] = "void main var final const int double String bool num dynamic List Map Set class new return if else for in while do switch case default break continue try catch on finally throw this super null true false import extends late required";
+KW["go"] = "package import func main var const type struct map range return if else for switch case default break continue go defer chan interface nil true false int float64 string bool len append make fmt";
+KW["luau"] = "local function end if then elseif else for in do while repeat until return break continue and or not nil true false type typeof";
+KW["gdscript"] = "extends func var const if elif else for in while match return break continue pass class class_name true false null and or not self signal static";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -354,6 +360,12 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["java"] = HL["js"];
+HL["csharp"] = HL["js"];
+HL["dart"] = HL["js"];
+HL["go"] = HL["js"];
+HL["luau"] = HL["lua"];
+HL["gdscript"] = HL["python"];
 HL.three = HL.js;
 /* ---------- Autocomplete (suggestion list) ---------- */
 // "name()" = function (cursor goes inside the brackets). Words from KW are added as keywords automatically.
@@ -396,6 +408,12 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["java"] = "System.out.println() System.out.print() System.out.printf() String int double boolean char public static void main class new return Scanner nextLine() nextInt() Math.max() Math.random() ArrayList HashMap length() charAt() equals() size() add() get()";
+AC_WORDS["csharp"] = "Console.WriteLine() Console.Write() Console.ReadLine() int.Parse() string int double bool var foreach List Dictionary Add() Count Length ToUpper() Contains() Math.Max() class public static void return new";
+AC_WORDS["dart"] = "print() void main() var final int double String List Map stdin.readLineSync() int.parse() add() length contains() toUpperCase() toString() toStringAsFixed() forEach() map() where() toList() join() class return";
+AC_WORDS["go"] = "fmt.Println() fmt.Printf() fmt.Sprintf() fmt.Scan() package main import func main() var := range len() append() make() map string int float64 bool return struct strings.ToUpper() strconv.Atoi()";
+AC_WORDS["luau"] = "print() local function end then elseif else for in do while return continue table.insert() table.find() string.split() string.upper() math.random() math.floor() math.clamp() tostring() tonumber() typeof() #";
+AC_WORDS["gdscript"] = "func _ready(): print() var const extends Node if elif else for in range() while return str() int() len() append() size() has() to_upper() randi_range() match";
 AC_WORDS.psg = AC_WORDS.ps + ' frame() tap() key() sprite() background() box() circle() line() write() keyDown() distance() gameOver() cube() block() ball() ground() camera() lookAt() ' +
   'width height touching touchX touchY time delta';
 AC_WORDS.three = AC_WORDS.js + ' THREE.Scene() THREE.PerspectiveCamera() THREE.WebGLRenderer() THREE.Mesh() THREE.BoxGeometry() THREE.SphereGeometry() THREE.PlaneGeometry() ' +
@@ -629,6 +647,12 @@ SYMS.rust = ['(', ')', '{', '}', '[', ']', ';', '"', '!', '=', '+', '-', '*', '/
 SYMS.kotlin = ['(', ')', '{', '}', '[', ']', '"', '$', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '..', '->', '&&', '||'];
 SYMS.matlab = ['(', ')', '[', ']', "'", ';', '=', '+', '-', '*', '/', '^', '.*', '.^', ':', ',', '<', '>', '~=', '==', '%', '@', '{', '}'];
 SYMS.julia = ['(', ')', '[', ']', '"', '$', '=', '+', '-', '*', '/', '^', '÷', '%', ':', ',', '<', '>', '!', '==', '->', '.', '#', '?'];
+SYMS["java"] = ["(", ")", "{", "}", "[", "]", ";", "\"", "'", "=", "+", "-", "*", "/", "<", ">", "!", "&", "|", ":", ".", ","];
+SYMS["csharp"] = ["(", ")", "{", "}", "[", "]", ";", "\"", "$", "=", "+", "-", "*", "/", "<", ">", "!", "&", "|", ":", ".", ","];
+SYMS["dart"] = ["(", ")", "{", "}", "[", "]", ";", "'", "$", "=", "+", "-", "*", "/", "<", ">", "!", "?", ":", ".", ",", "=>"];
+SYMS["go"] = ["(", ")", "{", "}", "[", "]", "\"", ":=", "=", "+", "-", "*", "/", "<", ">", "!", "&", "|", ":", ".", ",", "%"];
+SYMS["luau"] = ["(", ")", "{", "}", "[", "]", "\"", "`", "=", "+", "-", "*", "/", "..", "#", ":", ".", ",", "<", ">", "~="];
+SYMS["gdscript"] = ["(", ")", ":", "\"", "[", "]", "{", "}", "=", "+", "-", "*", "/", "<", ">", "%", "_", ",", ".", "#", "->"];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -655,7 +679,7 @@ function symbar(box, ed, lang) {
 }
 
 /* ---------- Running code (worker with in-page fallback) ---------- */
-const HEAVY = { python: 'Python', ts: 'TypeScript' };
+const HEAVY = { python: 'Python', ts: 'TypeScript', "gdscript": "GDScript" };
 const loadMsg = (lang, def) => HEAVY[lang] && !Runner.ready[lang] ? 'Loading ' + HEAVY[lang] + '… the first run takes a few seconds.' : def;
 const Runner = {
   worker: null, mode: null, starting: null, seq: 0, pending: new Map(), ready: {},
@@ -1340,7 +1364,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', java: 'Java', gradle: 'Gradle', yaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', java: 'Java', gradle: 'Gradle', yaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2542,7 +2566,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2562,6 +2586,12 @@ const STARTER = {
   swift: 'let name = "Phantom"\nprint("Hello, \\(name)!")\n',
   matlab: 'name = \'Phantom Client\';\nfprintf(\'Hello, %s!\\n\', name)\n\nscores = [70 85 92];\ndisp(mean(scores))\n',
   julia: 'name = "Phantom Client"\nprintln("Hello, $name!")\n\nscores = [70, 85, 92]\nprintln(sum(scores) / length(scores))\n',
+  "java": "public class Main {\n    public static void main(String[] args) {\n        String name = \"Phantom Client\";\n        System.out.println(\"Hello, \" + name + \"!\");\n    }\n}\n",
+  "csharp": "string name = \"Phantom Client\";\nConsole.WriteLine($\"Hello, {name}!\");\n",
+  "dart": "void main() {\n  var name = 'Phantom Client';\n  print('Hello, $name!');\n}\n",
+  "go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tname := \"Phantom Client\"\n\tfmt.Println(\"Hello,\", name)\n}\n",
+  "luau": "local name: string = \"Phantom Client\"\nlocal coins = 10\ncoins += 5\nprint(`Hello, {name}! You have {coins} coins.`)\n",
+  "gdscript": "extends Node\n\nvar coins = 10\n\nfunc _ready():\n\tvar name = \"Phantom Client\"\n\tprint(\"Hello, \", name, \"!\")\n\tcoins += 5\n\tprint(\"Coins: \", coins)\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

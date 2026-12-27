@@ -1,0 +1,512 @@
+@@course
+id: java
+name: Java
+lang: java
+icon: ☕
+color: #E76F00
+blurb: Minecraft mods, Android apps and huge company systems.
+about: **Java** runs Minecraft (Java Edition), lots of Android apps, and the systems behind banks and big websites. Every program lives inside a **class**, and you have to say the **type** of each variable. This app runs a **learning version** of Java: variables, types, if, switch, loops, methods, arrays, ArrayList, HashMap, classes, exceptions and Scanner work like the real thing.
+
+@@unit Basics
+@@review
+Where does a Java program start?
+* public static void main(String[] args)
+- The first line of the file
+- A method called start()
+
+What is 7 / 2 in Java when both are int?
+* 3
+- 3.5
+- 4
+
+How do you join text and a number?
+* With +, like "Age: " + age
+- With a comma
+- With .
+
+
+@@lesson Hello, Java
+Java code lives in a **class**, and runs from **main**. Each statement ends with `;`.
+
+`System.out.println(...)` shows a line.
+@@ex
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+        System.out.println("Minecraft is written in me");
+    }
+}
+@@task
+Print `Hello, Java!` and then `I am learning Java`.
+@@sol
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+        System.out.println("I am learning Java");
+    }
+}
+@@code
+System\.out\.println ;; Use System.out.println.
+
+@@lesson Variables and types
+In Java you say the **type** of every variable:
+- `int` whole numbers, `double` decimals
+- `String` text (capital S!), `boolean` true/false, `char` one letter in single quotes
+
+Join with `+`: `"Level " + level`.
+@@ex
+public class Main {
+    public static void main(String[] args) {
+        String name = "Ava";
+        int level = 3;
+        double speed = 2.5;
+        boolean online = true;
+        System.out.println(name + " is level " + level);
+        System.out.println("Speed: " + speed + ", online: " + online);
+    }
+}
+@@task
+Make `String hero = "Kai"` and `int coins = 10`. Add 15 to coins with `coins += 15;`, then print `Kai has 25 coins`.
+@@sol
+public class Main {
+    public static void main(String[] args) {
+        String hero = "Kai";
+        int coins = 10;
+        coins += 15;
+        System.out.println(hero + " has " + coins + " coins");
+    }
+}
+@@code
+int\s+coins ;; Make coins an int.
+
+@@lesson Maths and types
+- `int / int` stays whole: `7 / 2` is `3`
+- `%` is the remainder
+- if one side is a `double`, you get decimals: `7 / 2.0` is `3.5`
+- `(double) x` turns an int into a double first
+
+A whole `double` prints with `.0`, like `4.0`.
+@@ex
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(7 / 2);
+        System.out.println(7 % 2);
+        System.out.println(7 / 2.0);
+        int total = 9, count = 2;
+        System.out.println((double) total / count);
+        System.out.println(Math.sqrt(16));
+    }
+}
+@@task
+Make `int sum = 17` and `int n = 4`. Print `sum / n`, then `sum % n`, then the real average with `(double) sum / n`.
+@@sol
+public class Main {
+    public static void main(String[] args) {
+        int sum = 17;
+        int n = 4;
+        System.out.println(sum / n);
+        System.out.println(sum % n);
+        System.out.println((double) sum / n);
+    }
+}
+@@code
+\(double\) ;; Use (double) for the average.
+
+@@lesson Reading input
+A **Scanner** reads input:
+- `sc.nextLine()` reads a whole line as text
+- `sc.nextInt()` reads a whole number
+
+Make one with `Scanner sc = new Scanner(System.in);` (real Java also needs `import java.util.Scanner;` at the top).
+@@ex
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String name = sc.nextLine();
+        int age = sc.nextInt();
+        System.out.println(name + " will be " + (age + 1) + " next year");
+    }
+}
+@@stdin
+Zed
+12
+@@task
+Read two numbers with `nextInt()` and print their sum like `Sum: 12`.
+@@stdin
+7
+5
+@@sol
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.println("Sum: " + (a + b));
+    }
+}
+@@code
+nextInt ;; Read the numbers with nextInt().
+
+@@unit Decisions and loops
+@@review
+How do you compare two Strings in Java?
+* a.equals(b)
+- a == b
+- a = b
+
+What does i++ do?
+* Adds 1 to i
+- Doubles i
+- Prints i
+
+What does break do in a switch?
+* Stops it running into the next case
+- Ends the program
+- Restarts the switch
+
+
+@@lesson If and else
+Conditions go in `( )` and code in `{ }`. Compare numbers with `==`, `!=`, `<`, `>`, `<=`, `>=`. Join conditions with `&&` (and) and `||` (or).
+
+For **Strings**, use `.equals()`, not `==`.
+@@ex
+public class Main {
+    public static void main(String[] args) {
+        int temp = 22;
+        if (temp > 30) {
+            System.out.println("Hot");
+        } else if (temp > 15) {
+            System.out.println("Nice");
+        } else {
+            System.out.println("Cold");
+        }
+        String pw = "fish";
+        if (pw.equals("fish")) System.out.println("Welcome!");
+    }
+}
+@@task
+Make `int score = 72`. Print `pass` if score is at least 50, otherwise `fail`.
+@@sol
+public class Main {
+    public static void main(String[] args) {
+        int score = 72;
+        if (score >= 50) {
+            System.out.println("pass");
+        } else {
+            System.out.println("fail");
+        }
+    }
+}
+@@code
+\bif\s*\( ;; Use if.
+
+@@lesson Switch
+`switch` picks a `case` by value. End each case with `break;`, and use `default` for anything else. The newer arrow style `case 1 ->` doesn't need break.
+@@ex
+public class Main {
+    public static void main(String[] args) {
+        int day = 6;
+        switch (day) {
+            case 6:
+            case 7:
+                System.out.println("Weekend!");
+                break;
+            default:
+                System.out.println("School day");
+        }
+        String fruit = "kiwi";
+        switch (fruit) {
+            case "apple" -> System.out.println("Red");
+            case "kiwi" -> System.out.println("Green");
+            default -> System.out.println("?");
+        }
+    }
+}
+@@task
+Make `int dice = 3`. Use a `switch` to print `Ouch` for 1, `Meh` for 2 or 3, `Good` for 4 or 5, and `Six!` for anything else.
+@@sol
+public class Main {
+    public static void main(String[] args) {
+        int dice = 3;
+        switch (dice) {
+            case 1:
+                System.out.println("Ouch");
+                break;
+            case 2:
+            case 3:
+                System.out.println("Meh");
+                break;
+            case 4:
+            case 5:
+                System.out.println("Good");
+                break;
+            default:
+                System.out.println("Six!");
+        }
+    }
+}
+@@code
+switch ;; Use switch.
+
+@@lesson For loops
+`for (int i = 1; i <= 5; i++)` has 3 parts:
+1. start: `int i = 1`
+2. keep going while: `i <= 5`
+3. after each round: `i++` (add 1)
+@@ex
+public class Main {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("Round " + i);
+        }
+        for (int i = 10; i > 0; i -= 3) {
+            System.out.println(i);
+        }
+    }
+}
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 10 = 70`.
+@@sol
+public class Main {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 10; i++) {
+            System.out.println("7 x " + i + " = " + (7 * i));
+        }
+    }
+}
+@@code
+for\s*\( ;; Use a for loop.
+
+@@lesson While loops
+`while (condition)` repeats while it's true. `do { } while (...);` always runs at least once.
+@@ex
+public class Main {
+    public static void main(String[] args) {
+        int fuel = 3;
+        while (fuel > 0) {
+            System.out.println("Fuel: " + fuel);
+            fuel--;
+        }
+        System.out.println("Empty!");
+    }
+}
+@@task
+Start `int money = 1` and keep doubling it while it's below 500. Then print it.
+@@sol
+public class Main {
+    public static void main(String[] args) {
+        int money = 1;
+        while (money < 500) {
+            money *= 2;
+        }
+        System.out.println(money);
+    }
+}
+@@code
+while ;; Use while.
+
+@@unit Methods, arrays and objects
+@@review
+What does a method's return type say?
+* What kind of value it gives back
+- How many times it runs
+- Who can call it
+
+What's the first index of an array?
+* 0
+- 1
+- -1
+
+What does new Dog("Rex") make?
+* A Dog object
+- A method
+- A new class
+
+
+@@lesson Methods
+A **method** is a named block of code. `static int add(int a, int b)` takes two ints and **returns** an int. `void` means it gives nothing back.
+@@ex
+public class Main {
+    static int add(int a, int b) {
+        return a + b;
+    }
+
+    static void greet(String name) {
+        System.out.println("Hi " + name + "!");
+    }
+
+    public static void main(String[] args) {
+        System.out.println(add(2, 3));
+        greet("Ava");
+    }
+}
+@@task
+Write `static int area(int w, int h)` that returns `w * h`. Print `area(3, 4)` and `area(7, 5)`.
+@@sol
+public class Main {
+    static int area(int w, int h) {
+        return w * h;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(area(3, 4));
+        System.out.println(area(7, 5));
+    }
+}
+@@code
+static\s+int\s+area ;; Write static int area(int w, int h).
+
+@@lesson Arrays
+An array holds a fixed number of values: `int[] nums = {4, 8, 15};`
+- `nums[0]` is the first (counting from 0!)
+- `nums.length` is how many
+- `Arrays.toString(nums)` makes it printable
+@@ex
+import java.util.Arrays;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] nums = {4, 8, 15, 16};
+        System.out.println(nums[0]);
+        System.out.println(nums.length);
+        int total = 0;
+        for (int n : nums) total += n;
+        System.out.println("Total: " + total);
+        System.out.println(Arrays.toString(nums));
+    }
+}
+@@task
+`int[] scores = {55, 72, 90, 64};`. Use a for-each loop to find the biggest score, then print `Best: 90`.
+@@sol
+public class Main {
+    public static void main(String[] args) {
+        int[] scores = {55, 72, 90, 64};
+        int best = scores[0];
+        for (int s : scores) {
+            if (s > best) best = s;
+        }
+        System.out.println("Best: " + best);
+    }
+}
+@@code
+for\s*\(\s*int\s+\w+\s*: ;; Use a for-each loop: for (int s : scores)
+
+@@lesson ArrayList and HashMap
+- `ArrayList<String>` is a list that can grow: `add`, `get(i)`, `size()`, `remove`
+- `HashMap<String, Integer>` stores values by key: `put`, `get`, `containsKey`
+
+Inside `< >` use `Integer` and `Double` instead of `int` and `double`.
+@@ex
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList<String> pets = new ArrayList<>();
+        pets.add("cat");
+        pets.add("dog");
+        System.out.println(pets + " has " + pets.size());
+        HashMap<String, Integer> stock = new HashMap<>();
+        stock.put("apple", 3);
+        stock.put("pear", 5);
+        System.out.println(stock.get("pear"));
+        System.out.println(stock.containsKey("kiwi"));
+    }
+}
+@@task
+Make an `ArrayList<Integer>` called `nums`, add `4`, `8` and `15`, then print the list and its size.
+@@sol
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList<Integer> nums = new ArrayList<>();
+        nums.add(4);
+        nums.add(8);
+        nums.add(15);
+        System.out.println(nums);
+        System.out.println(nums.size());
+    }
+}
+@@code
+ArrayList ;; Use an ArrayList.
+
+@@lesson Classes and objects
+A **class** is a blueprint. It has **fields** (data), a **constructor** (sets them up) and **methods**. `new` makes an **object** from it.
+@@ex
+public class Main {
+    static class Dog {
+        String name;
+        int age;
+
+        Dog(String name, int age) {
+            this.name = name;
+            this.age = age;
+        }
+
+        void bark() {
+            System.out.println(name + " says woof!");
+        }
+    }
+
+    public static void main(String[] args) {
+        Dog d = new Dog("Rex", 3);
+        d.bark();
+        System.out.println(d.name + " is " + d.age);
+    }
+}
+@@task
+Make a class `Player` with `String name` and `int hp`, a constructor, and a method `void hit(int dmg)` that takes dmg away from hp and prints `Ava has 70 hp`. Make `new Player("Ava", 100)` and call `hit(30)`.
+@@sol
+public class Main {
+    static class Player {
+        String name;
+        int hp;
+
+        Player(String name, int hp) {
+            this.name = name;
+            this.hp = hp;
+        }
+
+        void hit(int dmg) {
+            hp -= dmg;
+            System.out.println(name + " has " + hp + " hp");
+        }
+    }
+
+    public static void main(String[] args) {
+        Player p = new Player("Ava", 100);
+        p.hit(30);
+    }
+}
+@@code
+class\s+Player ;; Make a class called Player.
+new\s+Player ;; Make a Player with new.
+
+@@lesson Project: shop receipt
+Put it together: arrays, a loop, a method, if and `printf`. `System.out.printf("%.2f%n", x)` prints with 2 decimal places.
+@@task
+`String[] items = {"Pen", "Book", "Bag"}` and `double[] prices = {1.5, 12.0, 25.25}`. Print each like `Pen: 1.50` using printf, then `Total: 38.75`. Write `static double total(double[] p)` to add them up.
+@@sol
+public class Main {
+    static double total(double[] p) {
+        double sum = 0;
+        for (double x : p) sum += x;
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        String[] items = {"Pen", "Book", "Bag"};
+        double[] prices = {1.5, 12.0, 25.25};
+        for (int i = 0; i < items.length; i++) {
+            System.out.printf("%s: %.2f%n", items[i], prices[i]);
+        }
+        System.out.printf("Total: %.2f%n", total(prices));
+    }
+}
+@@code
+static\s+double\s+total ;; Write static double total(double[] p).
+printf ;; Use printf.

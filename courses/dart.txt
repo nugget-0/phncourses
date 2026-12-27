@@ -1,0 +1,417 @@
+@@course
+id: dart
+name: Dart
+lang: dart
+icon: 🎯
+color: #0175C2
+blurb: The language behind Flutter phone apps.
+about: **Dart** is Google's language for **Flutter**, which builds apps for Android, iPhone and the web from one codebase. It looks a bit like Java and JavaScript mixed together, with neat `$name` text and null safety. This app runs a **learning version** of Dart: variables, types, strings, if, switch, loops, functions, lists, maps, classes and exceptions work like the real thing. Flutter's screens need the real Flutter tools.
+
+@@unit Basics
+@@review
+Where does a Dart program start?
+* void main()
+- start()
+- The first line
+
+How do you put a variable in text?
+* '$name' or '${a + b}'
+- '{name}'
+- '#name'
+
+What does ~/ do?
+* Divides and keeps only the whole number
+- Divides with decimals
+- Finds the remainder
+
+
+@@lesson Hello, Dart
+Every Dart program starts in `main()`. `print(...)` shows a line, and each statement ends with `;`. Text can use 'single' or "double" quotes.
+@@ex
+void main() {
+  print('Hello, Dart!');
+  print('Flutter apps are made with me');
+}
+@@task
+Print `Hello, Dart!` and then `I am learning Dart`.
+@@sol
+void main() {
+  print('Hello, Dart!');
+  print('I am learning Dart');
+}
+@@code
+print ;; Use print.
+
+@@lesson Variables and $
+- `var` lets Dart work out the type; or say it: `int`, `double`, `String`, `bool`
+- `final` can't change after it's set
+
+Put values in text with `$name`, or `${...}` for anything more.
+@@ex
+void main() {
+  var name = 'Ava';
+  int level = 3;
+  final double speed = 2.5;
+  print('$name is level $level');
+  print('Next level: ${level + 1}, speed $speed');
+}
+@@task
+Make `String hero = 'Kai'` and `int coins = 10`. Add 15 with `coins += 15;`, then print `Kai has 25 coins` using `$`.
+@@sol
+void main() {
+  String hero = 'Kai';
+  int coins = 10;
+  coins += 15;
+  print('$hero has $coins coins');
+}
+@@code
+\$ ;; Use $ in the text.
+
+@@lesson Numbers
+- `/` always gives a decimal: `6 / 2` is `3.0`
+- `~/` divides and keeps the whole part: `7 ~/ 2` is `3`
+- `%` is the remainder
+- `.toStringAsFixed(2)` shows 2 decimal places
+@@ex
+void main() {
+  print(7 / 2);
+  print(6 / 2);
+  print(7 ~/ 2);
+  print(7 % 2);
+  double price = 4.5;
+  print(price.toStringAsFixed(2));
+}
+@@task
+Make `int sum = 17` and `int n = 4`. Print `sum ~/ n`, then `sum % n`, then `sum / n`.
+@@sol
+void main() {
+  int sum = 17;
+  int n = 4;
+  print(sum ~/ n);
+  print(sum % n);
+  print(sum / n);
+}
+@@code
+~/ ;; Use ~/ for the whole-number part.
+
+@@lesson Reading input
+`stdin.readLineSync()` reads a line (it needs `import 'dart:io';` at the top). It might be **null**, so add `!` when you're sure there's a line. Turn text into a number with `int.parse(...)`.
+@@ex
+import 'dart:io';
+
+void main() {
+  String name = stdin.readLineSync()!;
+  int age = int.parse(stdin.readLineSync()!);
+  print('$name will be ${age + 1} next year');
+}
+@@stdin
+Zed
+12
+@@task
+Read two numbers (one per line) and print `Sum: 12`.
+@@stdin
+7
+5
+@@sol
+import 'dart:io';
+
+void main() {
+  int a = int.parse(stdin.readLineSync()!);
+  int b = int.parse(stdin.readLineSync()!);
+  print('Sum: ${a + b}');
+}
+@@code
+int\.parse ;; Turn the text into numbers with int.parse.
+
+@@unit Decisions and loops
+@@review
+How do you loop over every item in a list?
+* for (var x in list)
+- for x in list:
+- foreach x
+
+What does ?? do?
+* Gives a backup value when something is null
+- Asks a question
+- Compares two things
+
+What does break do?
+* Leaves the loop or switch
+- Restarts it
+- Pauses it
+
+
+@@lesson If and else
+Conditions go in `( )`. Compare with `==`, `!=`, `<`, `>`, `<=`, `>=`, join with `&&` and `||`. For quick choices: `cond ? a : b`.
+@@ex
+void main() {
+  int temp = 22;
+  if (temp > 30) {
+    print('Hot');
+  } else if (temp > 15) {
+    print('Nice');
+  } else {
+    print('Cold');
+  }
+  print(temp.isEven ? 'even' : 'odd');
+}
+@@task
+Make `int score = 72`. Print `pass` if it's at least 50, otherwise `fail`.
+@@sol
+void main() {
+  int score = 72;
+  if (score >= 50) {
+    print('pass');
+  } else {
+    print('fail');
+  }
+}
+@@code
+\bif\s*\( ;; Use if.
+
+@@lesson Switch
+`switch` picks a `case`. In Dart 3 you don't need `break`, the case stops by itself.
+@@ex
+void main() {
+  var day = 'sat';
+  switch (day) {
+    case 'sat':
+    case 'sun':
+      print('Weekend!');
+    default:
+      print('School day');
+  }
+}
+@@task
+Make `int dice = 3`. Print `Ouch` for 1, `Meh` for 2 or 3, `Good` for 4 or 5, and `Six!` for anything else.
+@@sol
+void main() {
+  int dice = 3;
+  switch (dice) {
+    case 1:
+      print('Ouch');
+    case 2:
+    case 3:
+      print('Meh');
+    case 4:
+    case 5:
+      print('Good');
+    default:
+      print('Six!');
+  }
+}
+@@code
+switch ;; Use switch.
+
+@@lesson Loops
+- `for (var i = 1; i <= 5; i++)` counts
+- `for (var x in list)` visits each item
+- `while (cond)` repeats while true
+@@ex
+void main() {
+  for (var i = 1; i <= 3; i++) {
+    print('Round $i');
+  }
+  for (var pet in ['cat', 'dog']) {
+    print('I love my $pet');
+  }
+  var fuel = 3;
+  while (fuel > 0) {
+    print('Fuel: $fuel');
+    fuel--;
+  }
+}
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 10 = 70`.
+@@sol
+void main() {
+  for (var i = 1; i <= 10; i++) {
+    print('7 x $i = ${7 * i}');
+  }
+}
+@@code
+for\s*\( ;; Use a for loop.
+
+@@lesson Null safety
+A normal variable can never be **null** (empty). Add `?` to the type to allow it: `String? nick`.
+- `nick ?? 'none'` uses a backup when it's null
+- `nick?.length` gives null instead of crashing
+@@ex
+void main() {
+  String? nick;
+  print(nick ?? 'no nickname');
+  print(nick?.length);
+  nick = 'Zed';
+  print(nick ?? 'no nickname');
+}
+@@task
+Make `String? pet;` (null) and print `Pet: none` using `??`.
+@@sol
+void main() {
+  String? pet;
+  print('Pet: ${pet ?? 'none'}');
+}
+@@code
+\?\? ;; Use ?? for the backup.
+
+@@unit Functions, collections and classes
+@@review
+What does => do in a function?
+* Returns the value after it (a short function)
+- Starts a loop
+- Compares two things
+
+What does list.where((x) => x > 2) do?
+* Keeps only items bigger than 2
+- Finds the position of 2
+- Removes everything
+
+How do you make a new object of class Dog?
+* Dog('Rex')
+- new Dog
+- Dog.make()
+
+
+@@lesson Functions
+Give the return type, name and inputs. Short functions can use `=>`:
+
+`int double(int x) => x * 2;`
+@@ex
+int add(int a, int b) {
+  return a + b;
+}
+
+int square(int x) => x * x;
+
+void main() {
+  print(add(2, 3));
+  print(square(9));
+}
+@@task
+Write `int area(int w, int h)` that returns `w * h`. Print `area(3, 4)` and `area(7, 5)`.
+@@sol
+int area(int w, int h) => w * h;
+
+void main() {
+  print(area(3, 4));
+  print(area(7, 5));
+}
+@@code
+int\s+area ;; Write int area(int w, int h).
+
+@@lesson Lists
+A `List` holds items in order: `var nums = [4, 8, 15];`
+- `add`, `length`, `nums[0]` (counting from 0), `contains`
+- `map((x) => ...)` and `where((x) => ...)` make new lists (add `.toList()`)
+@@ex
+void main() {
+  var nums = [4, 8, 15];
+  nums.add(16);
+  print(nums);
+  print('${nums.length} numbers, first ${nums[0]}');
+  print(nums.map((x) => x * 10).toList());
+  print(nums.where((x) => x.isEven).toList());
+}
+@@task
+`var nums = [1, 2, 3, 4, 5, 6];`. Print only the even numbers, then every number squared (both as lists).
+@@sol
+void main() {
+  var nums = [1, 2, 3, 4, 5, 6];
+  print(nums.where((x) => x % 2 == 0).toList());
+  print(nums.map((x) => x * x).toList());
+}
+@@code
+where ;; Use where for the even numbers.
+\.map ;; Use map for the squares.
+
+@@lesson Maps
+A `Map` stores values by key: `{'apple': 3, 'pear': 5}`.
+- `stock['kiwi'] = 2` adds one
+- `stock['plum']` is **null** if it isn't there
+- `for (var e in stock.entries)` gives `e.key` and `e.value`
+@@ex
+void main() {
+  var stock = {'apple': 3, 'pear': 5};
+  stock['kiwi'] = 2;
+  print(stock['pear']);
+  print(stock.containsKey('plum'));
+  for (var e in stock.entries) {
+    print('${e.key}: ${e.value}');
+  }
+}
+@@task
+Make `var ages = {'Ava': 12, 'Kai': 14};`, add `'Zed': 11`, then print each like `Ava is 12`.
+@@sol
+void main() {
+  var ages = {'Ava': 12, 'Kai': 14};
+  ages['Zed'] = 11;
+  for (var e in ages.entries) {
+    print('${e.key} is ${e.value}');
+  }
+}
+@@code
+entries ;; Loop over ages.entries
+
+@@lesson Classes
+A **class** has fields and methods. The short constructor `Dog(this.name, this.age);` sets the fields for you. No `new` needed!
+@@ex
+class Dog {
+  String name;
+  int age;
+
+  Dog(this.name, this.age);
+
+  void bark() {
+    print('$name says woof!');
+  }
+}
+
+void main() {
+  var d = Dog('Rex', 3);
+  d.bark();
+  print('${d.name} is ${d.age}');
+}
+@@task
+Make a class `Player` with `String name` and `int hp`, a short constructor, and `void hit(int dmg)` that takes dmg from hp and prints `Ava has 70 hp`. Make `Player('Ava', 100)` and call `hit(30)`.
+@@sol
+class Player {
+  String name;
+  int hp;
+
+  Player(this.name, this.hp);
+
+  void hit(int dmg) {
+    hp -= dmg;
+    print('$name has $hp hp');
+  }
+}
+
+void main() {
+  var p = Player('Ava', 100);
+  p.hit(30);
+}
+@@code
+class\s+Player ;; Make a class called Player.
+
+@@lesson Project: score board
+Put it together: a class, a list of objects, a loop and string formatting.
+@@task
+Make a class `Score` with `String name` and `int points`. Make a list of `Score('Ava', 40)`, `Score('Kai', 75)`, `Score('Zed', 60)`. Print each like `Ava: 40`, then print `Top: Kai` (find the highest with a loop).
+@@sol
+class Score {
+  String name;
+  int points;
+  Score(this.name, this.points);
+}
+
+void main() {
+  var scores = [Score('Ava', 40), Score('Kai', 75), Score('Zed', 60)];
+  var top = scores[0];
+  for (var s in scores) {
+    print('${s.name}: ${s.points}');
+    if (s.points > top.points) top = s;
+  }
+  print('Top: ${top.name}');
+}
+@@code
+class\s+Score ;; Make a class called Score.

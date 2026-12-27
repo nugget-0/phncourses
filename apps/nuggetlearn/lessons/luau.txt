@@ -1,0 +1,308 @@
+@@course
+id: luau
+name: Luau (Roblox)
+lang: luau
+icon: 🟦
+color: #00A2FF
+blurb: Roblox's own version of Lua, used in every Roblox game.
+about: **Luau** is the language every **Roblox** game is scripted in. It's Lua with extras: types like `: number`, `+=`, `continue`, and text with `{curly}` values. Everything here is the language itself, so it works in any Roblox script. This app runs Luau's language parts; Roblox things like `game.Workspace`, parts and events only exist inside Roblox Studio.
+
+@@unit Basics
+@@review
+How do you make a variable in Luau?
+* local score = 0
+- var score = 0
+- score := 0
+
+What does `Hi {name}` (with backticks) do?
+* Puts name's value inside the text
+- Prints the word name
+- Makes a table
+
+How do you add 5 to coins in Luau?
+* coins += 5
+- coins++5
+- add(coins, 5)
+
+
+@@lesson Hello, Luau
+`print(...)` shows things in the Output. Comments start with `--`.
+@@ex
+-- My first Luau script
+print("Hello, Luau!")
+print("Roblox games are made with me")
+@@task
+Print `Hello, Luau!` and then `I am learning Luau`.
+@@sol
+print("Hello, Luau!")
+print("I am learning Luau")
+@@code
+print ;; Use print.
+
+@@lesson Variables and types
+Make variables with `local`. You can add a **type** after a `:` so mistakes are easier to spot:
+
+`local coins: number = 10`
+
+Types: `number`, `string`, `boolean`, and more. Join text with `..`.
+@@ex
+local name: string = "Ava"
+local level: number = 3
+local online: boolean = true
+print(name .. " is level " .. level)
+print("Online:", online)
+@@task
+Make `local hero: string = "Kai"` and `local coins: number = 10`, then print `Kai has 10 coins` using `..`.
+@@sol
+local hero: string = "Kai"
+local coins: number = 10
+print(hero .. " has " .. coins .. " coins")
+@@code
+local\s+hero\s*: ;; Give hero a type: local hero: string = ...
+
+@@lesson += and `text`
+Luau has short ways to change a variable: `coins += 5`, `hp -= 10`, `name ..= "!"`.
+
+Text in **backticks** can hold values in `{ }`:
+
+`` `You have {coins} coins` ``
+@@ex
+local coins = 10
+coins += 5
+local hp = 100
+hp -= 30
+print(`Coins: {coins}, HP: {hp}`)
+print(`Double coins: {coins * 2}`)
+@@task
+Start `local gems = 3`, add 7 with `+=`, then print `Gems: 10` using backticks.
+@@sol
+local gems = 3
+gems += 7
+print(`Gems: {gems}`)
+@@code
+\+= ;; Use +=
+` ;; Use backtick text.
+
+@@lesson Maths
+- `+ - * /` (and `/` always gives decimals when needed: `7 / 2` is `3.5`)
+- `//` divides and drops the decimals: `7 // 2` is `3`
+- `%` is the remainder, `^` is a power
+- `math.floor`, `math.round`, `math.clamp`, `math.random(1, 6)`
+@@ex
+print(7 / 2)
+print(7 // 2)
+print(7 % 2)
+print(2 ^ 10)
+print(math.round(4.6))
+print(math.clamp(150, 0, 100))
+@@task
+Print `17 // 4`, then `17 % 4`, then `math.clamp(-5, 0, 10)`.
+@@sol
+print(17 // 4)
+print(17 % 4)
+print(math.clamp(-5, 0, 10))
+@@code
+// ;; Use // for whole-number division.
+
+@@unit Decisions and loops
+@@review
+What does ~= mean?
+* Not equal
+- About equal
+- Equal
+
+What does continue do in a loop?
+* Skips to the next round
+- Stops the loop
+- Restarts the script
+
+What numbers does `for i = 1, 3 do` give?
+* 1, 2, 3
+- 1, 2
+- 0, 1, 2
+
+
+@@lesson If and else
+`if ... then`, `elseif`, `else`, and `end`. Compare with `==`, `~=` (not equal), `<`, `>`, `<=`, `>=`; join with `and`, `or`, `not`.
+@@ex
+local hp = 25
+if hp <= 0 then
+	print("Game over")
+elseif hp < 30 then
+	print("Low health!")
+else
+	print("Healthy")
+end
+@@task
+Set `local score = 72`. Print `pass` if it's at least 50, otherwise `fail`.
+@@sol
+local score = 72
+if score >= 50 then
+	print("pass")
+else
+	print("fail")
+end
+@@code
+\bif\b ;; Use if.
+
+@@lesson For loops
+- `for i = 1, 5 do ... end` counts 1 to 5
+- `for i = 10, 0, -2 do` counts down by 2
+- `continue` skips to the next round
+@@ex
+for i = 1, 5 do
+	if i == 3 then
+		continue
+	end
+	print("Round " .. i)
+end
+for i = 10, 0, -5 do
+	print(i)
+end
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 10 = 70`.
+@@sol
+for i = 1, 10 do
+	print(`7 x {i} = {7 * i}`)
+end
+@@code
+\bfor\b ;; Use a for loop.
+
+@@lesson While and repeat
+- `while cond do ... end` checks first
+- `repeat ... until cond` always runs once, then checks
+@@ex
+local fuel = 3
+while fuel > 0 do
+	print("Fuel: " .. fuel)
+	fuel -= 1
+end
+local tries = 0
+repeat
+	tries += 1
+until tries >= 4
+print("Tries: " .. tries)
+@@task
+Start `local money = 1` and keep doubling it while it's below 500. Then print it.
+@@sol
+local money = 1
+while money < 500 do
+	money *= 2
+end
+print(money)
+@@code
+while ;; Use while.
+
+@@unit Tables and functions
+@@review
+What's the first index of a Luau array?
+* 1
+- 0
+- -1
+
+What does #list give?
+* How many items are in it
+- The last item
+- The first item
+
+What does table.insert(t, x) do?
+* Adds x to the end of t
+- Removes x
+- Finds x
+
+
+@@lesson Functions
+`local function name(inputs) ... end`. You can add types: `local function add(a: number, b: number): number`.
+@@ex
+local function add(a: number, b: number): number
+	return a + b
+end
+
+local function greet(name: string)
+	print(`Hi {name}!`)
+end
+
+print(add(2, 3))
+greet("Ava")
+@@task
+Write `local function area(w: number, h: number): number` that returns `w * h`. Print `area(3, 4)` and `area(7, 5)`.
+@@sol
+local function area(w: number, h: number): number
+	return w * h
+end
+
+print(area(3, 4))
+print(area(7, 5))
+@@code
+local\s+function\s+area ;; Write local function area(...).
+
+@@lesson Arrays
+A **table** used as a list: `local pets = {"cat", "dog"}`.
+- `pets[1]` is the **first** item (Luau counts from 1!)
+- `#pets` is how many
+- `table.insert(pets, "bat")` adds one, `table.find(pets, "dog")` finds one
+- `for i, pet in pets do` loops over them (no `ipairs` needed in Luau)
+@@ex
+local pets = {"cat", "dog"}
+table.insert(pets, "bat")
+print(#pets, pets[1])
+print(table.find(pets, "dog"))
+for i, pet in pets do
+	print(i, pet)
+end
+@@task
+`local scores = {55, 72, 90, 64}`. Loop over them to find the biggest, then print `Best: 90`.
+@@sol
+local scores = {55, 72, 90, 64}
+local best = scores[1]
+for _, s in scores do
+	if s > best then
+		best = s
+	end
+end
+print(`Best: {best}`)
+@@code
+\bfor\b ;; Use a for loop.
+
+@@lesson Dictionaries
+Tables can also store values by name: `local stock = {apple = 3, pear = 5}`.
+- `stock.apple` or `stock["apple"]` gets one
+- `stock.kiwi = 2` adds one
+- a missing key gives `nil`
+@@ex
+local stock = {apple = 3, pear = 5}
+stock.kiwi = 2
+print(stock.pear, stock.plum)
+local player = {name = "Ava", hp = 100}
+player.hp -= 25
+print(`{player.name} has {player.hp} hp`)
+@@task
+Make `local player = {name = "Kai", coins = 10}`. Add 15 to `player.coins` with `+=`, then print `Kai has 25 coins`.
+@@sol
+local player = {name = "Kai", coins = 10}
+player.coins += 15
+print(`{player.name} has {player.coins} coins`)
+@@code
+player\.coins\s*\+= ;; Use player.coins += 15
+
+@@lesson Project: shop
+Put it together: a dictionary of prices, a function, a loop and `continue`.
+@@task
+`local prices = {sword = 50, shield = 30, potion = 10}` and `local coins = 45`. Write `local function canBuy(price: number): boolean` that checks `price <= coins`. For each item in `{"sword", "shield", "potion"}`, print `sword: too expensive` or `shield: buy!`.
+@@sol
+local prices = {sword = 50, shield = 30, potion = 10}
+local coins = 45
+
+local function canBuy(price: number): boolean
+	return price <= coins
+end
+
+for _, item in {"sword", "shield", "potion"} do
+	if canBuy(prices[item]) then
+		print(`{item}: buy!`)
+	else
+		print(`{item}: too expensive`)
+	end
+end
+@@code
+local\s+function\s+canBuy ;; Write local function canBuy.

@@ -1,0 +1,409 @@
+@@course
+id: gdscript
+name: GDScript (Godot)
+lang: gdscript
+icon: 🤖
+color: #478CBF
+blurb: The scripting language of the free Godot game engine.
+about: **GDScript** is the language of **Godot**, a free game engine used for loads of indie games. It looks a lot like Python: blocks use `:` and indents. Your code goes inside functions like `func _ready():`, which Godot runs when the scene starts. This app runs GDScript's language parts (variables, types, if, match, loops, arrays, dictionaries, functions and classes). Nodes, scenes and signals need the Godot editor. (The first run loads Python, so it takes a few seconds.)
+
+@@unit Basics
+@@review
+Which function does Godot run when the scene starts?
+* _ready()
+- main()
+- start()
+
+How do you make a variable in GDScript?
+* var score = 0
+- let score = 0
+- local score = 0
+
+What does print("Score: ", 5) show?
+* Score: 5
+- Score:  5
+- Score: , 5
+
+
+@@lesson Hello, GDScript
+Scripts start with `extends` (the kind of node they're on). Code goes inside `func _ready():`, indented with a **tab**. `print(...)` writes to the Output.
+@@ex
+extends Node
+
+func _ready():
+	print("Hello, GDScript!")
+	print("Godot games are made with me")
+@@task
+Print `Hello, GDScript!` and then `I am learning GDScript`.
+@@sol
+extends Node
+
+func _ready():
+	print("Hello, GDScript!")
+	print("I am learning GDScript")
+@@code
+func\s+_ready ;; Put your code in func _ready():
+
+@@lesson Variables and types
+Make variables with `var`. Add a type with `:` (`var hp: int = 100`), or let Godot work it out with `:=`.
+
+`print` joins everything with **no spaces**, so add them yourself: `print("Level ", level)`.
+@@ex
+extends Node
+
+func _ready():
+	var name := "Ava"
+	var level: int = 3
+	var speed: float = 2.5
+	var alive := true
+	print(name, " is level ", level)
+	print("Speed: ", speed, ", alive: ", alive)
+@@task
+Make `var hero := "Kai"` and `var coins: int = 10`. Add 15 with `coins += 15`, then print `Kai has 25 coins`.
+@@sol
+extends Node
+
+func _ready():
+	var hero := "Kai"
+	var coins: int = 10
+	coins += 15
+	print(hero, " has ", coins, " coins")
+@@code
+var\s+coins\s*: ;; Give coins a type: var coins: int = 10
+
+@@lesson Numbers and str()
+- `int / int` stays whole: `7 / 2` is `3`
+- with a float you get decimals: `7 / 2.0` is `3.5`
+- `%` is the remainder
+- `str(x)` turns anything into text, so you can join with `+`: `"HP: " + str(hp)`
+@@ex
+extends Node
+
+func _ready():
+	print(7 / 2)
+	print(7 / 2.0)
+	print(7 % 2)
+	var hp := 80
+	print("HP: " + str(hp))
+	print("%s has %d gems" % ["Ava", 12])
+@@task
+Make `var sum := 17` and `var n := 4`. Print `sum / n`, then `sum % n`, then `"Average: " + str(sum / float(n))`.
+@@sol
+extends Node
+
+func _ready():
+	var sum := 17
+	var n := 4
+	print(sum / n)
+	print(sum % n)
+	print("Average: " + str(sum / float(n)))
+@@code
+str\( ;; Use str() to join the average to the text.
+
+@@lesson Member variables
+Variables **outside** functions belong to the whole script (like a node's stats). Every function can use and change them.
+@@ex
+extends Node
+
+var coins := 0
+var player_name := "Ava"
+
+func _ready():
+	add_coins(5)
+	add_coins(10)
+	print(player_name, " has ", coins, " coins")
+
+func add_coins(amount):
+	coins += amount
+@@task
+Make a member variable `var hp := 100`. Write `func take_damage(amount):` that takes amount away from hp. In `_ready`, call `take_damage(30)` and `take_damage(15)`, then print `HP: 55`.
+@@sol
+extends Node
+
+var hp := 100
+
+func _ready():
+	take_damage(30)
+	take_damage(15)
+	print("HP: ", hp)
+
+func take_damage(amount):
+	hp -= amount
+@@code
+func\s+take_damage ;; Write func take_damage(amount):
+
+@@unit Decisions and loops
+@@review
+What does match do?
+* Picks a branch by value, like switch
+- Compares two strings
+- Makes a pair
+
+What does for i in 3: give?
+* 0, 1, 2
+- 1, 2, 3
+- 3
+
+What ends an if block in GDScript?
+* Going back out an indent
+- end
+- }
+
+
+@@lesson If and elif
+`if`, `elif`, `else`, each ending with `:`, and the code inside is indented. Join with `and`, `or`, `not`.
+@@ex
+extends Node
+
+func _ready():
+	var hp := 25
+	if hp <= 0:
+		print("Game over")
+	elif hp < 30:
+		print("Low health!")
+	else:
+		print("Healthy")
+@@task
+Set `var score := 72`. Print `pass` if it's at least 50, otherwise `fail`.
+@@sol
+extends Node
+
+func _ready():
+	var score := 72
+	if score >= 50:
+		print("pass")
+	else:
+		print("fail")
+@@code
+\bif\b ;; Use if.
+
+@@lesson Match
+`match` is GDScript's switch. List values with commas, and `_` matches anything else.
+@@ex
+extends Node
+
+func _ready():
+	var day := "sat"
+	match day:
+		"sat", "sun":
+			print("Weekend!")
+		_:
+			print("School day")
+@@task
+Set `var dice := 3`. Use `match` to print `Ouch` for 1, `Meh` for 2 or 3, `Good` for 4 or 5, and `Six!` for anything else.
+@@sol
+extends Node
+
+func _ready():
+	var dice := 3
+	match dice:
+		1:
+			print("Ouch")
+		2, 3:
+			print("Meh")
+		4, 5:
+			print("Good")
+		_:
+			print("Six!")
+@@code
+match ;; Use match.
+
+@@lesson Loops
+- `for i in 5:` counts 0 to 4
+- `for i in range(1, 4):` counts 1 to 3
+- `for x in array:` visits each item
+- `while cond:` repeats while true
+@@ex
+extends Node
+
+func _ready():
+	for i in 3:
+		print("Round ", i)
+	for i in range(10, 0, -5):
+		print(i)
+	var fuel := 3
+	while fuel > 0:
+		print("Fuel: ", fuel)
+		fuel -= 1
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 10 = 70`.
+@@sol
+extends Node
+
+func _ready():
+	for i in range(1, 11):
+		print("7 x ", i, " = ", 7 * i)
+@@code
+\bfor\b ;; Use a for loop.
+
+@@unit Arrays, dictionaries and functions
+@@review
+How do you add to the end of an array?
+* arr.append(x)
+- arr.add(x)
+- arr + x
+
+How do you check if a dictionary has a key?
+* dict.has("key")
+- dict.contains("key")
+- "key" in dict only
+
+What does -> int after a function mean?
+* It returns an int
+- It takes an int
+- It prints an int
+
+
+@@lesson Functions
+`func add(a: int, b: int) -> int:` takes two ints and **returns** an int. Use `return` to give a value back.
+@@ex
+extends Node
+
+func add(a: int, b: int) -> int:
+	return a + b
+
+func greet(who: String) -> void:
+	print("Hi ", who, "!")
+
+func _ready():
+	print(add(2, 3))
+	greet("Ava")
+@@task
+Write `func area(w: int, h: int) -> int:` that returns `w * h`. In `_ready`, print `area(3, 4)` and `area(7, 5)`.
+@@sol
+extends Node
+
+func area(w: int, h: int) -> int:
+	return w * h
+
+func _ready():
+	print(area(3, 4))
+	print(area(7, 5))
+@@code
+func\s+area ;; Write func area(w: int, h: int) -> int:
+
+@@lesson Arrays
+An **Array** is a list: `var pets = ["cat", "dog"]`.
+- `pets[0]` is the first (counting from 0), `pets.size()` is how many
+- `append`, `has`, `erase`, `pop_back`, `sort`
+@@ex
+extends Node
+
+func _ready():
+	var pets = ["cat", "dog"]
+	pets.append("bat")
+	print(pets, " has ", pets.size())
+	print(pets.has("dog"))
+	var nums = [15, 4, 8]
+	nums.sort()
+	print(nums)
+@@task
+`var scores = [55, 72, 90, 64]`. Loop over them to find the biggest, then print `Best: 90`.
+@@sol
+extends Node
+
+func _ready():
+	var scores = [55, 72, 90, 64]
+	var best = scores[0]
+	for s in scores:
+		if s > best:
+			best = s
+	print("Best: ", best)
+@@code
+\bfor\b ;; Use a for loop.
+
+@@lesson Dictionaries
+A **Dictionary** stores values by key: `var stock = {"apple": 3, "pear": 5}`.
+- `stock["kiwi"] = 2` adds one
+- `stock.has("plum")` checks, `stock.get("plum", 0)` gives a backup
+- `for key in stock:` loops over the keys
+@@ex
+extends Node
+
+func _ready():
+	var stock = {"apple": 3, "pear": 5}
+	stock["kiwi"] = 2
+	print(stock["pear"])
+	print(stock.has("plum"), " ", stock.get("plum", 0))
+	for fruit in stock:
+		print(fruit, ": ", stock[fruit])
+@@task
+Make `var ages = {"Ava": 12, "Kai": 14}`, add `"Zed"` as 11, then print each like `Ava is 12`.
+@@sol
+extends Node
+
+func _ready():
+	var ages = {"Ava": 12, "Kai": 14}
+	ages["Zed"] = 11
+	for who in ages:
+		print(who, " is ", ages[who])
+@@code
+ages\["Zed"\] ;; Add Zed with ages["Zed"] = 11
+
+@@lesson Classes
+`class Name:` makes your own type inside a script. `_init` runs when you make one with `Name.new(...)`. Inside, use member variables directly.
+@@ex
+extends Node
+
+class Dog:
+	var name := ""
+	var age := 0
+
+	func _init(n, a):
+		name = n
+		age = a
+
+	func bark():
+		print(name, " says woof!")
+
+func _ready():
+	var d = Dog.new("Rex", 3)
+	d.bark()
+	print(d.name, " is ", d.age)
+@@task
+Make `class Player:` with `var name := ""` and `var hp := 100`, an `_init(n)` that sets name, and `func hit(dmg):` that takes dmg from hp and prints `Ava has 70 hp`. Make `Player.new("Ava")` and call `hit(30)`.
+@@sol
+extends Node
+
+class Player:
+	var name := ""
+	var hp := 100
+
+	func _init(n):
+		name = n
+
+	func hit(dmg):
+		hp -= dmg
+		print(name, " has ", hp, " hp")
+
+func _ready():
+	var p = Player.new("Ava")
+	p.hit(30)
+@@code
+class\s+Player ;; Make class Player:
+\.new\( ;; Make one with Player.new(...)
+
+@@lesson Project: wave spawner
+Put it together: member variables, a function, a loop and match, like a real game's enemy waves.
+@@task
+Member `var wave := 1`. Write `func enemies_for(w: int) -> int:` that returns `w * 3`. In `_ready`, loop 3 times: print `Wave 1: 3 enemies` (and so on), then add 1 to `wave`. After the loop, use `match wave:` to print `Boss wave!` if it's 4, otherwise `Keep going`.
+@@sol
+extends Node
+
+var wave := 1
+
+func enemies_for(w: int) -> int:
+	return w * 3
+
+func _ready():
+	for i in 3:
+		print("Wave ", wave, ": ", enemies_for(wave), " enemies")
+		wave += 1
+	match wave:
+		4:
+			print("Boss wave!")
+		_:
+			print("Keep going")
+@@code
+func\s+enemies_for ;; Write func enemies_for(w: int) -> int:
+match ;; Use match.

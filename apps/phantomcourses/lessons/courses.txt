@@ -21,6 +21,12 @@ swift
 matlab
 julia
 scratch
+java
+csharp
+dart
+go
+luau
+gdscript
 whitespace
 esp32
 puzzles

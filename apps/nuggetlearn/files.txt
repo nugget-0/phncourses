@@ -7,6 +7,8 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+langs4.js
+langs3.js
 psgame.js
 esp32.js
 lessons/courses.txt
@@ -37,3 +39,9 @@ lessons/gamedev.txt
 lessons/puzzles.txt
 lessons/android.txt
 lessons/bookmarklets.txt
+lessons/java.txt
+lessons/csharp.txt
+lessons/dart.txt
+lessons/go.txt
+lessons/luau.txt
+lessons/gdscript.txt

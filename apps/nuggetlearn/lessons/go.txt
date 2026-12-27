@@ -1,0 +1,509 @@
+@@course
+id: go
+name: Go
+lang: go
+icon: Go
+color: #00ADD8
+blurb: Google's fast, simple language for servers and tools.
+about: **Go** (or Golang) was made at Google to be **simple and fast**. It runs lots of websites, cloud tools and apps like Docker. Go has only one loop (`for`!), no classes (it uses **structs**), and functions can give back more than one value. This app runs a **learning version** of Go: variables, :=, if, switch, for, functions, slices, maps, structs with methods and errors work like the real thing. Goroutines and channels need real Go.
+
+@@unit Basics
+@@review
+What does := do?
+* Makes a new variable and works out its type
+- Compares two values
+- Prints a value
+
+Which package prints things?
+* fmt
+- print
+- io
+
+What is 7 / 2 in Go when both are int?
+* 3
+- 3.5
+- 4
+
+
+@@lesson Hello, Go
+A Go program starts with `package main`, imports what it needs, and runs `func main()`. No `;` needed at line ends.
+@@ex
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello, Go!")
+	fmt.Println("Made at Google")
+}
+@@task
+Print `Hello, Go!` and then `I am learning Go`.
+@@sol
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello, Go!")
+	fmt.Println("I am learning Go")
+}
+@@code
+fmt\.Println ;; Use fmt.Println.
+
+@@lesson Variables
+- `x := 5` makes a new variable and works out its type
+- `var name string = "Ava"` says the type
+- `=` changes a variable that already exists
+
+`fmt.Println(a, b)` puts a space between things.
+@@ex
+package main
+
+import "fmt"
+
+func main() {
+	name := "Ava"
+	var level int = 3
+	level = level + 1
+	fmt.Println(name, "is level", level)
+	speed := 2.5
+	fmt.Println("Speed:", speed)
+}
+@@task
+Make `hero := "Kai"` and `coins := 10`. Add 15 with `coins += 15`, then print `Kai has 25 coins` with Println.
+@@sol
+package main
+
+import "fmt"
+
+func main() {
+	hero := "Kai"
+	coins := 10
+	coins += 15
+	fmt.Println(hero, "has", coins, "coins")
+}
+@@code
+:= ;; Make the variables with :=
+
+@@lesson Numbers and Printf
+- `int / int` stays whole: `7 / 2` is `3`; `%` is the remainder
+- `float64` has decimals; turn an int into one with `float64(x)`
+- `fmt.Printf` fills in placeholders: `%d` whole number, `%s` text, `%.2f` 2 decimals, `%v` anything, and `\n` for a new line
+@@ex
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println(7 / 2)
+	fmt.Println(7 % 2)
+	fmt.Println(7.0 / 2)
+	total, count := 9, 2
+	fmt.Println(float64(total) / float64(count))
+	fmt.Printf("%s has %d coins and %.2f gems\n", "Ava", 42, 3.5)
+}
+@@task
+Make `sum := 17` and `n := 4`. Print `sum / n`, then `sum % n`, then use Printf to print `Average: 4.25`.
+@@sol
+package main
+
+import "fmt"
+
+func main() {
+	sum := 17
+	n := 4
+	fmt.Println(sum / n)
+	fmt.Println(sum % n)
+	fmt.Printf("Average: %.2f\n", float64(sum)/float64(n))
+}
+@@code
+float64 ;; Use float64() for the real average.
+Printf ;; Use fmt.Printf.
+
+@@lesson Reading input
+`fmt.Scan(&x)` reads the next word or number into `x`. The `&` means "put it here".
+@@ex
+package main
+
+import "fmt"
+
+func main() {
+	var name string
+	var age int
+	fmt.Scan(&name)
+	fmt.Scan(&age)
+	fmt.Println(name, "will be", age+1, "next year")
+}
+@@stdin
+Zed
+12
+@@task
+Read two whole numbers and print `Sum: 12`.
+@@stdin
+7
+5
+@@sol
+package main
+
+import "fmt"
+
+func main() {
+	var a, b int
+	fmt.Scan(&a)
+	fmt.Scan(&b)
+	fmt.Println("Sum:", a+b)
+}
+@@code
+fmt\.Scan ;; Read the numbers with fmt.Scan.
+
+@@unit Decisions and loops
+@@review
+How many kinds of loop does Go have?
+* Just one: for
+- Three
+- Two
+
+Does Go's switch need break?
+* No, each case stops by itself
+- Yes, always
+- Only for strings
+
+What does for i, v := range list give you?
+* Each index and value
+- Only the length
+- A copy of the list
+
+
+@@lesson If and else
+No brackets around the condition, but `{ }` are a must. `else` goes on the same line as the `}`.
+@@ex
+package main
+
+import "fmt"
+
+func main() {
+	temp := 22
+	if temp > 30 {
+		fmt.Println("Hot")
+	} else if temp > 15 {
+		fmt.Println("Nice")
+	} else {
+		fmt.Println("Cold")
+	}
+}
+@@task
+Make `score := 72`. Print `pass` if it's at least 50, otherwise `fail`.
+@@sol
+package main
+
+import "fmt"
+
+func main() {
+	score := 72
+	if score >= 50 {
+		fmt.Println("pass")
+	} else {
+		fmt.Println("fail")
+	}
+}
+@@code
+\bif\b ;; Use if.
+
+@@lesson Switch
+`switch` picks a `case`. You can list several values: `case 2, 3:`. No `break` needed! A `switch` with no value works like an if-chain.
+@@ex
+package main
+
+import "fmt"
+
+func main() {
+	day := "sat"
+	switch day {
+	case "sat", "sun":
+		fmt.Println("Weekend!")
+	default:
+		fmt.Println("School day")
+	}
+	temp := 35
+	switch {
+	case temp > 30:
+		fmt.Println("Hot")
+	default:
+		fmt.Println("Fine")
+	}
+}
+@@task
+Make `dice := 3`. Print `Ouch` for 1, `Meh` for 2 or 3, `Good` for 4 or 5, and `Six!` for anything else.
+@@sol
+package main
+
+import "fmt"
+
+func main() {
+	dice := 3
+	switch dice {
+	case 1:
+		fmt.Println("Ouch")
+	case 2, 3:
+		fmt.Println("Meh")
+	case 4, 5:
+		fmt.Println("Good")
+	default:
+		fmt.Println("Six!")
+	}
+}
+@@code
+switch ;; Use switch.
+
+@@lesson The for loop
+Go only has `for`, but it does everything:
+- `for i := 1; i <= 5; i++ { }` counts
+- `for x < 10 { }` works like a while loop
+- `for { }` repeats forever (use `break` to stop)
+@@ex
+package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i <= 3; i++ {
+		fmt.Println("Round", i)
+	}
+	fuel := 3
+	for fuel > 0 {
+		fmt.Println("Fuel:", fuel)
+		fuel--
+	}
+}
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 10 = 70` (use Printf or Println).
+@@sol
+package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i <= 10; i++ {
+		fmt.Printf("7 x %d = %d\n", i, 7*i)
+	}
+}
+@@code
+\bfor\b ;; Use a for loop.
+
+@@lesson Slices and range
+A **slice** is a list that can grow: `nums := []int{4, 8, 15}`.
+- `nums[0]` is the first, `len(nums)` is how many
+- `nums = append(nums, 16)` adds one
+- `for i, n := range nums` visits each (use `_` to skip the index)
+@@ex
+package main
+
+import "fmt"
+
+func main() {
+	nums := []int{4, 8, 15}
+	nums = append(nums, 16)
+	fmt.Println(nums, len(nums))
+	total := 0
+	for _, n := range nums {
+		total += n
+	}
+	fmt.Println("Total:", total)
+	fmt.Println(nums[1:3])
+}
+@@task
+`scores := []int{55, 72, 90, 64}`. Use range to find the biggest, then print `Best: 90`.
+@@sol
+package main
+
+import "fmt"
+
+func main() {
+	scores := []int{55, 72, 90, 64}
+	best := scores[0]
+	for _, s := range scores {
+		if s > best {
+			best = s
+		}
+	}
+	fmt.Println("Best:", best)
+}
+@@code
+range ;; Use range.
+
+@@unit Functions, maps and structs
+@@review
+Can a Go function return two values?
+* Yes, like (int, error)
+- No, only one
+- Only if they're the same type
+
+What do you get from a map for a key that isn't there?
+* The zero value (like 0 or "")
+- An error
+- nil always
+
+What does Go use instead of classes?
+* Structs with methods
+- Objects
+- Modules
+
+
+@@lesson Functions
+`func add(a int, b int) int` takes two ints and returns an int. A function can return **two** values: `func divmod(a, b int) (int, int)`.
+@@ex
+package main
+
+import "fmt"
+
+func add(a, b int) int {
+	return a + b
+}
+
+func divmod(a, b int) (int, int) {
+	return a / b, a % b
+}
+
+func main() {
+	fmt.Println(add(2, 3))
+	q, r := divmod(17, 5)
+	fmt.Println(q, r)
+}
+@@task
+Write `func area(w, h int) int` that returns `w * h`. Print `area(3, 4)` and `area(7, 5)`.
+@@sol
+package main
+
+import "fmt"
+
+func area(w, h int) int {
+	return w * h
+}
+
+func main() {
+	fmt.Println(area(3, 4))
+	fmt.Println(area(7, 5))
+}
+@@code
+func\s+area ;; Write func area(w, h int) int.
+
+@@lesson Maps
+A **map** stores values by key: `stock := map[string]int{"apple": 3}`.
+- `stock["kiwi"] = 2` adds one, `delete(stock, "kiwi")` removes it
+- a missing key gives the zero value (`0`)
+- `n, ok := stock["plum"]` tells you if it was there
+@@ex
+package main
+
+import "fmt"
+
+func main() {
+	stock := map[string]int{"apple": 3, "pear": 5}
+	stock["kiwi"] = 2
+	fmt.Println(stock["pear"], stock["plum"])
+	_, ok := stock["plum"]
+	fmt.Println("has plum?", ok)
+	fmt.Println(stock)
+}
+@@task
+Make `ages := map[string]int{"Ava": 12, "Kai": 14}`, add `"Zed"` as 11, then print `Zed is 11` and `len(ages)`.
+@@sol
+package main
+
+import "fmt"
+
+func main() {
+	ages := map[string]int{"Ava": 12, "Kai": 14}
+	ages["Zed"] = 11
+	fmt.Println("Zed is", ages["Zed"])
+	fmt.Println(len(ages))
+}
+@@code
+map\[string\]int ;; Make a map[string]int.
+
+@@lesson Structs and methods
+A **struct** groups fields: `type Dog struct { Name string; Age int }`. Make one with `Dog{"Rex", 3}` or `Dog{Name: "Rex"}`.
+
+A **method** is a function with a receiver: `func (d Dog) Bark() { }`. Use `*Dog` to let it change the struct.
+@@ex
+package main
+
+import "fmt"
+
+type Dog struct {
+	Name string
+	Age  int
+}
+
+func (d Dog) Bark() {
+	fmt.Println(d.Name, "says woof!")
+}
+
+func (d *Dog) Birthday() {
+	d.Age++
+}
+
+func main() {
+	d := Dog{Name: "Rex", Age: 3}
+	d.Bark()
+	d.Birthday()
+	fmt.Println(d.Name, "is now", d.Age)
+	fmt.Println(d)
+}
+@@task
+Make `type Player struct` with `Name string` and `Hp int`, and a method `func (p *Player) Hit(dmg int)` that takes dmg from Hp. Make `Player{"Ava", 100}`, call `Hit(30)`, then print `Ava has 70 hp`.
+@@sol
+package main
+
+import "fmt"
+
+type Player struct {
+	Name string
+	Hp   int
+}
+
+func (p *Player) Hit(dmg int) {
+	p.Hp -= dmg
+}
+
+func main() {
+	p := Player{"Ava", 100}
+	p.Hit(30)
+	fmt.Println(p.Name, "has", p.Hp, "hp")
+}
+@@code
+type\s+Player\s+struct ;; Make a Player struct.
+
+@@lesson Project: safe number reader
+Go doesn't throw errors, it **returns** them. `strconv.Atoi(s)` gives back a number **and** an error; check `if err != nil`.
+@@task
+Read 3 words with `fmt.Scan`. Use `strconv.Atoi` on each; add good numbers to a total, and for bad ones print `Skipping: hi`. Then print `Total: 12`.
+@@stdin
+5
+hi
+7
+@@sol
+package main
+
+import (
+	"fmt"
+	"strconv"
+)
+
+func main() {
+	total := 0
+	for i := 0; i < 3; i++ {
+		var word string
+		fmt.Scan(&word)
+		n, err := strconv.Atoi(word)
+		if err != nil {
+			fmt.Println("Skipping:", word)
+			continue
+		}
+		total += n
+	}
+	fmt.Println("Total:", total)
+}
+@@code
+strconv\.Atoi ;; Use strconv.Atoi.
+err\s*!=\s*nil ;; Check if err != nil
