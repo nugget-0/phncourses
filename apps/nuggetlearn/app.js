@@ -624,8 +624,11 @@ function editor(lang, value, onChange) {
     paint(); fit(); sync();
     ac.update();
     clearTimeout(t);
-    t = setTimeout(() => onChange && onChange(ta.value), 300);
+    t = setTimeout(() => { t = null; onChange && onChange(ta.value); }, 300);
   });
+  const flush = () => { if (t) { clearTimeout(t); t = null; onChange && onChange(ta.value); } };
+  ta.addEventListener('blur', flush);
+  window.__edFlush = flush;
   ta.addEventListener('scroll', () => { sync(); ac.reposition(); });
   ta.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ta) ac.hide(); }, 150));
   ta.addEventListener('click', () => ac.hide());
@@ -651,6 +654,7 @@ function editor(lang, value, onChange) {
     el, ta,
     get: () => ta.value,
     set: v => { ta.value = v; paint(); fit(); sync(); ac.hide(); onChange && onChange(v); },
+    flush,
     refresh: () => { paint(); fit(); }
   };
 }
@@ -2687,8 +2691,8 @@ function playground(lang) {
   const file = P.files.find(f => f.id === P.playFile[lang] && f.lang === lang) || null;
   let h = topbar('Playground', '<button id="files">📁 Files</button>');
   h += '<div class="chips">' + PLAY.map(([k, n]) => '<button class="chip' + (k === lang ? ' on' : '') + '" data-l="' + k + '">' + n + '</button>').join('') + '</div>';
-  h += '<div class="row filebar"><span class="grow">📄 ' + (file ? '<b>' + esc(file.name) + '</b> <span class="mut small">· saves as you type</span>' :
-    '<span class="mut">Scratch (not saved as a file)</span>') + '</span><button id="saveas">💾 ' + (file ? 'Save copy' : 'Save as') +
+  h += '<div class="row filebar"><span class="grow">📄 ' + (file ? '<b>' + esc(file.name) + '</b>' : '<span class="mut">Scratch</span>') +
+    ' <span class="mut small" id="savedot">· ✓ autosaved</span></span><button id="saveas">💾 ' + (file ? 'Save copy' : 'Save as') +
     '</button><button id="newf">＋ New</button></div>';
   h += '<div class="row" id="namerow" style="display:none"><input id="fname" class="fname grow" maxlength="40" placeholder="File name, e.g. my game"><button class="btn-y" id="dosave">Save</button></div>';
   if (lang === 'sql') h += '<p class="mut small" style="margin-top:10px">Tables you can use: <code>pets</code>, <code>students</code> and <code>scores</code> (the same ones as the SQL course). Changes reset each run.</p>';
@@ -2703,16 +2707,26 @@ function playground(lang) {
   $$('.chip').forEach(b => b.onclick = () => swap(playground, b.dataset.l));
   const key = 'play:' + lang;
   const start = file ? file.code : (P.code[key] != null ? P.code[key] : STARTER[lang]);
+  const savedot = () => { const d = $('#savedot'); if (!d) return; d.textContent = '· ✓ saved'; clearTimeout(d._t); d._t = setTimeout(() => { d.textContent = '· ✓ autosaved'; }, 1200); };
   const ed = editor(lang, start, v => {
     if (file) { file.code = v; file.at = Date.now(); }
     else P.code[key] = v;
     save();
+    savedot();
   });
+  if ($('#stdin')) {
+    const ikey = 'in:' + (file ? file.id : key);
+    $('#stdin').value = P.code[ikey] || '';
+    if (P.code[ikey]) $('#stdin').closest('details').open = true;
+    let it;
+    $('#stdin').addEventListener('input', () => { clearTimeout(it); it = setTimeout(() => { P.code[ikey] = $('#stdin').value; save(); savedot(); }, 300); });
+  }
   $('#ed').append(ed.el);
   ed.refresh();
   symbar($('#sym'), ed, lang);
   const c = { lang, setup: lang === 'sql' && sqlCourse ? sqlCourse.setup : '' };
   $('#run').onclick = async () => {
+    if (ed.flush) ed.flush();
     $('#run').disabled = true;
     const bmc = courseById('bookmarklets');
     await runAndShow(c, ed.get(), $('#stdin') ? $('#stdin').value : '', $('#out'), lang === 'bm' && bmc ? { html: bmc.html } : null);
@@ -2797,3 +2811,6 @@ function filesView() {
   setTimeout(() => Runner.ensure().catch(() => {}), 300);
   Cloud.sync();
 })();
+
+// __edFlushHook: save the last edit when the app is closed or hidden
+['pagehide', 'visibilitychange', 'beforeunload'].forEach(ev => window.addEventListener(ev, () => { try { if (window.__edFlush) window.__edFlush(); } catch (e) {} }));
