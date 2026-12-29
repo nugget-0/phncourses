@@ -68,6 +68,7 @@ solidity
 verilog
 vhdl
 inferno
+pixel
 whitespace
 esp32
 puzzles

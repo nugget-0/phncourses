@@ -7,7 +7,7 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const WEB = { html: 1, css: 1, bm: 1, psg: 1, three: 1, md: 1, logo: 1, latex: 1, glsl: 1 };
+const WEB = { html: 1, css: 1, bm: 1, psg: 1, three: 1, md: 1, logo: 1, latex: 1, glsl: 1, pixel: 1 };
 // Languages that can't run on the phone: Check reads the code instead (XML is really parsed).
 const NORUN = { xml: 1, ajava: 1, gradle: 1, ayaml: 1 };
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -150,7 +150,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql', 'logo', 'latex', 'glsl', 'perl', 'pwsh', 'groovy', 'vb', 'scala', 'objc', 'malbolge', 'solidity', 'verilog', 'vhdl', 'inferno']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql', 'logo', 'latex', 'glsl', 'perl', 'pwsh', 'groovy', 'vb', 'scala', 'objc', 'malbolge', 'solidity', 'verilog', 'vhdl', 'inferno', 'pixel']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -299,6 +299,7 @@ KW["solidity"] = "pragma solidity contract function returns return public privat
 KW["verilog"] = "module endmodule input output inout wire reg integer assign always initial begin end if else case endcase default for while repeat forever posedge negedge localparam parameter";
 KW["vhdl"] = "library use entity architecture of is begin end process signal variable constant port map in out std_logic std_logic_vector unsigned integer if then elsif else case when others loop for wait until report severity downto to and or not xor type";
 KW["inferno"] = "";
+KW["pixel"] = "";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -369,6 +370,7 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["pixel"] = HL["none"];
 HL["inferno"] = HL["none"];
 HL["malbolge"] = HL["none"];
 HL["solidity"] = HL["java"];
@@ -459,6 +461,7 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["pixel"] = "";
 AC_WORDS["inferno"] = "";
 AC_WORDS["malbolge"] = "";
 AC_WORDS["solidity"] = "pragma solidity contract function returns return public private view pure payable memory string uint256 uint int bool address mapping struct event emit require revert constructor modifier msg.sender msg.value block.timestamp console.log";
@@ -790,6 +793,7 @@ SYMS["solidity"] = ["{", "}", "(", ")", ";", "\"", "=>", "[", "]", ".", "_", ">=
 SYMS["verilog"] = ["#", "@", "(", ")", ";", "[", "]", ":", "<=", "{", "}", "'b", "$display"];
 SYMS["vhdl"] = ["<=", ":=", ";", "(", ")", "'", "\"", "&", "=>", "--"];
 SYMS["inferno"] = [",", ",,,,,", ",,,,,,,,,,", " "];
+SYMS["pixel"] = [".", "..", "...", "....", ".....", "........", " "];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -1033,9 +1037,9 @@ function buildDoc(lang, code, l) {
       'document.body.insertAdjacentHTML("beforeend", "<pre style=\'color:#d00;white-space:pre-wrap\'>Bookmarklet error: " + String(e).replace(/</g, "&lt;") + "</pre>"); } };' +
       'addEventListener("load", function () { window.__runBm(); });<\/script></body></html>';
   }
-  if (lang === 'logo' || lang === 'latex' || lang === 'glsl') {
+  if (lang === 'logo' || lang === 'latex' || lang === 'glsl' || lang === 'pixel') {
     // turtle drawings, LaTeX documents and shaders draw themselves inside the preview; window.__compare checks them against the answer
-    const file = { logo: 'logo.js', latex: 'latex.js', glsl: 'glsl.js' }[lang], obj = { logo: 'Logo', latex: 'LaTeX', glsl: 'GLSL' }[lang];
+    const file = { logo: 'logo.js', latex: 'latex.js', glsl: 'glsl.js', pixel: 'pixel.js' }[lang], obj = { logo: 'Logo', latex: 'LaTeX', glsl: 'GLSL', pixel: 'P1xel' }[lang];
     return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' +
       '<script src="' + file + '"><\/script><script>' + obj + '.start(' + JSON.stringify(code).replace(/</g, '\\u003c') + ');<\/script></body></html>';
   }
@@ -1066,7 +1070,7 @@ function preview(box, lang, code, l) {
   box.innerHTML = '';
   const f = document.createElement('iframe');
   f.className = 'preview';
-  if (lang === 'psg' || lang === 'three' || lang === 'logo' || lang === 'latex' || lang === 'glsl') f.style.height = '62vh';
+  if (lang === 'psg' || lang === 'three' || lang === 'logo' || lang === 'latex' || lang === 'glsl' || lang === 'pixel') f.style.height = '62vh';
   box.append(f);
   return new Promise(res => {
     f.onload = () => res({ doc: f.contentDocument, win: f.contentWindow });
@@ -1530,7 +1534,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", logo: "Logo", latex: "LaTeX", glsl: "GLSL", perl: "Perl", pwsh: "PowerShell", groovy: "Groovy", vb: "Visual Basic", scala: "Scala", objc: "Objective-C", malbolge: "Malbolge", solidity: "Solidity", verilog: "Verilog", vhdl: "VHDL", inferno: "Commacle", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", logo: "Logo", latex: "LaTeX", glsl: "GLSL", perl: "Perl", pwsh: "PowerShell", groovy: "Groovy", vb: "Visual Basic", scala: "Scala", objc: "Objective-C", malbolge: "Malbolge", solidity: "Solidity", verilog: "Verilog", vhdl: "VHDL", inferno: "Commacle", pixel: "P1XEL", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2749,7 +2753,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ["logo", "Logo"], ["latex", "LaTeX"], ["glsl", "GLSL"], ["perl", "Perl"], ["pwsh", "PowerShell"], ["groovy", "Groovy"], ["vb", "Visual Basic"], ["scala", "Scala"], ["objc", "Objective-C"], ["malbolge", "Malbolge"], ["solidity", "Solidity"], ["verilog", "Verilog"], ["vhdl", "VHDL"], ["inferno", "Commacle"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ["logo", "Logo"], ["latex", "LaTeX"], ["glsl", "GLSL"], ["perl", "Perl"], ["pwsh", "PowerShell"], ["groovy", "Groovy"], ["vb", "Visual Basic"], ["scala", "Scala"], ["objc", "Objective-C"], ["malbolge", "Malbolge"], ["solidity", "Solidity"], ["verilog", "Verilog"], ["vhdl", "VHDL"], ["inferno", "Commacle"], ["pixel", "P1XEL"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Nugget";\nconsole.log(`Hello, ${name}!`);\n',
   ts: 'const name: string = "Nugget";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2816,6 +2820,7 @@ const STARTER = {
   "verilog": "module hello;\n  initial begin\n    $display(\"Hello, Nugget!\");\n    $finish;\n  end\nendmodule\n",
   "vhdl": "entity hello is\nend entity;\n\narchitecture sim of hello is\nbegin\n  process\n  begin\n    report \"Hello, Nugget!\";\n    wait;\n  end process;\nend architecture;\n",
   "inferno": ",,,,,,,\n",
+  "pixel": ".. .......\n... ................................................................................................................................\n  ... ................................................................................................................................ . ....\n....\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Nugget"\nprint("Hello, " .. name .. "!")\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

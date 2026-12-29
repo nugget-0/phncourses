@@ -7,6 +7,7 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+pixel.js
 inferno.js
 hdl.js
 solidity.js
@@ -114,3 +115,4 @@ lessons/solidity.txt
 lessons/verilog.txt
 lessons/vhdl.txt
 lessons/inferno.txt
+lessons/pixel.txt
