@@ -20,6 +20,9 @@ const P = Object.assign({ done: {}, xp: 0, code: {}, streak: { day: '', n: 0 }, 
   daily: { done: {}, streak: { day: '', n: 0 }, best: 0 }, weekly: { done: {} }, sprites: {}, files: [], playFile: {}, badges: {}, reviews: {}, revPass: {} }, (() => {
   try { return JSON.parse(localStorage.getItem('nugget-learn') || '{}'); } catch (e) { return {}; }
 })());
+if (!P.keyGot) P.keyGot = {};
+if (!P.items) P.items = {};
+if (!P.chests) P.chests = 0;
 function save() { try { localStorage.setItem('nugget-learn', JSON.stringify(P)); } catch (e) {}  if (window.__cloudLater) window.__cloudLater(); }
 const day = d => d.toLocaleDateString('en-CA');
 function streakNow() {
@@ -35,6 +38,98 @@ function markDone(l) {
   P.best = Math.max(P.best || 0, P.streak.n);
   save();
   return true;
+}
+/* ---------- Keys and chests ---------- */
+// Pass a lesson with code shorter than the suggested answer to win a key (one per lesson). 3 keys open a chest.
+const CHEST_ITEMS = [
+  ['duck', '🦆', 'Rubber Duck', 'common'], ['coffee', '☕', 'Endless Coffee', 'common'], ['bug', '🐛', 'Pet Bug', 'common'], ['kbd', '⌨️', 'Clicky Keyboard', 'common'],
+  ['socks', '🧦', 'Coding Socks', 'common'], ['pizza', '🍕', 'Midnight Pizza', 'common'], ['clip', '📎', 'Paperclip Helper', 'common'], ['battery', '🔋', 'Spare Battery', 'common'],
+  ['mouse', '🖱️', 'Gaming Mouse', 'rare'], ['phones', '🎧', 'Focus Headphones', 'rare'], ['floppy', '💾', 'Floppy Disk', 'rare'], ['stick', '🕹️', 'Retro Joystick', 'rare'],
+  ['brain', '🧠', 'Big Brain', 'rare'], ['torch', '🔦', 'Bug Flashlight', 'rare'],
+  ['robot', '🤖', 'Robot Buddy', 'epic'], ['ufo', '🛸', 'Debug UFO', 'epic'], ['dragon', '🐉', 'Stack Dragon', 'epic'], ['bolt', '⚡', 'Lightning Compiler', 'epic'],
+  ['crown', '👑', PKEY === 'nugget-learn' ? 'Golden Nugget Crown' : 'Phantom Crown', 'legendary'], ['diamond', '💎', 'Infinite Loop Diamond', 'legendary'], ['galaxy', '🌌', 'Galaxy Brain', 'legendary']];
+// name, colour, % chance, bonus XP for a duplicate
+const RARITY = { common: ['Common', '#9aa4b2', 60, 20], rare: ['Rare', '#4fa3ff', 27, 40], epic: ['Epic', '#c792ea', 10, 80], legendary: ['Legendary', '#ffcc33', 3, 150] };
+const keysNow = () => Math.max(0, Object.keys(P.keyGot || {}).length - 3 * (P.chests || 0));
+const itemsOwned = () => CHEST_ITEMS.filter(it => P.items[it[0]]).length;
+// Code length without spaces and comments, so tidy code isn't punished.
+function codeSize(code, lang) {
+  let s = String(code || '');
+  if (/^(js|ts|c|cpp|java|csharp|go|rust|kotlin|swift|dart|scala|groovy|php|glsl|solidity|verilog|objc|three|psg|ps|esp32|bm)$/.test(lang)) s = s.replace(/\/\/[^\n]*/g, '');
+  else if (/^(python|ruby|bash|r|perl|pwsh|elixir|julia|gdscript|toml|yaml|make|docker|awk|sed)$/.test(lang)) s = s.replace(/(^|\s)#[^\n]*/g, '$1');
+  else if (/^(lua|luau|sql|haskell|vhdl)$/.test(lang)) s = s.replace(/--[^\n]*/g, '');
+  return s.replace(/\s+/g, '').length;
+}
+function keyCheck(l, lang, code) {
+  if (l.sol == null || lang === 'ws' || lang === 'scratch') return '';
+  const mine = codeSize(code, lang), ans = codeSize(l.sol, lang);
+  if (!ans) return '';
+  if (mine >= ans) return '<div class="small mut" style="margin-top:6px">🗝️ The suggested answer is ' + ans + ' characters and yours is ' + mine + ' (not counting spaces and comments). Beat it with shorter code to win a key!</div>';
+  if (P.keyGot[l.key]) return '<div class="small" style="margin-top:6px">🗝️ Shorter than the answer (' + mine + ' vs ' + ans + ' characters), but you already won this lesson\'s key.</div>';
+  P.keyGot[l.key] = Date.now();
+  save();
+  setTimeout(() => toast('🗝️ +1 key!' + (keysNow() >= 3 ? ' You can open a chest!' : '')), 900);
+  return '<div class="small" style="margin-top:6px;color:#ffcc33"><b>🗝️ Shorter than the suggested answer (' + mine + ' vs ' + ans + ' characters)! +1 key</b> · ' + Math.min(keysNow(), 3) + '/3' +
+    (keysNow() >= 3 ? ' · <button id="openChestNow" style="margin-left:6px">🧰 Open a chest</button>' : '') + '</div>';
+}
+function chestStyle() {
+  if (document.getElementById('chestCss')) return;
+  const st = document.createElement('style');
+  st.id = 'chestCss';
+  st.textContent = '@keyframes chestShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.05)}40%{transform:rotate(12deg) scale(1.1)}60%{transform:rotate(-8deg) scale(1.1)}80%{transform:rotate(8deg) scale(1.05)}}' +
+    '@keyframes chestPop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}' +
+    '.chestbig{font-size:84px;line-height:1.1;display:inline-block;cursor:pointer}.chestbig.shake{animation:chestShake .5s infinite}.chestbig.pop{animation:chestPop .6s ease-out}' +
+    '.itemgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;max-height:55vh;overflow:auto}.itemcell{border-radius:12px;padding:8px 4px;background:rgba(127,127,127,.12);font-size:11px;line-height:1.3}.itemcell b{font-size:30px;display:block}';
+  document.head.append(st);
+}
+function overlay(html) {
+  chestStyle();
+  const o = document.createElement('div');
+  o.className = 'lvlup';
+  o.innerHTML = '<div class="lvlcard" style="max-width:340px">' + html + '</div>';
+  o.onclick = e => { if (e.target === o || e.target.classList.contains('closeov')) { o.remove(); if (stack.length && stack[stack.length - 1][0] === home) show(); } };
+  document.body.append(o);
+  return o;
+}
+function openChest() {
+  if (keysNow() < 3) { toast('You need 3 🗝️ keys to open a chest'); return; }
+  const o = overlay('<div class="lbl">A chest!</div><div class="chestbig shake" id="chestBox">🧰</div><div class="mut small">Tap the chest to open it</div>');
+  o.querySelector('#chestBox').onclick = () => {
+    if (keysNow() < 3) return;
+    P.chests = (P.chests || 0) + 1;
+    let roll = Math.random() * 100, rar = 'common';
+    for (const k of ['legendary', 'epic', 'rare', 'common']) { if (roll < RARITY[k][2]) { rar = k; break; } roll -= RARITY[k][2]; }
+    const pool = CHEST_ITEMS.filter(it => it[3] === rar), it = pool[Math.floor(Math.random() * pool.length)];
+    const dup = !!P.items[it[0]];
+    P.items[it[0]] = (P.items[it[0]] || 0) + 1;
+    const xp = 40 + Math.floor(Math.random() * 61) + (dup ? RARITY[rar][3] : 0);
+    addXP(xp);
+    save();
+    checkBadges();
+    const R = RARITY[rar];
+    o.querySelector('.lvlcard').innerHTML = '<div class="lbl" style="color:' + R[1] + '">' + R[0] + (dup ? ' · duplicate' : ' · NEW!') + '</div>' +
+      '<div class="chestbig pop">' + it[1] + '</div><div class="lvltitle">' + esc(it[2]) + '</div>' +
+      '<div style="margin-top:8px"><b>+' + xp + ' XP</b>' + (dup ? ' <span class="mut small">(includes +' + R[3] + ' duplicate bonus)</span>' : '') + '</div>' +
+      '<div class="mut small" style="margin-top:6px">🎁 Collection ' + itemsOwned() + '/' + CHEST_ITEMS.length + ' · 🗝️ ' + keysNow() + ' key' + (keysNow() === 1 ? '' : 's') + ' left</div>' +
+      '<div class="row" style="justify-content:center;margin-top:12px">' + (keysNow() >= 3 ? '<button class="btn-y" id="again">🧰 Open another</button>' : '') +
+      '<button id="coll">🎁 Collection</button><button class="closeov">Close</button></div>';
+    const ag = o.querySelector('#again');
+    if (ag) ag.onclick = () => { o.remove(); openChest(); };
+    o.querySelector('#coll').onclick = () => { o.remove(); showCollection(); };
+  };
+}
+function showCollection() {
+  const cells = CHEST_ITEMS.map(it => {
+    const n = P.items[it[0]] || 0, R = RARITY[it[3]];
+    return '<div class="itemcell" style="border:1px solid ' + (n ? R[1] : 'transparent') + '"><b>' + (n ? it[1] : '❔') + '</b>' + (n ? esc(it[2]) + (n > 1 ? ' ×' + n : '') : '???') +
+      '<div style="color:' + R[1] + '">' + R[0] + '</div></div>';
+  }).join('');
+  const o = overlay('<div class="lbl">🎁 Collection · ' + itemsOwned() + '/' + CHEST_ITEMS.length + '</div>' +
+    '<div class="mut small">🗝️ ' + keysNow() + '/3 keys · ' + (P.chests || 0) + ' chest' + (P.chests === 1 ? '' : 's') + ' opened. Win a key by passing a lesson with code shorter than the suggested answer (once per lesson, and old lessons count too).</div>' +
+    '<div class="itemgrid">' + cells + '</div><div class="row" style="justify-content:center;margin-top:12px">' +
+    (keysNow() >= 3 ? '<button class="btn-y" id="oc">🧰 Open a chest</button>' : '') + '<button class="closeov">Close</button></div>');
+  const oc = o.querySelector('#oc');
+  if (oc) oc.onclick = () => { o.remove(); openChest(); };
 }
 /* ---------- Levels ---------- */
 const LEVEL_TITLES = ['Newbie Nugget', 'Code Cadet', 'Bug Hunter', 'Loop Learner', 'Function Fan', 'Array Ace', 'Object Oracle',
@@ -1372,6 +1467,10 @@ const Cloud = {
     (b.files || []).concat(a.files || []).forEach(f => { if (!files[f.id] || f.at > files[f.id].at) files[f.id] = f; });
     out.files = Object.values(files).sort((x, y) => y.at - x.at);
     out.playFile = Object.assign({}, b.playFile, a.playFile);
+    out.keyGot = Object.assign({}, b.keyGot, a.keyGot);
+    out.chests = Math.max(a.chests || 0, b.chests || 0);
+    out.items = {};
+    [a.items || {}, b.items || {}].forEach(m => { for (const k in m) out.items[k] = Math.max(out.items[k] || 0, m[k]); });
     // XP comes from things done, so it can be worked out exactly from the joined progress.
     const nDone = Object.keys(out.done).filter(k => k.indexOf('ai-') !== 0).length, nDaily = Object.keys(out.daily.done).length, nRev = Object.keys(out.revPass).length, nWeek = Object.keys(out.weekly.done).length;
     out.xp = Math.max(a.xp || 0, b.xp || 0, nDone * 10 + nDaily * 25 + nRev * 15 + nWeek * 100);
@@ -1602,6 +1701,10 @@ function badgeList() {
     ['r10', '🎓', 'Top of the class', 'Pass 10 unit reviews', revN >= 10],
     ['poly', '🌍', 'Polyglot', 'Finish lessons in 5 different courses', touched >= 5],
     ['save', '💾', 'Collector', 'Save a file in the Playground', P.files.length >= 1],
+    ['key1', '🗝️', 'Code golfer', 'Win a key by beating a suggested answer', Object.keys(P.keyGot || {}).length >= 1],
+    ['chest1', '🧰', 'Treasure hunter', 'Open a chest', (P.chests || 0) >= 1],
+    ['coll10', '🎁', 'Collector', 'Find 10 different chest items', itemsOwned() >= 10],
+    ['collall', '💎', 'Completionist', 'Find every chest item', itemsOwned() >= CHEST_ITEMS.length],
     ['xp500', '⭐', 'Rising star', 'Earn 500 XP', P.xp >= 500],
     ['xp2000', '🌟', 'Superstar', 'Earn 2000 XP', P.xp >= 2000],
     ['lv5', '🎖️', 'Level 5', 'Reach level 5', levelInfo(P.xp).level >= 5],
@@ -1707,6 +1810,9 @@ function home() {
     ' XP to level ' + (lv.level + 1) + '</div></div></div></div>';
   h += '<div class="stats"><div class="stat"><b>' + P.xp + '</b>XP</div><div class="stat"><b>' + streakNow() +
     '</b>day streak</div><div class="stat"><b>' + done + '</b>lessons</div></div>';
+  h += '<div class="card course" id="chestCard"><div class="badge" style="background:#b8860b">🧰</div><div class="grow"><b>Chests · 🗝️ ' + Math.min(keysNow(), 3) + '/3 keys</b>' +
+    '<div class="mut small">' + (keysNow() >= 3 ? '<b style="color:#ffcc33">Tap to open a chest!</b>' : 'Pass a lesson with shorter code than the suggested answer to win a key') +
+    '</div><div class="small" style="color:#ffcc33">🎁 Collection ' + itemsOwned() + '/' + CHEST_ITEMS.length + '</div></div></div>';
   const last = P.last && findLesson(P.last);
   if (last && !last.course.hidden) h += '<button class="btn-y wide" id="cont">▶ Continue: ' + esc(last.course.name) + ' · ' + esc(last.t) + '</button>';
   const dz = dailyPuzzle();
@@ -1761,6 +1867,7 @@ function home() {
   if (dz) $('#daily').onclick = () => go(lessonView, 'daily', dz.idx);
   if (wz) $('#weekly').onclick = () => go(lessonView, 'weekly', wz.idx);
   $('#jam').onclick = () => go(jamView);
+  $('#chestCard').onclick = () => (keysNow() >= 3 ? openChest() : showCollection());
 }
 
 /* ---------- 🎨 Pixel art: sprites for PhantomScript Games ---------- */
@@ -2727,12 +2834,14 @@ function lessonView(id, i) {
         return;
       }
       const first = markDone(l);
-      msg('ok', '<b>✓ Nice! Challenge complete.</b>' + (first ? ' +10 XP' : '') + '<div class="row">' +
+      const kh = keyCheck(l, L, ed.get());
+      msg('ok', '<b>✓ Nice! Challenge complete.</b>' + (first ? ' +10 XP' : '') + kh + '<div class="row">' +
         (i < c.all.length - 1 ? '<button class="btn-y" id="next2">Next lesson →</button>' : '🎉 You finished the whole ' + esc(c.name) + ' course!') + (c.all.every(x => P.done[x.key]) ? '<button id="cert2">🎓 Certificate</button>' : '') +
         '<button id="aiRev">🍗 NuggetAI review</button></div>');
       if (first) toast('+10 XP');
       checkBadges();
       if ($('#cert2')) $('#cert2').onclick = () => go(certView, id);
+      if ($('#openChestNow')) $('#openChestNow').onclick = () => openChest();
       const n2 = $('#next2');
       if (n2) n2.onclick = () => swap(lessonView, id, i + 1);
       $('#aiRev').onclick = () => NuggetAI.show($('#ai'), 'review', aiInfo(r));
