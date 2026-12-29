@@ -1,0 +1,473 @@
+@@course
+id: vb
+name: Visual Basic
+lang: vb
+icon: 🟪
+color: #68217A
+blurb: Microsoft's friendly, English-like language.
+about: **Visual Basic** (VB.NET, 2002) comes from the famous BASIC language and reads almost like English: `If score > 10 Then`, `End If`, `Next`. It was made so beginners could build Windows apps quickly, and it still runs lots of business software and Excel macros (VBA). Your code goes inside `Sub Main()` in a `Module`. VB doesn't care about capital letters, and comments start with `'`.
+
+@@unit Basics
+@@review
+Where does your program start?
+* In Sub Main()
+- In the first line of the file
+- In Function Start()
+
+How do you join two strings?
+* With &
+- With .
+- With ++
+
+How do you make an Integer variable?
+* Dim x As Integer = 5
+- int x = 5
+- var x: Integer = 5
+
+@@lesson Hello, VB
+`Console.WriteLine` prints a line. Everything goes inside `Sub Main()`, which goes inside a `Module`.
+@@ex
+Module Program
+    Sub Main()
+        Console.WriteLine("Hello, world!")
+        Console.WriteLine("VB reads like English")
+    End Sub
+End Module
+@@task
+Print `I am learning Visual Basic` and then `It is from Microsoft`.
+@@sol
+Module Program
+    Sub Main()
+        Console.WriteLine("I am learning Visual Basic")
+        Console.WriteLine("It is from Microsoft")
+    End Sub
+End Module
+
+@@lesson Variables
+`Dim name As Type = value` makes a variable. Common types are `Integer` (whole numbers), `Double` (decimals), `String` (text) and `Boolean` (True/False). `&` joins text together.
+@@ex
+Module Program
+    Sub Main()
+        Dim name As String = "Ava"
+        Dim age As Integer = 12
+        Console.WriteLine(name & " is " & age)
+        Console.WriteLine($"Next year {name} will be {age + 1}")
+    End Sub
+End Module
+@@task
+Make `game` = `"Chess"` and `players` = `2`, then print `Chess needs 2 players`.
+@@sol
+Module Program
+    Sub Main()
+        Dim game As String = "Chess"
+        Dim players As Integer = 2
+        Console.WriteLine(game & " needs " & players & " players")
+    End Sub
+End Module
+
+@@lesson Maths
+`/` always gives a decimal (`7 / 2` is `3.5`). `\` is whole-number division and `Mod` is the remainder. `^` means "to the power of".
+@@ex
+Module Program
+    Sub Main()
+        Console.WriteLine(7 + 2)
+        Console.WriteLine(7 / 2)
+        Console.WriteLine(7 \ 2)
+        Console.WriteLine(7 Mod 2)
+        Console.WriteLine(2 ^ 10)
+        Console.WriteLine(Math.Round(10 / 3, 2))
+    End Sub
+End Module
+@@task
+With `total = 17` sweets and `friends = 5`, print how many each friend gets (whole number) and then how many are left over.
+@@sol
+Module Program
+    Sub Main()
+        Dim total As Integer = 17
+        Dim friends As Integer = 5
+        Console.WriteLine(total \ friends)
+        Console.WriteLine(total Mod friends)
+    End Sub
+End Module
+
+@@lesson Reading input
+`Console.ReadLine()` reads a line of text. `CInt( )` turns text into an Integer.
+@@ex
+Module Program
+    Sub Main()
+        Console.Write("Name? ")
+        Dim name As String = Console.ReadLine()
+        Console.WriteLine()
+        Dim n As Integer = CInt(Console.ReadLine())
+        Console.WriteLine($"Hi {name}, double {n} is {n * 2}")
+    End Sub
+End Module
+@@stdin
+Kai
+21
+@@task
+Read a number and print its square, like `Square: 49`.
+@@stdin
+7
+@@sol
+Module Program
+    Sub Main()
+        Dim n As Integer = CInt(Console.ReadLine())
+        Console.WriteLine("Square: " & n * n)
+    End Sub
+End Module
+
+@@lesson If, ElseIf, Else
+Compare with `= <> < > <= >=` (in an If, one `=` means "is equal to"). Join tests with `AndAlso` and `OrElse`. Finish with `End If`.
+@@ex
+Module Program
+    Sub Main()
+        Dim temp As Integer = 28
+        If temp > 30 Then
+            Console.WriteLine("Hot")
+        ElseIf temp >= 20 Then
+            Console.WriteLine("Warm")
+        Else
+            Console.WriteLine("Cold")
+        End If
+        If temp > 20 AndAlso temp < 30 Then Console.WriteLine("Nice day")
+    End Sub
+End Module
+@@task
+Read a number. Print `even` if it's even, otherwise `odd`.
+@@stdin
+12
+@@sol
+Module Program
+    Sub Main()
+        Dim n As Integer = CInt(Console.ReadLine())
+        If n Mod 2 = 0 Then
+            Console.WriteLine("even")
+        Else
+            Console.WriteLine("odd")
+        End If
+    End Sub
+End Module
+
+@@unit Loops and collections
+@@review
+Which loop counts from 1 to 10?
+* For i = 1 To 10 ... Next
+- For (i = 1; i <= 10; i++)
+- Loop 1 To 10
+
+How do you get the first item of an array arr?
+* arr(0)
+- arr[0]
+- arr.First
+
+Which collection can grow when you Add things?
+* List(Of T)
+- An array made with {1, 2, 3}
+- A Const
+
+@@lesson For loops
+`For i = 1 To 5` counts up, and `Step` changes how much it counts by. The loop ends with `Next`.
+@@ex
+Module Program
+    Sub Main()
+        For i = 1 To 3
+            Console.WriteLine("Round " & i)
+        Next
+        For i = 10 To 0 Step -5
+            Console.WriteLine(i)
+        Next
+    End Sub
+End Module
+@@task
+Print the 6 times table from `6 x 1 = 6` to `6 x 5 = 30`.
+@@sol
+Module Program
+    Sub Main()
+        For i = 1 To 5
+            Console.WriteLine($"6 x {i} = {6 * i}")
+        Next
+    End Sub
+End Module
+
+@@lesson While and Do loops
+`While ... End While` repeats while something is true. `Do ... Loop Until` always runs at least once. `Exit While` / `Exit Do` jumps out.
+@@ex
+Module Program
+    Sub Main()
+        Dim n As Integer = 1
+        While n < 100
+            n *= 2
+        End While
+        Console.WriteLine(n)
+
+        Dim tries As Integer = 0
+        Do
+            tries += 1
+        Loop Until tries = 3
+        Console.WriteLine("Tries: " & tries)
+    End Sub
+End Module
+@@task
+Count down from 5 to 1 with a `While` loop, then print `Liftoff!`.
+@@sol
+Module Program
+    Sub Main()
+        Dim n As Integer = 5
+        While n >= 1
+            Console.WriteLine(n)
+            n -= 1
+        End While
+        Console.WriteLine("Liftoff!")
+    End Sub
+End Module
+
+@@lesson Arrays
+An array holds a fixed number of things. Use **round** brackets for positions: `arr(0)` is the first one. `For Each` goes through every item.
+@@ex
+Module Program
+    Sub Main()
+        Dim colors() As String = {"red", "green", "blue"}
+        Console.WriteLine(colors(0))
+        Console.WriteLine(colors.Length)
+        For Each c As String In colors
+            Console.WriteLine("I like " & c)
+        Next
+        Dim scores(2) As Integer
+        scores(1) = 50
+        Console.WriteLine(String.Join(", ", scores))
+    End Sub
+End Module
+@@task
+Make an array of `4, 9, 2, 7` and print the total of all the numbers, like `Total: 22`.
+@@sol
+Module Program
+    Sub Main()
+        Dim nums() As Integer = {4, 9, 2, 7}
+        Dim total As Integer = 0
+        For Each n As Integer In nums
+            total += n
+        Next
+        Console.WriteLine("Total: " & total)
+    End Sub
+End Module
+
+@@lesson Lists and Dictionaries
+`List(Of T)` can grow: `.Add` puts things in and `.Count` says how many. A `Dictionary(Of K, V)` stores **key → value** pairs.
+@@ex
+Module Program
+    Sub Main()
+        Dim pets As New List(Of String)
+        pets.Add("cat")
+        pets.Add("dog")
+        Console.WriteLine(pets.Count)
+        Console.WriteLine(String.Join(" & ", pets))
+
+        Dim ages As New Dictionary(Of String, Integer)
+        ages.Add("Ava", 12)
+        ages("Kai") = 11
+        For Each pair In ages
+            Console.WriteLine(pair.Key & " is " & pair.Value)
+        Next
+    End Sub
+End Module
+@@task
+Make a `Dictionary(Of String, Integer)` called `price` with `apple` = 3 and `pear` = 5. Then print `pear costs 5`.
+@@sol
+Module Program
+    Sub Main()
+        Dim price As New Dictionary(Of String, Integer)
+        price.Add("apple", 3)
+        price.Add("pear", 5)
+        Console.WriteLine("pear costs " & price("pear"))
+    End Sub
+End Module
+
+@@unit Subs, Functions and classes
+@@review
+What's the difference between a Sub and a Function?
+* A Function gives back (returns) a value; a Sub doesn't
+- A Sub is faster
+- There is no difference
+
+How does a Function give back its answer?
+* With Return
+- With Print
+- With Give
+
+What does Sub New do in a class?
+* It runs when a new object is created
+- It deletes the object
+- It makes a new file
+
+@@lesson Subs and Functions
+A `Sub` does a job. A `Function` works something out and **returns** it. Put them inside the Module, next to `Sub Main`.
+@@ex
+Module Program
+    Sub Greet(name As String)
+        Console.WriteLine("Hello, " & name & "!")
+    End Sub
+
+    Function Add(a As Integer, b As Integer) As Integer
+        Return a + b
+    End Function
+
+    Sub Main()
+        Greet("Ava")
+        Console.WriteLine(Add(2, 3))
+    End Sub
+End Module
+@@task
+Write `Function Square(n As Integer) As Integer` that returns `n * n`, then print `Square(9)`.
+@@sol
+Module Program
+    Function Square(n As Integer) As Integer
+        Return n * n
+    End Function
+
+    Sub Main()
+        Console.WriteLine(Square(9))
+    End Sub
+End Module
+@@code
+(?i)Function\s+Square ;; Write a Function called Square.
+
+@@lesson Select Case
+`Select Case` picks one of many choices. A case can be a value, a list (`Case 1, 2`), a range (`Case 3 To 5`) or a test (`Case Is > 10`).
+@@ex
+Module Program
+    Sub Main()
+        Dim day As Integer = 6
+        Select Case day
+            Case 6, 7
+                Console.WriteLine("Weekend!")
+            Case 1 To 5
+                Console.WriteLine("School day")
+            Case Else
+                Console.WriteLine("Not a day")
+        End Select
+    End Sub
+End Module
+@@task
+Read a score. Print `A` for 90 or more, `B` for 70 to 89, and `C` for anything lower, using `Select Case`.
+@@stdin
+75
+@@sol
+Module Program
+    Sub Main()
+        Dim score As Integer = CInt(Console.ReadLine())
+        Select Case score
+            Case Is >= 90
+                Console.WriteLine("A")
+            Case 70 To 89
+                Console.WriteLine("B")
+            Case Else
+                Console.WriteLine("C")
+        End Select
+    End Sub
+End Module
+
+@@lesson Strings
+Strings have lots of helpers: `.ToUpper()`, `.Length`, `.Replace()`, `.Substring()`, `.Contains()`. `{0:N2}` in `String.Format` shows 2 decimal places.
+@@ex
+Module Program
+    Sub Main()
+        Dim s As String = "Visual Basic"
+        Console.WriteLine(s.ToUpper())
+        Console.WriteLine(s.Length)
+        Console.WriteLine(s.Substring(0, 6))
+        Console.WriteLine(s.Replace("Basic", "Magic"))
+        Console.WriteLine(String.Format("{0} costs {1:N2}", "Pizza", 12.5))
+    End Sub
+End Module
+@@task
+Read a word and print `<word> has <n> letters`, like `banana has 6 letters`.
+@@stdin
+banana
+@@sol
+Module Program
+    Sub Main()
+        Dim w As String = Console.ReadLine()
+        Console.WriteLine(w & " has " & w.Length & " letters")
+    End Sub
+End Module
+
+@@lesson Try and Catch
+When something goes wrong (like turning `"abc"` into a number), VB throws an **exception**. `Try ... Catch ... End Try` catches it so your program doesn't crash.
+@@ex
+Module Program
+    Sub Main()
+        Try
+            Dim n As Integer = Integer.Parse("abc")
+            Console.WriteLine(n)
+        Catch ex As Exception
+            Console.WriteLine("Oops: " & ex.Message)
+        Finally
+            Console.WriteLine("Done")
+        End Try
+    End Sub
+End Module
+@@task
+Read a line. If it's a whole number, print it doubled. If it isn't, catch the error and print `Not a number`.
+@@stdin
+hello
+@@sol
+Module Program
+    Sub Main()
+        Try
+            Dim n As Integer = Integer.Parse(Console.ReadLine())
+            Console.WriteLine(n * 2)
+        Catch ex As Exception
+            Console.WriteLine("Not a number")
+        End Try
+    End Sub
+End Module
+
+@@lesson Classes
+A `Class` describes a kind of object: its data (fields) and what it can do (Subs and Functions). `Sub New` sets up a new object. `New` makes one.
+@@ex
+Class Pet
+    Public Name As String
+    Public Kind As String
+
+    Sub New(name As String, kind As String)
+        Me.Name = name
+        Me.Kind = kind
+    End Sub
+
+    Function Describe() As String
+        Return Name & " is a " & Kind
+    End Function
+End Class
+
+Module Program
+    Sub Main()
+        Dim p As New Pet("Biscuit", "dog")
+        Console.WriteLine(p.Describe())
+        p.Name = "Rex"
+        Console.WriteLine(p.Name)
+    End Sub
+End Module
+@@task
+Make a class `Dog` with a `Name` field, a `Sub New(name As String)`, and a function `Bark()` that returns `"<Name> says Woof!"`. Create `Rex` and print `Bark()`.
+@@sol
+Class Dog
+    Public Name As String
+
+    Sub New(name As String)
+        Me.Name = name
+    End Sub
+
+    Function Bark() As String
+        Return Name & " says Woof!"
+    End Function
+End Class
+
+Module Program
+    Sub Main()
+        Dim d As New Dog("Rex")
+        Console.WriteLine(d.Bark())
+    End Sub
+End Module
+@@code
+(?i)Class\s+Dog ;; Make a class called Dog.

@@ -316,6 +316,8 @@
     case 'awk': case 'sed': case 'make': case 'docker': case 'toml': case 'graphql': await load('tools.js'); return G.Tools[job.lang](code, stdin);
     case 'perl': await load('perl.js'); return G.PerlLang.run(code, stdin);
     case 'pwsh': await load('pwsh.js'); return G.PwshLang.run(code, stdin);
+    case 'groovy': await load('groovy.js'); return G.GroovyLang.run(code, stdin);
+    case 'vb': await load('vb.js'); return G.VBLang.run(code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);
     case 'prolog': await load('prolog.js'); return G.Prolog.run(code, stdin);

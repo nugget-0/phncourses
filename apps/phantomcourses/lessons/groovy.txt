@@ -1,0 +1,343 @@
+@@course
+id: groovy
+name: Groovy
+lang: groovy
+icon: ⭐
+color: #4298B8
+blurb: Java's relaxed, fun cousin — used by Gradle and Jenkins.
+about: **Groovy** (2003) runs on the Java Virtual Machine, so it can use everything Java can, but it's much shorter to write: no semicolons, no `public static void main`, and handy features like closures and easy lists and maps. Build tools like **Gradle** (used for Android apps!) and **Jenkins** pipelines are written in Groovy. Use `def` to make a variable, and `println` to print. Comments start with `//`.
+
+@@unit Basics
+@@review
+How do you make a variable in Groovy?
+* def name = "Ava"
+- var: name = "Ava"
+- let name = "Ava"
+
+How do you put a variable inside a string?
+* "Hi ${name}" (double quotes)
+- 'Hi ${name}' (single quotes)
+- "Hi " + {name}
+
+Do you need semicolons at the end of lines?
+* No
+- Yes, always
+- Only after println
+
+@@lesson Hello, Groovy
+`println` prints a line. You don't even need brackets: `println "Hi"` works!
+@@ex
+println "Hello, world!"
+println("Groovy is groovy")
+@@task
+Print `I am learning Groovy` and then `It runs on Java`.
+@@sol
+println "I am learning Groovy"
+println "It runs on Java"
+
+@@lesson Variables and GStrings
+`def` makes a variable. In "double quotes" you can put `$name` or `${any + code}` inside the text — that's called a **GString**. 'Single quotes' are plain text.
+@@ex
+def name = "Ava"
+def age = 12
+println "$name is $age"
+println "Next year: ${age + 1}"
+println 'This stays as $name'
+@@task
+Make `game` = `"Chess"` and `players` = `2`, then print `Chess needs 2 players`.
+@@sol
+def game = "Chess"
+def players = 2
+println "$game needs $players players"
+
+@@lesson Numbers
+Maths works as usual. Dividing whole numbers gives an exact decimal (`7 / 2` is `3.5`). Use `.intdiv()` for whole-number division, and `%` for the remainder. `**` is "to the power of".
+@@ex
+println 7 + 2
+println 7 / 2
+println 7.intdiv(2)
+println 7 % 2
+println 2 ** 10
+@@task
+With `def total = 17` and `def friends = 5`, print how many sweets each friend gets (whole number), then how many are left over.
+@@sol
+def total = 17
+def friends = 5
+println total.intdiv(friends)
+println total % friends
+
+@@lesson Reading input
+`System.in.newReader().readLine()` reads one line of text. Turn it into a number with `.toInteger()`.
+@@ex
+def reader = System.in.newReader()
+def name = reader.readLine()
+def n = reader.readLine().toInteger()
+println "Hi $name, double $n is ${n * 2}"
+@@stdin
+Kai
+21
+@@task
+Read a number and print its square, like `Square: 49`.
+@@stdin
+7
+@@sol
+def n = System.in.newReader().readLine().toInteger()
+println "Square: ${n * n}"
+
+@@lesson if and else
+Compare with `== != < > <= >=` and join tests with `&&` (and) and `||` (or). Groovy's `==` compares the **values**, even for strings.
+@@ex
+def temp = 28
+if (temp > 30) {
+    println "Hot"
+} else if (temp >= 20) {
+    println "Warm"
+} else {
+    println "Cold"
+}
+def pet = "cat"
+println(pet == "cat" ? "Meow" : "Woof")
+@@task
+Read a number. Print `even` if it's even, otherwise `odd`.
+@@stdin
+12
+@@sol
+def n = System.in.newReader().readLine().toInteger()
+if (n % 2 == 0) {
+    println "even"
+} else {
+    println "odd"
+}
+
+@@unit Lists, maps and loops
+@@review
+How do you make a list?
+* [1, 2, 3]
+- {1, 2, 3}
+- list(1, 2, 3)
+
+How do you make a map?
+* [name: "Ava", age: 12]
+- {name => "Ava"}
+- map("name", "Ava")
+
+What does 1..5 make?
+* A range: 1, 2, 3, 4, 5
+- The number 1.5
+- A list with 1 and 5
+
+@@lesson Lists
+Lists go in `[ ]`. `<<` adds to the end, `[0]` is the first item and `[-1]` the last. Lists know lots of tricks: `.size()`, `.sum()`, `.max()`, `.sort()`.
+@@ex
+def colors = ["red", "green"]
+colors << "blue"
+println colors
+println colors[0]
+println colors[-1]
+println colors.size()
+def nums = [5, 3, 8]
+println nums.sum()
+println nums.max()
+@@task
+Make a list of `4, 9, 2`, add `7` with `<<`, then print the list, its sum, and the smallest number.
+@@sol
+def nums = [4, 9, 2]
+nums << 7
+println nums
+println nums.sum()
+println nums.min()
+
+@@lesson Loops
+`for (x in list)` goes through a list or a range like `1..5`. `..<` leaves out the last number. Groovy also has `5.times { }`.
+@@ex
+for (fruit in ["apple", "banana"]) {
+    println "I like $fruit"
+}
+for (i in 1..3) {
+    println "Round $i"
+}
+3.times { println "Hip hip!" }
+@@task
+Print the 4 times table from `4 x 1 = 4` to `4 x 5 = 20`.
+@@sol
+for (i in 1..5) {
+    println "4 x $i = ${4 * i}"
+}
+
+@@lesson while
+`while` repeats while a test is true. `break` jumps out early.
+@@ex
+def n = 1
+while (n < 100) {
+    n *= 2
+}
+println n
+@@task
+Count down from 5 to 1 with `while`, then print `Liftoff!`.
+@@sol
+def n = 5
+while (n >= 1) {
+    println n
+    n--
+}
+println "Liftoff!"
+
+@@lesson Maps
+A map stores **key: value** pairs in `[ ]`. Get a value with `map.key` or `map["key"]`. `.each { k, v -> }` loops over all of them.
+@@ex
+def age = [Ava: 12, Kai: 11]
+println age.Ava
+age.Mia = 13
+age["Leo"] = 10
+println age
+age.each { name, years ->
+    println "$name is $years"
+}
+@@task
+Make a map `price` with `apple: 3` and `pear: 5`. Add `kiwi: 2`, then print each fruit and price like `apple costs 3`.
+@@sol
+def price = [apple: 3, pear: 5]
+price.kiwi = 2
+price.each { fruit, cost ->
+    println "$fruit costs $cost"
+}
+
+@@unit Closures and classes
+@@review
+What is a closure?
+* A block of code in { } you can store and run later
+- A way to close the program
+- A kind of class
+
+Inside a closure with one input, what is the input called if you don't name it?
+* it
+- this
+- self
+
+What does .collect { } do to a list?
+* Makes a new list by changing every item
+- Removes items
+- Counts the items
+
+@@lesson Closures
+A **closure** is a chunk of code in `{ }` that you can keep in a variable and run later. Inputs go before `->`. If there's one input and you don't name it, it's called `it`.
+@@ex
+def square = { n -> n * n }
+println square(5)
+def shout = { it.toUpperCase() + "!" }
+println shout("hi")
+def add = { a, b -> a + b }
+println add(2, 3)
+@@task
+Make a closure `triple` that multiplies a number by 3, then print `triple(7)`.
+@@sol
+def triple = { n -> n * 3 }
+println triple(7)
+
+@@lesson each, collect, findAll
+These list methods take a closure: `each` runs it for every item, `collect` makes a new list from the answers, and `findAll` keeps the items where it's true.
+@@ex
+def nums = [1, 2, 3, 4, 5, 6]
+nums.each { print "$it " }
+println ""
+println nums.collect { it * 10 }
+println nums.findAll { it % 2 == 0 }
+println nums.find { it > 3 }
+@@task
+From `1..10`, keep only the odd numbers and then square them. Print the result.
+@@sol
+println((1..10).findAll { it % 2 == 1 }.collect { it * it })
+
+@@lesson Methods
+`def name(params) { }` makes a method. The last line is returned automatically, so `return` is optional. Parameters can have default values.
+@@ex
+def greet(name, greeting = "Hello") {
+    "$greeting, $name!"
+}
+
+int add(int a, int b) {
+    return a + b
+}
+
+println greet("Ava")
+println greet("Kai", "Hi")
+println add(2, 3)
+@@task
+Write `def isEven(n)` that returns `n % 2 == 0`, then print `isEven(4)` and `isEven(7)`.
+@@sol
+def isEven(n) {
+    n % 2 == 0
+}
+
+println isEven(4)
+println isEven(7)
+@@code
+def\s+isEven ;; Write a method called isEven.
+
+@@lesson switch
+Groovy's `switch` is super powerful: a `case` can be a value, a list, a range or even a closure. Don't forget `break`!
+@@ex
+def check(n) {
+    switch (n) {
+        case 0:
+            return "zero"
+        case [1, 2, 3]:
+            return "small"
+        case 4..9:
+            return "medium"
+        case { it > 100 }:
+            return "huge"
+        default:
+            return "big"
+    }
+}
+
+[0, 2, 7, 50, 500].each { println "$it is ${check(it)}" }
+@@task
+Read a score and print `A` for 90..100, `B` for 70..89 and `C` for anything else, using `switch` with ranges.
+@@stdin
+75
+@@sol
+def score = System.in.newReader().readLine().toInteger()
+switch (score) {
+    case 90..100:
+        println "A"
+        break
+    case 70..89:
+        println "B"
+        break
+    default:
+        println "C"
+}
+
+@@lesson Classes
+A `class` groups data and methods. Groovy makes getters and setters for you, and you can create objects with **named arguments**: `new Person(name: "Ava", age: 12)`.
+@@ex
+class Person {
+    String name
+    int age
+
+    String intro() {
+        "I'm $name and I'm $age"
+    }
+}
+
+def p = new Person(name: "Ava", age: 12)
+println p.intro()
+p.age = 13
+println p.age
+@@task
+Make a class `Dog` with `name` and a method `bark()` that returns `"<name> says Woof!"`. Create a dog called `Rex` and print `bark()`.
+@@sol
+class Dog {
+    String name
+
+    String bark() {
+        "$name says Woof!"
+    }
+}
+
+def d = new Dog(name: "Rex")
+println d.bark()
+@@code
+class\s+Dog ;; Make a class called Dog.

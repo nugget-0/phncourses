@@ -183,7 +183,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql', 'logo', 'latex', 'glsl', 'perl', 'pwsh']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql', 'logo', 'latex', 'glsl', 'perl', 'pwsh', 'groovy', 'vb']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -323,6 +323,8 @@ KW["latex"] = "";
 KW["glsl"] = "void float int bool vec2 vec3 vec4 mat2 mat3 mat4 uniform varying attribute const if else for while return precision mediump highp lowp true false sampler2D";
 KW["perl"] = "my our local sub if elsif else unless while until for foreach last next return use strict warnings print say printf and or not eq ne lt gt le ge cmp undef defined";
 KW["pwsh"] = "if elseif else switch foreach for while do until function param return break continue try catch finally throw in";
+KW["groovy"] = "def var if else while for in return break continue switch case default true false null new class try catch finally throw assert instanceof as static void int String boolean double this";
+KW["vb"] = "Module End Sub Function Dim As If Then ElseIf Else For To Step Next Each In While Do Loop Until Return Select Case Is Class New Me Public Private True False Nothing And Or Not AndAlso OrElse Mod Integer String Double Boolean Try Catch Finally Throw Exit Continue Const Of";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -393,6 +395,8 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["groovy"] = HL["java"];
+HL.vb = [/('.*|\bREM\b.*)|("(?:""|[^"])*"?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/gi, ['c', 's', 'n', 'w']];
 HL.perl = [/(#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\b\d+(?:\.\d+)?\b)|([$@%][\w:]+|[A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.pwsh = [/(<#[\s\S]*?(?:#>|$)|#.*)|("(?:`.|[^"`])*"?|'(?:''|[^'])*'?)|(\b\d+(?:\.\d+)?\b)|(\$[\w:]+|-[A-Za-z]+\b|[A-Za-z]+-[A-Za-z]+|[A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL["logo"] = HL["none"];
@@ -474,6 +478,8 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["groovy"] = "println print def each collect findAll find sum max min sort join size times upto toInteger toUpperCase toLowerCase reverse contains intdiv class return System.in.newReader().readLine() it";
+AC_WORDS["vb"] = "Console.WriteLine Console.ReadLine Console.Write Dim As Integer String Double Boolean If Then ElseIf Else End If For To Step Next For Each While End While Do Loop Until Sub Function Return Select Case Module Class New List(Of Dictionary(Of CInt CStr Math.Round String.Join AndAlso OrElse Mod";
 AC_WORDS["perl"] = "use strict; use warnings; my print say printf sprintf chomp <STDIN> foreach while if elsif else unless sub return shift push pop join split sort keys values exists delete length substr index uc lc scalar reverse map grep last next defined";
 AC_WORDS["pwsh"] = "Write-Host Write-Output Read-Host ForEach-Object Where-Object Sort-Object Select-Object Measure-Object Group-Object Get-Random Get-Date function param foreach if elseif else -eq -ne -gt -lt -ge -le -and -or -not -like -match -replace -split -join -contains $true $false $null PSCustomObject";
 AC_WORDS["logo"] = "forward fd back bk right rt left lt penup pu pendown pd setpc setpensize setbg circle arc label repeat repcount make print show to end if ifelse stop output home clearscreen hideturtle setxy setheading random sum product red blue green orange yellow purple pink black white";
@@ -787,6 +793,8 @@ SYMS["latex"] = ["\\", "{", "}", "$", "^", "_", "&", "%", "[", "]", "\\\\"];
 SYMS["glsl"] = ["(", ")", "{", "}", ";", ".", "vec2(", "vec3(", "vec4(", "=", "*", "+", "-", "/"];
 SYMS["perl"] = ["$", "@", "%", "{", "}", "(", ")", ";", "=~", "/", "\"", "\\n", ".", "->"];
 SYMS["pwsh"] = ["$", "|", "{", "}", "(", ")", "-eq", "-gt", "-lt", "\"", "$_", "@(", "@{", "."];
+SYMS["groovy"] = ["{", "}", "(", ")", "\"", "$", "->", "[", "]", ":", "it", ".", "=="];
+SYMS["vb"] = ["(", ")", "\"", "&", "=", "<>", ".", "'", "_", ","];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -1527,7 +1535,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", logo: "Logo", latex: "LaTeX", glsl: "GLSL", perl: "Perl", pwsh: "PowerShell", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", logo: "Logo", latex: "LaTeX", glsl: "GLSL", perl: "Perl", pwsh: "PowerShell", groovy: "Groovy", vb: "Visual Basic", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2729,7 +2737,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ["logo", "Logo"], ["latex", "LaTeX"], ["glsl", "GLSL"], ["perl", "Perl"], ["pwsh", "PowerShell"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ["logo", "Logo"], ["latex", "LaTeX"], ["glsl", "GLSL"], ["perl", "Perl"], ["pwsh", "PowerShell"], ["groovy", "Groovy"], ["vb", "Visual Basic"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2787,6 +2795,8 @@ const STARTER = {
   "glsl": "uniform vec2 u_resolution;\nuniform float u_time;\n\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / u_resolution;\n  vec3 col = 0.5 + 0.5 * cos(u_time + uv.xyx + vec3(0.0, 2.0, 4.0));\n  gl_FragColor = vec4(col, 1.0);\n}\n",
   "perl": "use strict;\nuse warnings;\n\nmy $name = \"Phantom Client\";\nprint \"Hello, $name!\\n\";\n",
   "pwsh": "$name = \"Phantom Client\"\nWrite-Host \"Hello, $name!\"\n1..3 | ForEach-Object { \"Round $_\" }\n",
+  "groovy": "def name = \"Phantom Client\"\nprintln \"Hello, $name!\"\n[1, 2, 3].each { println \"Round $it\" }\n",
+  "vb": "Module Program\n    Sub Main()\n        Dim name As String = \"Phantom Client\"\n        Console.WriteLine(\"Hello, \" & name & \"!\")\n    End Sub\nEnd Module\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

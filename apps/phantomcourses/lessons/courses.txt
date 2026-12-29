@@ -59,6 +59,8 @@ latex
 glsl
 perl
 pwsh
+groovy
+vb
 whitespace
 esp32
 puzzles
