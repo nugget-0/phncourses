@@ -3044,7 +3044,13 @@ function playground(lang) {
   const sqlCourse = courseById('sql');
   const file = P.files.find(f => f.id === P.playFile[lang] && f.lang === lang) || null;
   let h = topbar('Playground', '<button id="files">📁 Files</button>');
-  h += '<div class="chips">' + PLAY.map(([k, n]) => '<button class="chip' + (k === lang ? ' on' : '') + '" data-l="' + k + '">' + n + '</button>').join('') + '</div>';
+  const curName = (PLAY.find(x => x[0] === lang) || [lang, lang])[1];
+  h += '<div class="row" style="margin:6px 0;align-items:center"><span class="grow small">Language: <b>' + esc(curName) + '</b></span>' +
+    '<button id="langtog" class="small" style="padding:4px 10px">' + (P.hideLangs ? '🔽 Show languages' : '🔼 Hide languages') + '</button></div>';
+  h += '<div id="langbox"' + (P.hideLangs ? ' style="display:none"' : '') + '><input id="lsearch" type="search" placeholder="🔍 Search ' + PLAY.length + ' languages..." value="' + esc(window.__lq || '') + '" ' +
+    'style="width:100%;box-sizing:border-box;padding:9px 12px;margin:0 0 8px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.08);color:inherit;font-size:15px">' +
+    '<div class="chips">' + PLAY.map(([k, n]) => '<button class="chip' + (k === lang ? ' on' : '') + '" data-l="' + k + '" data-q="' + esc((n + ' ' + k).toLowerCase()) + '">' + n + '</button>').join('') +
+    '</div><div id="lnone" class="mut small" style="display:none;padding:4px 2px 8px">No languages match.</div></div>';
   h += '<div class="row filebar"><span class="grow">📄 ' + (file ? '<b>' + esc(file.name) + '</b>' : '<span class="mut">Scratch</span>') +
     ' <span class="mut small" id="savedot">· ✓ autosaved</span></span><button id="saveas">💾 ' + (file ? 'Save copy' : 'Save as') +
     '</button><button id="newf">＋ New</button></div>';
@@ -3059,6 +3065,20 @@ function playground(lang) {
   app.innerHTML = h;
   wireTop();
   $$('.chip').forEach(b => b.onclick = () => swap(playground, b.dataset.l));
+  const lfilter = q => {
+    window.__lq = q;
+    const words = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let n = 0;
+    $$('.chip[data-q]').forEach(c => { const ok = words.every(w => c.dataset.q.indexOf(w) >= 0); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+    $('#lnone').style.display = words.length && !n ? '' : 'none';
+  };
+  $('#lsearch').oninput = e => lfilter(e.target.value);
+  if (window.__lq) lfilter(window.__lq);
+  $('#langtog').onclick = () => {
+    P.hideLangs = !P.hideLangs; save();
+    $('#langbox').style.display = P.hideLangs ? 'none' : '';
+    $('#langtog').textContent = P.hideLangs ? '🔽 Show languages' : '🔼 Hide languages';
+  };
   const key = 'play:' + lang;
   const start = file ? file.code : (P.code[key] != null ? P.code[key] : STARTER[lang]);
   const savedot = () => { const d = $('#savedot'); if (!d) return; d.textContent = '· ✓ saved'; clearTimeout(d._t); d._t = setTimeout(() => { d.textContent = '· ✓ autosaved'; }, 1200); };
