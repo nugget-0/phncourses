@@ -52,6 +52,9 @@ const CHEST_ITEMS = [
   ['phvisual', '👻', 'Phantom Client: Visual', 'mythical', 'phx/visual.txt'], ['phauto', '👻', 'Phantom Client: Auto', 'mythical', 'phx/auto.txt'], ['phdev', '👻', 'Phantom Client: Dev', 'mythical', 'phx/dev.txt']];
 // name, colour, % chance, bonus XP for a duplicate
 const RARITY = { mythical: ['Mythical', '#ff2255', 0.5, 300], common: ['Common', '#9aa4b2', 59.5, 20], rare: ['Rare', '#4fa3ff', 27, 40], epic: ['Epic', '#c792ea', 10, 80], legendary: ['Legendary', '#ffcc33', 3, 150] };
+// Pity: the PITY-th chest without a Legendary or Mythical is guaranteed to give one.
+const PITY = 20;
+const pityLeft = () => PITY - (P.pity || 0);
 const keysNow = () => Math.max(0, Object.keys(P.keyGot || {}).length - 3 * (P.chests || 0));
 const itemsOwned = () => CHEST_ITEMS.filter(it => P.items[it[0]]).length;
 // Code length without spaces and comments, so tidy code isn't punished.
@@ -99,8 +102,14 @@ function openChest() {
   o.querySelector('#chestBox').onclick = () => {
     if (keysNow() < 3) return;
     P.chests = (P.chests || 0) + 1;
-    let roll = Math.random() * 100, rar = 'common';
-    for (const k of ['mythical', 'legendary', 'epic', 'rare', 'common']) { if (roll < RARITY[k][2]) { rar = k; break; } roll -= RARITY[k][2]; }
+    const forced = (P.pity || 0) >= PITY - 1;
+    let rar = 'common';
+    if (forced) rar = Math.random() * (RARITY.legendary[2] + RARITY.mythical[2]) < RARITY.mythical[2] ? 'mythical' : 'legendary';
+    else {
+      let roll = Math.random() * 100;
+      for (const k of ['mythical', 'legendary', 'epic', 'rare', 'common']) { if (roll < RARITY[k][2]) { rar = k; break; } roll -= RARITY[k][2]; }
+    }
+    P.pity = rar === 'legendary' || rar === 'mythical' ? 0 : (P.pity || 0) + 1;
     const pool = CHEST_ITEMS.filter(it => it[3] === rar), it = pool[Math.floor(Math.random() * pool.length)];
     const dup = !!P.items[it[0]];
     P.items[it[0]] = (P.items[it[0]] || 0) + 1;
@@ -110,9 +119,10 @@ function openChest() {
     checkBadges();
     const R = RARITY[rar];
     o.querySelector('.lvlcard').innerHTML = '<div class="lbl" style="color:' + R[1] + '">' + R[0] + (dup ? ' · duplicate' : ' · NEW!') + '</div>' +
-      '<div class="chestbig pop">' + it[1] + '</div><div class="lvltitle">' + esc(it[2]) + '</div>' +
+      '<div class="chestbig pop">' + it[1] + '</div><div class="lvltitle">' + esc(it[2]) + '</div>' + (forced ? '<div class="small" style="color:#ffcc33">✨ Guaranteed drop!</div>' : '') +
       '<div style="margin-top:8px"><b>+' + xp + ' XP</b>' + (dup ? ' <span class="mut small">(includes +' + R[3] + ' duplicate bonus)</span>' : '') + '</div>' +
       '<div class="mut small" style="margin-top:6px">🎁 Collection ' + itemsOwned() + '/' + CHEST_ITEMS.length + ' · 🗝️ ' + keysNow() + ' key' + (keysNow() === 1 ? '' : 's') + ' left</div>' +
+      '<div class="mut small">✨ Legendary or better guaranteed in ' + pityLeft() + ' chest' + (pityLeft() === 1 ? '' : 's') + '</div>' +
       '<div class="row" style="justify-content:center;margin-top:12px">' + (keysNow() >= 3 ? '<button class="btn-y" id="again">🧰 Open another</button>' : '') +
       '<button id="coll">🎁 Collection</button><button class="closeov">Close</button></div>';
     if (it[4]) {
@@ -133,7 +143,7 @@ function showCollection() {
       '<div style="color:' + R[1] + '">' + R[0] + '</div>' + (n && it[4] ? '<button data-phx="' + it[0] + '" style="margin-top:4px;font-size:11px;padding:3px 6px">📋 Copy</button>' : '') + '</div>';
   }).join('');
   const o = overlay('<div class="lbl">🎁 Collection · ' + itemsOwned() + '/' + CHEST_ITEMS.length + '</div>' +
-    '<div class="mut small">🗝️ ' + keysNow() + '/3 keys · ' + (P.chests || 0) + ' chest' + (P.chests === 1 ? '' : 's') + ' opened. Win a key by passing a lesson with code shorter than the suggested answer (once per lesson, and old lessons count too).</div>' +
+    '<div class="mut small">🗝️ ' + keysNow() + '/3 keys · ' + (P.chests || 0) + ' chest' + (P.chests === 1 ? '' : 's') + ' opened · ✨ Legendary or better guaranteed in ' + pityLeft() + ' chest' + (pityLeft() === 1 ? '' : 's') + '. Win a key by passing a lesson with code shorter than the suggested answer (once per lesson, and old lessons count too).</div>' +
     '<div class="itemgrid">' + cells + '</div><div class="row" style="justify-content:center;margin-top:12px">' +
     (keysNow() >= 3 ? '<button class="btn-y" id="oc">🧰 Open a chest</button>' : '') + '<button class="closeov">Close</button></div>');
   const oc = o.querySelector('#oc');
@@ -1518,6 +1528,7 @@ const Cloud = {
     out.playFile = Object.assign({}, b.playFile, a.playFile);
     out.keyGot = Object.assign({}, b.keyGot, a.keyGot);
     out.chests = Math.max(a.chests || 0, b.chests || 0);
+    out.pity = (a.chests || 0) >= (b.chests || 0) ? (a.pity || 0) : (b.pity || 0);
     out.items = {};
     [a.items || {}, b.items || {}].forEach(m => { for (const k in m) out.items[k] = Math.max(out.items[k] || 0, m[k]); });
     // XP comes from things done, so it can be worked out exactly from the joined progress.
@@ -1862,7 +1873,7 @@ function home() {
     '</b>day streak</div><div class="stat"><b>' + done + '</b>lessons</div></div>';
   h += '<div class="card course" id="chestCard"><div class="badge" style="background:#b8860b">🧰</div><div class="grow"><b>Chests · 🗝️ ' + Math.min(keysNow(), 3) + '/3 keys</b>' +
     '<div class="mut small">' + (keysNow() >= 3 ? '<b style="color:#ffcc33">Tap to open a chest!</b>' : 'Pass a lesson with shorter code than the suggested answer to win a key') +
-    '</div><div class="small" style="color:#ffcc33">🎁 Collection ' + itemsOwned() + '/' + CHEST_ITEMS.length + '</div></div></div>';
+    '</div><div class="small" style="color:#ffcc33">🎁 Collection ' + itemsOwned() + '/' + CHEST_ITEMS.length + ' · ✨ Legendary+ in ' + pityLeft() + '</div></div></div>';
   const last = P.last && findLesson(P.last);
   if (last && !last.course.hidden) h += '<button class="btn-y wide" id="cont">▶ Continue: ' + esc(last.course.name) + ' · ' + esc(last.t) + '</button>';
   const dz = dailyPuzzle();
