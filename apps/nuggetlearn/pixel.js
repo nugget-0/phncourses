@@ -95,7 +95,13 @@
     var side = Math.min(window.innerWidth || 360, (window.innerHeight || 600) - 70);
     cv.style.cssText = 'width:' + side + 'px;height:' + side + 'px;display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges';
     var out = document.createElement('pre'); out.style.cssText = 'margin:8px 10px;white-space:pre-wrap;font:13px monospace;color:#9effa8';
-    document.body.append(cv, out);
+    var hidden = false; try { hidden = localStorage.getItem('p1xelHideScreen') === '1'; } catch (e) {}
+    var tog = document.createElement('button');
+    tog.style.cssText = 'display:block;margin:8px 10px 0;padding:6px 12px;border:1px solid #444;border-radius:8px;background:#222;color:#eee;font:13px system-ui,sans-serif';
+    function applyHide() { cv.style.display = hidden ? 'none' : 'block'; tog.textContent = hidden ? '🖥 Show screen' : '🙈 Hide screen (console only)'; }
+    tog.onclick = function () { hidden = !hidden; try { localStorage.setItem('p1xelHideScreen', hidden ? '1' : '0'); } catch (e) {} applyHide(); };
+    applyHide();
+    document.body.append(tog, cv, out);
     var r = exec(code);
     draw(cv, r);
     out.textContent = r.out;
