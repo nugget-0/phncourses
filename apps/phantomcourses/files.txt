@@ -7,6 +7,7 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+inferno.js
 hdl.js
 solidity.js
 malbolge.js
@@ -112,3 +113,4 @@ lessons/malbolge.txt
 lessons/solidity.txt
 lessons/verilog.txt
 lessons/vhdl.txt
+lessons/inferno.txt

@@ -67,6 +67,7 @@ malbolge
 solidity
 verilog
 vhdl
+inferno
 whitespace
 esp32
 puzzles

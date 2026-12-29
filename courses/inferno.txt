@@ -1,0 +1,263 @@
+@@course
+id: inferno
+name: Inferno
+lang: inferno
+icon: 🔥
+color: #B3001B
+blurb: The hardest language in the app. Only commas. Abandon all hope.
+about: **Inferno** was made just for this app, to be even worse than Malbolge (Malbolge is named after the 8th circle of hell, so this one is the 9th). The only character you can use is the **comma** `,`. A group of commas is a **burst**, and bursts are separated by spaces or new lines. Each burst is one instruction, but which instruction changes all the time: **instruction = (commas + step + acc) mod 10**, where `step` counts the instructions that already ran (starting at 0) and `acc` is a number from 0 to 255 that the program carries around. The 10 instructions: **0** ⬆ add 1 · **1** ⬇ take 1 · **2** ✖ double · **3** 🔥 print acc as a character · **4** ↔ swap acc with memory · **5** → next memory cell · **6** ↩ jump to the start if acc isn't 0 · **7** ☠ halt · **8** ⊕ xor 85 · **9** 👁 read a character. Two more rules: a burst of exactly **4** commas is forbidden (use 14, which means the same), and if your program never reaches ☠, **all of its output burns**. Grab paper. You'll need it.
+
+@@unit Entering the Inferno
+@@review
+Which characters can Inferno code use?
+* Only commas (spaces and new lines just separate bursts)
+- Commas and full stops
+- Any character, commas are just faster
+
+How does Inferno decide what a burst does?
+* (commas + step + acc) mod 10
+- The number of commas, always
+- It's random every time
+
+What happens if a program never reaches ☠ (halt)?
+* All of its output burns, and you see nothing
+- It prints everything and stops
+- It halts by itself at the end
+
+@@lesson Abandon all hope
+This program prints `Hello, Inferno!`. Yes, really. Every group of commas is one **burst**, and each burst is one instruction. The simplest possible program is a single ☠ **halt**. At the start, `step` is 0 and `acc` is 0, so you need `(commas + 0 + 0) mod 10 = 7`.
+@@ex
+,,,,,,,,,, ,,,,,, ,,,,, ,,,,, ,,,,,, ,,,
+,,,,, ,,, ,,,,,,,,,,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,
+, ,,,,,, ,,,,,,,, ,,,,,,, ,,,,,,, ,,,,,,,,,
+,,,,, , ,,,,, ,,,,,,,,,,,,,, ,, ,,,,,,,,
+,,,,,,,,, ,,,,, ,,,,,,,,, ,,,,,,,, ,,,,, ,,
+,,,,,,,, ,,,,,,,, ,,,,,,,,,, ,,,,,, ,,,,,,, ,,,,,
+,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,,,,,,,,,, ,,, ,,,,,,,,,,
+,,,,,,,,, ,, ,,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,, ,,,
+,, ,,,,,,, ,,,,, ,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,,
+,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,, ,, ,,,,,,,,,
+,,,,,,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,,, ,,,,,, ,,,,,
+,,,,,, ,,, ,,,,,,, ,,, ,,,,,,,,, ,,,,,,,,
+,,,,,, ,,,,,, ,,,,,, ,,,,,,, ,,,,, ,,
+,,,,, ,,,,,,,, , ,,,,,,,, ,,,,,,,, ,,,,,
+,,,,, ,,,,,,, ,, ,,,,,,,,,, ,,,,,,,, ,,,,,,
+,,,,,, ,,,,,,, ,,,,,,,, ,,,,,,,,,,
+@@task
+Write a program that does nothing but halt straight away: one burst that becomes ☠ (instruction 7) at step 0, with acc 0.
+@@code
+^\s*(,{7}|,{17}|,{27})\s*$ ;; You need exactly one burst, and (commas + 0 + 0) mod 10 has to be 7.
+@@sol
+,,,,,,,
+
+@@lesson The shifting rule
+After every instruction, `step` goes up by 1. So the **same burst** means something different each time! Here's how this program works out: step 0, acc 0, 10 commas: (10+0+0) mod 10 = 0 → ⬆, so acc becomes 1. Step 1, acc 1, 10 commas: (10+1+1) mod 10 = 2 → ✖, so acc becomes 2. Step 2, acc 2, 3 commas: (3+2+2) mod 10 = 7 → ☠. Two bursts with the same 10 commas did two different things.
+@@ex
+,,,,,,,,,, ,,,,,,,,,, ,,,
+@@task
+Write a program that does ⬆ (add 1) once and then ☠ halts. Work out the second burst: at step 1, acc will be 1.
+@@code
+^\s*(,{10}|,{20})\s+(,{5}|,{15}|,{25})\s*$ ;; First burst: (commas + 0 + 0) mod 10 = 0, so use 10. Second burst: (commas + 1 + 1) mod 10 = 7.
+@@sol
+,,,,,,,,,, ,,,,,
+
+@@lesson Read and print
+👁 (instruction 9) reads one character from the Input into acc, as its character code (`Q` is 81). 🔥 (instruction 3) prints acc as a character. Watch out: acc is now 81, so the next burst has to account for it. And if the maths says **4** commas: that's forbidden. Use **14** instead, which is the same mod 10.
+@@ex
+,,,,,,,,, , ,,,,,,,
+@@stdin
+Q
+@@task
+The Input is `Z` (character code 90). Read it, print it, then halt. You'll need to work out acc after printing: 🔥 changes acc (the next lesson explains how), and after printing 90, acc becomes 121.
+@@stdin
+Z
+@@sol
+,,,,,,,,, ,, ,,,,,,,,,,,,,,
+
+@@lesson Building numbers
+To print a letter you need its character code in acc. `A` is 65. Only ⬆ (add 1) and ✖ (double) can build it: 0 → 1 → 2 → 4 → 8 → 16 → 32 → 64 → 65. That's 8 instructions, then 🔥 and ☠: 10 bursts, each one worked out from the current step and acc. Here's a program that prints `!` (33 = 32 + 1).
+@@ex
+,,,,,,,,,, ,,,,,,,, ,,,,,,,, ,,,,, ,,,,,,,,,, ,
+,, ,,, ,,,,,
+@@task
+Print `A` (65). Plan it: ⬆, ✖ ×6, ⬆, 🔥, ☠. Write down step and acc for every burst before you count commas.
+@@sol
+,,,,,,,,,, ,,,,,,,, ,,,,,,,, ,,, ,,, ,,,,,,,
+,, , ,,,,,,,
+
+@@lesson The curse
+🔥 doesn't just print. Afterwards, acc is cursed: **acc = (acc × 7 + 3) mod 256**. So after printing `A` (65), acc becomes 202, and to print the next letter you have to get there from 202. ⬆ past 255 wraps back to 0, and ✖ also wraps (200 × 2 = 400 → 144).
+@@ex
+,,,,,,,,,, ,,,,,,,, ,,,,,,,, ,,, ,,, ,,,,,,,
+,, , ,,,,,,,, ,, ,,,,,,,,,, ,,,,,,,,,,
+,,,,, ,,,,,
+@@task
+Print `AA`. After the first `A`, acc is 202. Getting from 202 back to 65 is your problem.
+@@sol
+,,,,,,,,,, ,,,,,,,, ,,,,,,,, ,,, ,,, ,,,,,,,
+,, , ,,,,,,,, ,, ,, ,,,,,
+,,,,,, ,,
+
+@@unit Deeper
+@@review
+What does ⬇ do when acc is 0?
+* It wraps around to 255
+- Nothing, acc stays 0
+- The program crashes
+
+What is 65 xor 85?
+* 20
+- 150
+- 85
+
+How can → and ↔ help you?
+* Move to an empty cell and swap, and acc becomes 0 again
+- They print two letters at once
+- They undo the curse
+
+@@lesson Going down
+⬇ (instruction 1) takes 1 away. Below 0, acc wraps around to 255. Sometimes going down is shorter: `O` is 79, which is 80 − 1, and 80 is 5 × 16.
+@@ex
+,,,,,,,,,, ,,,,,, ,,,,,, , ,,,,,,, ,,,,,,,,,
+,,,,,,,
+@@task
+Print `OK`.
+@@sol
+,,,,,,,,,, ,,,,,, ,,,,,, , ,,,,,,, ,,,,,,,,,
+,,,,,,,,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,,,, ,,,,,,,, ,,,,,,,
+,,,,,,,,,
+
+@@lesson Xor 85
+⊕ (instruction 8) does **acc xor 85**. Xor flips the bits of acc wherever 85 (`01010101` in binary) has a 1. From 0, one ⊕ gives 85, which is `U`. Doing ⊕ twice puts acc back where it was.
+@@ex
+,,,,,,,, ,,,,,,, ,,, ,,,,, ,,,,,,,
+@@task
+Print `U` using only three bursts: ⊕, 🔥, ☠.
+@@code
+^\s*,+\s+,+\s+,+\s*$ ;; Use exactly three bursts.
+@@sol
+,,,,,,,, ,,,,,,, ,,,,,,,,,
+
+@@lesson Fresh memory
+There are 7 memory cells, all starting at 0. ↔ (instruction 4) swaps acc with the current cell, and → (instruction 5) moves to the next cell. Here's a trick: after 🔥 curses acc, do → then ↔, and acc becomes a clean 0 again (the cursed number gets stored away).
+@@ex
+,,,,,,,, ,,,,,,, ,,,,,,, ,,,,, ,,,,,,,,,,,,,, , ,,, ,
+@@task
+Print `UU` by printing `U`, then using → and ↔ to get a clean 0, then building `U` again with ⊕. Seven bursts: ⊕ 🔥 → ↔ ⊕ 🔥 ☠.
+@@code
+^\s*(,+\s+){6},+\s*$ ;; Use exactly seven bursts: ⊕ 🔥 → ↔ ⊕ 🔥 ☠
+@@sol
+,,,,,,,, ,,,,,,, ,,,,,,, ,,,,, ,,,,,,,,,,,,,, ,,, ,,,,,
+
+@@lesson Burnt output
+Forget the ☠ at the end and you get **nothing**: every character you printed burns. At least the error shows the last steps, so you can see where your plan went wrong. Run this example to see it burn, then look at the trace.
+@@ex
+,,,,,,,, ,,,,,,,
+@@task
+Print `Hi` (`H` is 72, `i` is 105). And don't forget ☠.
+@@sol
+,,,,,,,,,, ,,,,,, ,,,,, ,,,,, ,,,,,, ,,,
+,,,,, ,,,,,,,,,, ,,,,,,,,, ,,,,,,,,,, ,, ,
+,,,,,,,,,,,,,, ,,,,, ,,,,,,,
+
+@@lesson Reading more
+👁 reads the next character of the Input each time. When the Input runs out, 👁 gives 0. Every character's code changes acc, so you have to know the Input before you can write the program. In Inferno you can only echo the Input you planned for!
+@@ex
+,,,,,,,,, , ,,,,, ,,, ,,,
+@@stdin
+ok
+@@task
+The Input is `Go`. Read and print both characters, then halt.
+@@stdin
+Go
+@@sol
+,,,,,,,,, , ,,, ,,,,,,,,, ,
+
+@@unit The Ninth Circle
+@@review
+What does ↩ do?
+* Jumps back to the first burst if acc isn't 0, but step keeps counting
+- Jumps back and resets step to 0
+- Ends the program
+
+Why do loops in Inferno go wild?
+* step is different the second time, so every burst means something new
+- Loops aren't allowed
+- The commas get deleted
+
+Is there an easy way to write Inferno?
+* No. Plan every burst on paper.
+- Yes, just type random commas
+- Yes, write it in Python first
+
+@@lesson Jumping back
+↩ (instruction 6) jumps back to the **first burst** if acc isn't 0. But step keeps counting, so the second time round every burst means something different. This 6-burst program loops 16 times, prints `TNTNTNTNTNTNTNTN`, and somehow halts. Nobody planned that: a computer found it by trying millions of random programs.
+@@ex
+,, ,,,,,,,,,,,,,, ,,,,,, ,,,,,,,, ,,, ,,,,,
+@@task
+Print `UUUUUUUU` (8 U's). You can use ↩ if you're brave, or plan all of it in a straight line.
+@@sol
+,,,,,,,, ,,,,,,, ,,, ,,,,, , ,,,
+,,,,,,,,, , ,,,,,,, ,,,,,,,,, ,,,,, ,,,,,,,
+,,, ,,,,, , ,,, ,,,,,
+
+@@lesson Ouch
+Time for a whole word. Plan the shortest route from each cursed acc to the next letter, using ⬆ ⬇ ✖ and ⊕. Shorter routes mean fewer bursts to count.
+@@ex
+,,,,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,, ,, ,,,,,,,,,,,,,, ,,,,,
+,, ,, ,,,,,,,,,,,,,, ,,,,,,,,,, ,,,,,,, ,,,,,,,
+,, ,,,,,,,, ,,,,,,,,,, ,,,,,,,,,,,,,,
+@@task
+Print `OUCH`.
+@@sol
+,,,,,,,,,, ,,,,,, ,,,,,, , ,,,,,,, ,,,,,,,,,
+, ,, ,,,,,,, ,,,,,,,,, ,, ,,,,,,
+,, ,,,,,,,, ,,,,,, ,,,,,,,, ,,,,,,,,,, ,,,,,
+, , ,, ,,,,,,,, ,,,,,,,,, ,,,
+
+@@lesson Lowercase hell
+Lowercase letters have bigger codes: `a` is 97 and `z` is 122. ⊕ can be a shortcut: `f` is 102, and 102 xor 85 is 51.
+@@ex
+,,,,,,,, ,,,,,,,,,,,,,, ,,,,,,,,,,,,,, ,,,,, ,,,,, ,,,,,,,
+,,,,,, ,, ,,, ,,, ,,,,,,,, ,,,,,,,,
+,,,,,,,,,, ,,,,,, ,,, ,, ,,, ,,,,,,,,,
+,,,,,,,,, ,
+@@task
+Print `fire`.
+@@sol
+,,,,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,, ,,,,,,,,,, ,,,,,,,, ,,,,,,,,
+,,,,,, ,,,,,, ,,, ,,,,,,,, ,,,,,,,, ,,,,,,,,,
+,,,,,,,,,,,,,, ,,,,, ,,,,,,,, ,, ,,,,,,,,,, ,,,,,,,,,,
+, ,,,,,,,,,, ,, ,,,,,, ,,,,,, ,,,,,,,
+,,,,,,,, ,,,,,,,,,,,,,,
+
+@@lesson The Ninth Circle
+The final boss. If you finish this, you have officially written the world's hardest language by hand.
+@@ex
+,,,,,,,,,, ,,,,,, ,,,,, ,,,,, ,,,,,, ,,,
+,,,,, ,,, ,,,,,,,,,,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,
+, ,,,,,, ,,,,,,,, ,,,,,,, ,,,,,,, ,,,,,,,,,
+,,,,, , ,,,,, ,,,,,,,,,,,,,, ,, ,,,,,,,,
+,,,,,,,,, ,,,,, ,,,,,,,,, ,,,,,,,, ,,,,, ,,
+,,,,,,,, ,,,,,,,, ,,,,,,,,,, ,,,,,, ,,,,,,, ,,,,,
+,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,,,,,,,,,, ,,, ,,,,,,,,,,
+,,,,,,,,, ,, ,,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,, ,,,
+,, ,,,,,,, ,,,,, ,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,,
+,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,, ,, ,,,,,,,,,
+,,,,,,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,,, ,,,,,, ,,,,,
+,,,,,, ,,, ,,,,,,, ,,, ,,,,,,,,, ,,,,,,,,
+,,,,,, ,,,,,, ,,,,,, ,,,,,,, ,,,,, ,,
+,,,,, ,,,,,,,, , ,,,,,,,, ,,,,,,,, ,,,,,
+,,,,, ,,,,,,, ,, ,,,,,,,,,, ,,,,,,,, ,,,,,,
+,,,,,, ,,,,,,, ,,,,,,,, ,,,,,,,,,,
+@@task
+Print `INFERNO`.
+@@sol
+,,,,,,,,,, ,,,,,, ,,,,, ,,,,, ,,,,,, ,,,
+,, ,,, , ,,,,,,,, ,,,,,,,, ,,
+,,, ,, ,,,,,,,,,, ,,,,,,,,,, , ,,,,,,
+,,,,, ,,,,, ,,,,,,,,,, ,,,,,, ,,,,,,,,,,,,,, ,,,,,,,,,
+,,,,,,,,,, ,,,,,, ,,,,,,, ,,, ,,,,,, ,
+, ,,,,,,,,,, , ,,,,,,,,, ,,,,,,, ,,,,,,,,
+,,,,,,,,, ,,,,,, ,,,,,,,,,,,,,, ,,,,,,,,,,,,,, ,, ,,,
+,

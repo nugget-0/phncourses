@@ -324,6 +324,7 @@
     case 'solidity': await load('solidity.js'); return G.SolidityLang.run(code, stdin);
     case 'verilog': await load('hdl.js'); return G.HDL.verilog(code, stdin);
     case 'vhdl': await load('hdl.js'); return G.HDL.vhdl(code, stdin);
+    case 'inferno': await load('inferno.js'); return G.Inferno.run(code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);
     case 'prolog': await load('prolog.js'); return G.Prolog.run(code, stdin);
