@@ -991,6 +991,18 @@ function symbar(box, ed, lang) {
     });
     box.append(b);
   });
+  // A switch to hide the quick keys (remembered on this device).
+  const old = box.nextElementSibling;
+  if (old && old.classList.contains('symtog')) old.remove();
+  const tog = document.createElement('button');
+  tog.className = 'symtog';
+  tog.tabIndex = -1;
+  tog.style.cssText = 'display:block;margin:2px 0 8px auto;padding:3px 10px;font-size:12px;border-radius:8px;opacity:.75;background:transparent;border:1px solid rgba(127,127,127,.35);color:inherit';
+  const apply = () => { box.style.display = P.hideKeys ? 'none' : ''; tog.textContent = P.hideKeys ? '⌨️ Show quick keys' : '⌨️ Hide quick keys'; };
+  tog.addEventListener('mousedown', e => e.preventDefault());
+  tog.onclick = () => { P.hideKeys = !P.hideKeys; save(); apply(); };
+  box.insertAdjacentElement('afterend', tog);
+  apply();
 }
 
 /* ---------- Running code (worker with in-page fallback) ---------- */
