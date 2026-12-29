@@ -61,6 +61,8 @@ perl
 pwsh
 groovy
 vb
+scala
+objc
 whitespace
 esp32
 puzzles

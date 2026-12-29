@@ -1,0 +1,637 @@
+@@course
+id: objc
+name: Objective-C
+lang: objc
+icon: 🍏
+color: #438EFF
+blurb: The language Apple used for iPhone and Mac apps before Swift.
+about: **Objective-C** (1984) is C with objects added, in a style borrowed from Smalltalk. Apple used it to build macOS and the first iPhone apps, and lots of Apple code still uses it. You call a method by sending a **message** in square brackets: `[dog bark]`. Objects like strings and arrays start with `@`: `@"text"`, `@[1, 2]`. Your program starts in `main`. (Real `NSLog` also prints the date and time before each line — this app leaves that out so your output is easy to read.) Comments start with `//`.
+
+@@unit Basics
+@@review
+How do you write an Objective-C string?
+* @"Hello"
+- "Hello" only
+- 'Hello'
+
+What does %@ do in NSLog?
+* Prints an object, like an NSString
+- Prints a number
+- Prints an @ sign
+
+How do you send the message length to the string s?
+* [s length]
+- s->length()
+- length(s)
+
+@@lesson Hello, Objective-C
+`NSLog` prints a line. Your code goes inside `main`, inside `@autoreleasepool { }` (which tidies up memory).
+@@ex
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSLog(@"Hello, World!");
+        NSLog(@"Objective-C is from 1984");
+    }
+    return 0;
+}
+@@task
+Print `I am learning Objective-C` and then `Apple used it for iPhones`.
+@@sol
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSLog(@"I am learning Objective-C");
+        NSLog(@"Apple used it for iPhones");
+    }
+    return 0;
+}
+
+@@lesson Variables
+Numbers use C types like `int` and `double`. Text is an `NSString *` (the `*` means it's an object). In `NSLog`, `%d` prints an int, `%f` a double and `%@` an object.
+@@ex
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSString *name = @"Ava";
+        int age = 12;
+        double height = 1.52;
+        NSLog(@"%@ is %d years old", name, age);
+        NSLog(@"Height: %.2f m", height);
+    }
+    return 0;
+}
+@@task
+Make `NSString *game = @"Chess"` and `int players = 2`, then print `Chess needs 2 players`.
+@@sol
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSString *game = @"Chess";
+        int players = 2;
+        NSLog(@"%@ needs %d players", game, players);
+    }
+    return 0;
+}
+
+@@lesson Maths
+Maths works like C: an `int` divided by an `int` gives a whole number (`7 / 2` is `3`). Use a `double` to get decimals. `%` is the remainder.
+@@ex
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        int a = 7, b = 2;
+        NSLog(@"%d", a / b);
+        NSLog(@"%d", a % b);
+        double c = 7.0 / 2;
+        NSLog(@"%.1f", c);
+        NSLog(@"%.0f", pow(2, 10));
+    }
+    return 0;
+}
+@@task
+With `int total = 17` and `int friends = 5`, print how many sweets each friend gets (whole number), then how many are left over.
+@@sol
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        int total = 17;
+        int friends = 5;
+        NSLog(@"%d", total / friends);
+        NSLog(@"%d", total % friends);
+    }
+    return 0;
+}
+
+@@lesson Reading input
+`scanf("%d", &n)` reads a number into `n`. The `&` means "put it in this variable".
+@@ex
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        int n;
+        scanf("%d", &n);
+        NSLog(@"Double %d is %d", n, n * 2);
+    }
+    return 0;
+}
+@@stdin
+21
+@@task
+Read a number and print its square, like `Square: 49`.
+@@stdin
+7
+@@sol
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        int n;
+        scanf("%d", &n);
+        NSLog(@"Square: %d", n * n);
+    }
+    return 0;
+}
+
+@@lesson if, else and BOOL
+`if` works like C. Objective-C has its own `BOOL` type with `YES` and `NO`.
+@@ex
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        int temp = 28;
+        BOOL sunny = YES;
+        if (temp > 30) {
+            NSLog(@"Hot");
+        } else if (temp >= 20) {
+            NSLog(@"Warm");
+        } else {
+            NSLog(@"Cold");
+        }
+        if (sunny && temp > 20) NSLog(@"Beach day!");
+    }
+    return 0;
+}
+@@task
+Read a number. Print `even` if it's even, otherwise `odd`.
+@@stdin
+12
+@@sol
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        int n;
+        scanf("%d", &n);
+        if (n % 2 == 0) {
+            NSLog(@"even");
+        } else {
+            NSLog(@"odd");
+        }
+    }
+    return 0;
+}
+
+@@unit Strings, arrays and dictionaries
+@@review
+How do you make an array literal?
+* @[@"a", @"b"]
+- ["a", "b"]
+- {"a", "b"}
+
+Which array can you add things to?
+* NSMutableArray
+- NSArray
+- NSString
+
+How do you put the number 5 in an array?
+* @5 (an NSNumber)
+- 5
+- #5
+
+@@lesson Strings
+`NSString` objects answer messages: `[s length]`, `[s uppercaseString]`, `[s stringByAppendingString:@"!"]`. You can also use dot syntax: `s.length`. `stringWithFormat:` builds a string like NSLog does.
+@@ex
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSString *s = @"Hello";
+        NSLog(@"%lu", (unsigned long)[s length]);
+        NSLog(@"%@", [s uppercaseString]);
+        NSString *t = [s stringByAppendingString:@", world!"];
+        NSLog(@"%@", t);
+        NSString *msg = [NSString stringWithFormat:@"%@ has %lu letters", s, (unsigned long)s.length];
+        NSLog(@"%@", msg);
+        if ([s isEqualToString:@"Hello"]) NSLog(@"Same!");
+    }
+    return 0;
+}
+@@task
+Make `NSString *word = @"banana"`, then print it in capitals and print `banana has 6 letters` using `stringWithFormat:`.
+@@sol
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSString *word = @"banana";
+        NSLog(@"%@", [word uppercaseString]);
+        NSString *msg = [NSString stringWithFormat:@"%@ has %lu letters", word, (unsigned long)[word length]];
+        NSLog(@"%@", msg);
+    }
+    return 0;
+}
+
+@@lesson Loops
+`for` and `while` loops work just like in C.
+@@ex
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        for (int i = 1; i <= 3; i++) {
+            NSLog(@"Round %d", i);
+        }
+        int n = 1;
+        while (n < 100) {
+            n *= 2;
+        }
+        NSLog(@"%d", n);
+    }
+    return 0;
+}
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 5 = 35`.
+@@sol
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        for (int i = 1; i <= 5; i++) {
+            NSLog(@"7 x %d = %d", i, 7 * i);
+        }
+    }
+    return 0;
+}
+
+@@lesson Arrays
+`@[ ]` makes an `NSArray`. Arrays hold **objects**, so numbers go in as `@5`. Get items with `arr[0]`, count them with `arr.count`, and loop with `for (NSString *x in arr)`.
+@@ex
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSArray *fruits = @[@"apple", @"banana", @"cherry"];
+        NSLog(@"%@", fruits[0]);
+        NSLog(@"%lu fruits", (unsigned long)fruits.count);
+        for (NSString *f in fruits) {
+            NSLog(@"I like %@", f);
+        }
+        NSLog(@"%@", [fruits componentsJoinedByString:@", "]);
+    }
+    return 0;
+}
+@@task
+Make an array `@[@"red", @"green", @"blue"]` and print each colour with its number, like `1: red`.
+@@sol
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSArray *colors = @[@"red", @"green", @"blue"];
+        for (int i = 0; i < colors.count; i++) {
+            NSLog(@"%d: %@", i + 1, colors[i]);
+        }
+    }
+    return 0;
+}
+
+@@lesson Mutable arrays and dictionaries
+`NSArray` can't change, but `NSMutableArray` can: `[list addObject:x]`. An `NSDictionary` stores **key: value** pairs: `@{@"Ava": @12}`. Read one with `dict[@"Ava"]`.
+@@ex
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSMutableArray *pets = [NSMutableArray array];
+        [pets addObject:@"cat"];
+        [pets addObject:@"dog"];
+        NSLog(@"%lu pets", (unsigned long)pets.count);
+
+        NSMutableDictionary *ages = [@{@"Ava": @12} mutableCopy];
+        ages[@"Kai"] = @11;
+        NSLog(@"Kai is %@", ages[@"Kai"]);
+        int total = [ages[@"Ava"] intValue] + [ages[@"Kai"] intValue];
+        NSLog(@"Total: %d", total);
+    }
+    return 0;
+}
+@@task
+Make an `NSMutableArray`, add the numbers `@4`, `@9` and `@2`, then add them up with a loop (use `intValue`) and print `Total: 15`.
+@@sol
+#import <Foundation/Foundation.h>
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSMutableArray *nums = [NSMutableArray array];
+        [nums addObject:@4];
+        [nums addObject:@9];
+        [nums addObject:@2];
+        int total = 0;
+        for (NSNumber *n in nums) {
+            total += [n intValue];
+        }
+        NSLog(@"Total: %d", total);
+    }
+    return 0;
+}
+
+@@unit Functions and classes
+@@review
+What does @interface do?
+* Says what a class has (its properties and methods)
+- Runs the class
+- Makes a window
+
+How do you make a new object of class Dog?
+* [[Dog alloc] init]
+- new Dog()
+- Dog.create()
+
+What does - (void)bark; mean?
+* An instance method called bark that returns nothing
+- A minus sign
+- A class method
+
+@@lesson Functions
+C functions still work in Objective-C. Write them **above** `main`.
+@@ex
+#import <Foundation/Foundation.h>
+
+int square(int n) {
+    return n * n;
+}
+
+NSString *greet(NSString *name) {
+    return [NSString stringWithFormat:@"Hello, %@!", name];
+}
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSLog(@"%d", square(5));
+        NSLog(@"%@", greet(@"Ava"));
+    }
+    return 0;
+}
+@@task
+Write `BOOL isEven(int n)` that returns `n % 2 == 0`, then print `isEven(4)` and `isEven(7)` with `%d`.
+@@sol
+#import <Foundation/Foundation.h>
+
+BOOL isEven(int n) {
+    return n % 2 == 0;
+}
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        NSLog(@"%d", isEven(4));
+        NSLog(@"%d", isEven(7));
+    }
+    return 0;
+}
+@@code
+isEven\s*\(\s*int ;; Write a function isEven(int n).
+
+@@lesson Classes
+A class has two parts: `@interface` says what it has, and `@implementation` holds the code. `@property` makes a value with a getter and setter for you. Make an object with `[[Dog alloc] init]` and send it messages.
+@@ex
+#import <Foundation/Foundation.h>
+
+@interface Dog : NSObject
+@property NSString *name;
+- (void)bark;
+@end
+
+@implementation Dog
+- (void)bark {
+    NSLog(@"%@ says Woof!", self.name);
+}
+@end
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        Dog *d = [[Dog alloc] init];
+        d.name = @"Rex";
+        [d bark];
+    }
+    return 0;
+}
+@@task
+Make a class `Cat` with a `name` property and a method `- (void)meow` that prints `<name> says Meow`. Create a cat called `Tom` and make it meow.
+@@sol
+#import <Foundation/Foundation.h>
+
+@interface Cat : NSObject
+@property NSString *name;
+- (void)meow;
+@end
+
+@implementation Cat
+- (void)meow {
+    NSLog(@"%@ says Meow", self.name);
+}
+@end
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        Cat *c = [[Cat alloc] init];
+        c.name = @"Tom";
+        [c meow];
+    }
+    return 0;
+}
+@@code
+@interface\s+Cat ;; Make a class called Cat.
+
+@@lesson Methods with inputs
+Method names are split into parts, with an input after each colon: `- (int)addA:(int)a toB:(int)b` is called like `[calc addA:2 toB:3]`. A method that returns something says the type in brackets first.
+@@ex
+#import <Foundation/Foundation.h>
+
+@interface Calculator : NSObject
+- (int)addA:(int)a toB:(int)b;
+- (double)half:(double)x;
+@end
+
+@implementation Calculator
+- (int)addA:(int)a toB:(int)b {
+    return a + b;
+}
+- (double)half:(double)x {
+    return x / 2;
+}
+@end
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        Calculator *calc = [[Calculator alloc] init];
+        NSLog(@"%d", [calc addA:2 toB:3]);
+        NSLog(@"%.1f", [calc half:7]);
+    }
+    return 0;
+}
+@@task
+Make a class `Greeter` with a method `- (NSString *)greet:(NSString *)name` that returns `Hi, <name>!`. Print `[g greet:@"Ava"]`.
+@@sol
+#import <Foundation/Foundation.h>
+
+@interface Greeter : NSObject
+- (NSString *)greet:(NSString *)name;
+@end
+
+@implementation Greeter
+- (NSString *)greet:(NSString *)name {
+    return [NSString stringWithFormat:@"Hi, %@!", name];
+}
+@end
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        Greeter *g = [[Greeter alloc] init];
+        NSLog(@"%@", [g greet:@"Ava"]);
+    }
+    return 0;
+}
+
+@@lesson Your own init
+An `init` method sets up a new object. It always calls `[super init]` first, then fills in the values, then returns `self`. Inside a class you can use `_name` to reach a property's value directly.
+@@ex
+#import <Foundation/Foundation.h>
+
+@interface Pet : NSObject
+@property NSString *name;
+@property int age;
+- (instancetype)initWithName:(NSString *)name age:(int)age;
+- (NSString *)describe;
+@end
+
+@implementation Pet
+- (instancetype)initWithName:(NSString *)name age:(int)age {
+    self = [super init];
+    if (self) {
+        _name = name;
+        _age = age;
+    }
+    return self;
+}
+- (NSString *)describe {
+    return [NSString stringWithFormat:@"%@ is %d", _name, _age];
+}
+@end
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        Pet *p = [[Pet alloc] initWithName:@"Biscuit" age:3];
+        NSLog(@"%@", [p describe]);
+        p.age = 4;
+        NSLog(@"%@", [p describe]);
+    }
+    return 0;
+}
+@@task
+Make a class `Point` with `int` properties `x` and `y`, and `- (instancetype)initWithX:(int)x y:(int)y`. Make a point at 3, 4 and print `x + y`.
+@@sol
+#import <Foundation/Foundation.h>
+
+@interface Point : NSObject
+@property int x;
+@property int y;
+- (instancetype)initWithX:(int)x y:(int)y;
+@end
+
+@implementation Point
+- (instancetype)initWithX:(int)x y:(int)y {
+    self = [super init];
+    if (self) {
+        _x = x;
+        _y = y;
+    }
+    return self;
+}
+@end
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        Point *p = [[Point alloc] initWithX:3 y:4];
+        NSLog(@"%d", p.x + p.y);
+    }
+    return 0;
+}
+@@code
+initWithX ;; Write an initWithX:y: method.
+
+@@lesson Inheritance
+`@interface Dog : Animal` means a Dog **is an** Animal: it gets all of Animal's properties and methods, and can replace (override) some of them. `[super ...]` calls the parent's version.
+@@ex
+#import <Foundation/Foundation.h>
+
+@interface Animal : NSObject
+@property NSString *name;
+- (NSString *)sound;
+- (void)speak;
+@end
+
+@implementation Animal
+- (NSString *)sound {
+    return @"...";
+}
+- (void)speak {
+    NSLog(@"%@ says %@", self.name, [self sound]);
+}
+@end
+
+@interface Dog : Animal
+@end
+
+@implementation Dog
+- (NSString *)sound {
+    return @"Woof";
+}
+@end
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        Animal *a = [[Animal alloc] init];
+        a.name = @"Thing";
+        [a speak];
+        Dog *d = [[Dog alloc] init];
+        d.name = @"Rex";
+        [d speak];
+    }
+    return 0;
+}
+@@task
+Using the same `Animal` class, add a `Cow` subclass whose `sound` is `Moo`. Make a cow called `Daisy` and call `speak`.
+@@sol
+#import <Foundation/Foundation.h>
+
+@interface Animal : NSObject
+@property NSString *name;
+- (NSString *)sound;
+- (void)speak;
+@end
+
+@implementation Animal
+- (NSString *)sound {
+    return @"...";
+}
+- (void)speak {
+    NSLog(@"%@ says %@", self.name, [self sound]);
+}
+@end
+
+@interface Cow : Animal
+@end
+
+@implementation Cow
+- (NSString *)sound {
+    return @"Moo";
+}
+@end
+
+int main(int argc, const char * argv[]) {
+    @autoreleasepool {
+        Cow *c = [[Cow alloc] init];
+        c.name = @"Daisy";
+        [c speak];
+    }
+    return 0;
+}

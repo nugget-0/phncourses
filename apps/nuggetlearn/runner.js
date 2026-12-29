@@ -318,6 +318,8 @@
     case 'pwsh': await load('pwsh.js'); return G.PwshLang.run(code, stdin);
     case 'groovy': await load('groovy.js'); return G.GroovyLang.run(code, stdin);
     case 'vb': await load('vb.js'); return G.VBLang.run(code, stdin);
+    case 'scala': await load('scala.js'); return G.ScalaLang.run(code, stdin);
+    case 'objc': await load('objc.js'); return G.ObjCLang.run(code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);
     case 'prolog': await load('prolog.js'); return G.Prolog.run(code, stdin);

@@ -7,6 +7,8 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+objc.js
+scala.js
 vb.js
 groovy.js
 pwsh.js
@@ -101,3 +103,5 @@ lessons/perl.txt
 lessons/pwsh.txt
 lessons/groovy.txt
 lessons/vb.txt
+lessons/scala.txt
+lessons/objc.txt

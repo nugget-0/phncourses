@@ -1,0 +1,411 @@
+@@course
+id: scala
+name: Scala
+lang: scala
+icon: 🔺
+color: #DC322F
+blurb: Functional + object-oriented power on the Java Virtual Machine.
+about: **Scala** (2004) mixes two styles of programming: **objects** (like Java) and **functions** (like Haskell). It's used for big data (Apache Spark), at companies like Twitter/X and LinkedIn, and it's famous for short, powerful code: `List(1, 2, 3).map(_ * 2)`. Use `val` for values that never change and `var` for ones that do. Your program starts in `@main def`. Comments start with `//`.
+
+@@unit Basics
+@@review
+What's the difference between val and var?
+* val can't be changed later, var can
+- var can't be changed later, val can
+- They are the same
+
+How do you put a value inside a string?
+* s"Hi $name"
+- "Hi $name"
+- "Hi " + {name}
+
+What does 7 / 2 give in Scala?
+* 3 (whole numbers stay whole)
+- 3.5
+- An error
+
+@@lesson Hello, Scala
+`println` prints a line. Your code goes inside `@main def run(): Unit = { }` — that's where the program starts.
+@@ex
+@main def run(): Unit = {
+  println("Hello, world!")
+  println("Scala is fun")
+}
+@@task
+Print `I am learning Scala` and then `It runs on the JVM`.
+@@sol
+@main def run(): Unit = {
+  println("I am learning Scala")
+  println("It runs on the JVM")
+}
+
+@@lesson val and var
+`val` makes a value that can **never** change. `var` makes a variable you can change. Put `s` before a string to fill in `$name` or `${any + code}`.
+@@ex
+@main def run(): Unit = {
+  val name = "Ava"
+  var age = 12
+  println(s"$name is $age")
+  age = age + 1
+  println(s"Next year: $age")
+  println(s"In 5 years: ${age + 4}")
+}
+@@task
+Make `val game = "Chess"` and `var players = 1`. Change `players` to `2`, then print `Chess needs 2 players`.
+@@sol
+@main def run(): Unit = {
+  val game = "Chess"
+  var players = 1
+  players = 2
+  println(s"$game needs $players players")
+}
+
+@@lesson Numbers and types
+Whole numbers are `Int`, decimals are `Double`. Dividing two Ints gives an Int (`7 / 2` is `3`), so use `7.0 / 2` for decimals. You can write a type after a colon: `val x: Double = 5`.
+@@ex
+@main def run(): Unit = {
+  println(7 / 2)
+  println(7 % 2)
+  println(7.0 / 2)
+  val price: Double = 5
+  println(price)
+  println(math.sqrt(16))
+  println(math.max(3, 9))
+}
+@@task
+With `val total = 17` and `val friends = 5`, print how many sweets each friend gets (whole number), then how many are left over.
+@@sol
+@main def run(): Unit = {
+  val total = 17
+  val friends = 5
+  println(total / friends)
+  println(total % friends)
+}
+
+@@lesson Reading input
+`scala.io.StdIn.readLine()` reads a line of text. `.toInt` turns it into a number.
+@@ex
+import scala.io.StdIn.readLine
+
+@main def run(): Unit = {
+  val name = readLine()
+  val n = readLine().toInt
+  println(s"Hi $name, double $n is ${n * 2}")
+}
+@@stdin
+Kai
+21
+@@task
+Read a number and print its square, like `Square: 49`.
+@@stdin
+7
+@@sol
+import scala.io.StdIn.readLine
+
+@main def run(): Unit = {
+  val n = readLine().toInt
+  println(s"Square: ${n * n}")
+}
+
+@@lesson if is an expression
+In Scala, `if` **gives back a value**, so you can write `val size = if (n > 10) "big" else "small"`.
+@@ex
+@main def run(): Unit = {
+  val temp = 28
+  if (temp > 30) println("Hot")
+  else if (temp >= 20) println("Warm")
+  else println("Cold")
+
+  val feel = if (temp > 25) "sunny" else "cloudy"
+  println(feel)
+}
+@@task
+Read a number. Using `val result = if ... else ...`, print `even` or `odd`.
+@@stdin
+12
+@@sol
+import scala.io.StdIn.readLine
+
+@main def run(): Unit = {
+  val n = readLine().toInt
+  val result = if (n % 2 == 0) "even" else "odd"
+  println(result)
+}
+
+@@unit Functions and collections
+@@review
+How do you write a function that adds two Ints?
+* def add(a: Int, b: Int): Int = a + b
+- function add(a, b) { return a + b }
+- add = (a, b) -> a + b
+
+What does List(1, 2, 3).map(_ * 2) give?
+* List(2, 4, 6)
+- List(1, 2, 3, 2)
+- 12
+
+What does _ mean in _ * 2?
+* "the current item"
+- nothing
+- zero
+
+@@lesson Functions
+`def name(params): ReturnType = expression`. The last value is returned automatically — no `return` needed.
+@@ex
+def square(n: Int): Int = n * n
+
+def greet(name: String, greeting: String = "Hello"): String =
+  s"$greeting, $name!"
+
+@main def run(): Unit = {
+  println(square(5))
+  println(greet("Ava"))
+  println(greet("Kai", "Hi"))
+}
+@@task
+Write `def isEven(n: Int): Boolean`, then print `isEven(4)` and `isEven(7)`.
+@@sol
+def isEven(n: Int): Boolean = n % 2 == 0
+
+@main def run(): Unit = {
+  println(isEven(4))
+  println(isEven(7))
+}
+@@code
+def\s+isEven ;; Write a function called isEven.
+
+@@lesson Lists
+`List(1, 2, 3)` makes a list that can't change. To "add", you make a new list: `0 :: list` puts something at the front and `list :+ 4` at the end. Lists know `.head`, `.sum`, `.max`, `.reverse` and more.
+@@ex
+@main def run(): Unit = {
+  val nums = List(5, 3, 8)
+  println(nums)
+  println(nums.head)
+  println(nums.sum)
+  println(nums.max)
+  println(nums.sorted)
+  val more = (1 :: nums) :+ 10
+  println(more)
+}
+@@task
+Make a list of `4, 9, 2`, then a new list with `7` added at the end. Print the new list, its sum and its smallest number.
+@@sol
+@main def run(): Unit = {
+  val nums = List(4, 9, 2)
+  val bigger = nums :+ 7
+  println(bigger)
+  println(bigger.sum)
+  println(bigger.min)
+}
+
+@@lesson map, filter and _
+`map` changes every item, `filter` keeps the items where a test is true. `x => x * 2` is a little function, and `_ * 2` is the short way to write the same thing.
+@@ex
+@main def run(): Unit = {
+  val nums = List(1, 2, 3, 4, 5, 6)
+  println(nums.map(x => x * 10))
+  println(nums.filter(_ % 2 == 0))
+  println(nums.map(_ * 2).filter(_ > 5))
+  println(nums.mkString(", "))
+  println(nums.foldLeft(0)(_ + _))
+}
+@@task
+From `1 to 10`, keep the odd numbers and square them. Print the result with `mkString(" ")`.
+@@sol
+@main def run(): Unit = {
+  val result = (1 to 10).filter(_ % 2 == 1).map(n => n * n)
+  println(result.mkString(" "))
+}
+
+@@lesson for loops
+`for (i <- 1 to 5)` loops over a range. Add `yield` to build a new collection, and `if` to skip some items.
+@@ex
+@main def run(): Unit = {
+  for (i <- 1 to 3) {
+    println(s"Round $i")
+  }
+  val evens = for (i <- 1 to 10 if i % 2 == 0) yield i * i
+  println(evens.mkString(", "))
+}
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 5 = 35`.
+@@sol
+@main def run(): Unit = {
+  for (i <- 1 to 5) {
+    println(s"7 x $i = ${7 * i}")
+  }
+}
+
+@@lesson Maps
+A `Map` stores **key -> value** pairs. `m("key")` gets a value, and `m.getOrElse("key", 0)` is safe if it might be missing. Loop over it with `for ((k, v) <- m)`.
+@@ex
+@main def run(): Unit = {
+  val age = Map("Ava" -> 12, "Kai" -> 11)
+  println(age("Ava"))
+  println(age.getOrElse("Zoe", 0))
+  val more = age + ("Mia" -> 13)
+  for ((name, years) <- more) {
+    println(s"$name is $years")
+  }
+}
+@@task
+Make `val price = Map("apple" -> 3, "pear" -> 5)`, then print each fruit and price like `apple costs 3`.
+@@sol
+@main def run(): Unit = {
+  val price = Map("apple" -> 3, "pear" -> 5)
+  for ((fruit, cost) <- price) {
+    println(s"$fruit costs $cost")
+  }
+}
+
+@@unit Pattern matching and classes
+@@review
+What does match do?
+* Compares a value against patterns and runs the first one that fits
+- Finds a word in a string
+- Lights a fire
+
+What does case _ => mean?
+* "anything else"
+- "nothing"
+- "the first item"
+
+What do you get for free with a case class?
+* A nice toString, == that compares values, and no need for new
+- Nothing extra
+- Faster loops
+
+@@lesson match
+`x match { case ... => ... }` is like a super-powered switch. Cases can be values, several values with `|`, a test with `if`, or `_` for "anything else".
+@@ex
+def describe(n: Int): String = n match {
+  case 0 => "zero"
+  case 1 | 2 | 3 => "small"
+  case x if x < 0 => "negative"
+  case _ => "big"
+}
+
+@main def run(): Unit = {
+  List(0, 2, -5, 99).foreach(n => println(s"$n is ${describe(n)}"))
+}
+@@task
+Read a score and print `A` for 90 or more, `B` for 70 to 89, and `C` otherwise, using `match` with `if` guards.
+@@stdin
+75
+@@sol
+import scala.io.StdIn.readLine
+
+@main def run(): Unit = {
+  val score = readLine().toInt
+  val grade = score match {
+    case s if s >= 90 => "A"
+    case s if s >= 70 => "B"
+    case _ => "C"
+  }
+  println(grade)
+}
+
+@@lesson Case classes
+`case class Point(x: Int, y: Int)` makes a simple data class. You don't need `new`, it prints nicely, `==` compares the values, and `.copy` makes a changed copy.
+@@ex
+case class Point(x: Int, y: Int)
+
+@main def run(): Unit = {
+  val a = Point(1, 2)
+  val b = Point(1, 2)
+  println(a)
+  println(a == b)
+  println(a.x + a.y)
+  val c = a.copy(y = 10)
+  println(c)
+}
+@@task
+Make `case class Pet(name: String, age: Int)`, create `Pet("Rex", 3)`, print it, then print a copy with `age = 4`.
+@@sol
+case class Pet(name: String, age: Int)
+
+@main def run(): Unit = {
+  val p = Pet("Rex", 3)
+  println(p)
+  println(p.copy(age = 4))
+}
+@@code
+case\s+class\s+Pet ;; Make a case class called Pet.
+
+@@lesson Matching on classes
+You can match on case classes and pull out their parts. `Option` is Scala's safe way to say "maybe there's a value": `Some(x)` or `None`.
+@@ex
+case class Circle(r: Double)
+case class Square(side: Double)
+
+def area(shape: Any): Double = shape match {
+  case Circle(r) => 3.0 * r * r
+  case Square(s) => s * s
+  case _ => 0.0
+}
+
+@main def run(): Unit = {
+  println(area(Circle(2)))
+  println(area(Square(3)))
+  val found = List(3, 8, 12).find(_ > 5)
+  found match {
+    case Some(n) => println(s"Found $n")
+    case None => println("Nothing")
+  }
+}
+@@task
+Make `case class Dog(name: String)` and `case class Cat(name: String)`. Write `def sound(a: Any): String` that gives `"<name> says Woof"` for a Dog and `"<name> says Meow"` for a Cat. Print `sound(Dog("Rex"))` and `sound(Cat("Tom"))`.
+@@sol
+case class Dog(name: String)
+case class Cat(name: String)
+
+def sound(a: Any): String = a match {
+  case Dog(n) => s"$n says Woof"
+  case Cat(n) => s"$n says Meow"
+  case _ => "..."
+}
+
+@main def run(): Unit = {
+  println(sound(Dog("Rex")))
+  println(sound(Cat("Tom")))
+}
+
+@@lesson Classes and traits
+A `class` can have fields and methods. A `trait` is a set of methods that many classes can share — like a badge they all wear. `override` replaces a method.
+@@ex
+trait Animal {
+  def name: String
+  def sound: String
+  def speak(): String = s"$name says $sound"
+}
+
+class Dog(val name: String) extends Animal {
+  def sound = "Woof"
+}
+
+class Cat(val name: String) extends Animal {
+  def sound = "Meow"
+  override def speak(): String = s"$name ignores you"
+}
+
+@main def run(): Unit = {
+  val pets = List(new Dog("Rex"), new Cat("Tom"))
+  pets.foreach(p => println(p.speak()))
+}
+@@task
+Make `class Counter` with a `var count = 0` inside, and a method `def add(): Unit` that adds 1. Make a counter, call `add()` three times, then print `count`.
+@@sol
+class Counter {
+  var count = 0
+  def add(): Unit = {
+    count += 1
+  }
+}
+
+@main def run(): Unit = {
+  val c = new Counter
+  c.add()
+  c.add()
+  c.add()
+  println(c.count)
+}
