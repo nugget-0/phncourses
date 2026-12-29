@@ -7,6 +7,9 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+glsl.js
+latex.js
+logo.js
 tools.js
 elixir.js
 prolog.js
@@ -87,3 +90,6 @@ lessons/make.txt
 lessons/docker.txt
 lessons/toml.txt
 lessons/graphql.txt
+lessons/logo.txt
+lessons/latex.txt
+lessons/glsl.txt

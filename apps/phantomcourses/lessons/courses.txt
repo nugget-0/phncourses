@@ -54,6 +54,9 @@ make
 docker
 toml
 graphql
+logo
+latex
+glsl
 whitespace
 esp32
 puzzles

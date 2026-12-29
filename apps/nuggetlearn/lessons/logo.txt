@@ -1,0 +1,261 @@
+@@course
+id: logo
+name: Logo
+lang: logo
+icon: 🐢
+color: #2E7D32
+blurb: Drive a little turtle around and draw pictures with code.
+about: **Logo** (1967) was made for kids to learn programming. You give orders to a **turtle** that carries a pen: `fd 100` walks forward 100 steps and draws a line, `rt 90` turns right 90°. With `repeat` and your own procedures you can draw squares, stars, spirals and flowers. Press Run to see the drawing. The turtle starts in the middle, pointing up. Comments start with `;`.
+
+@@unit Moving the turtle
+@@review
+What does fd 50 do?
+* Moves the turtle forward 50 steps, drawing a line
+- Turns the turtle 50 degrees
+- Prints 50
+
+How far do you turn for a square's corner?
+* rt 90
+- rt 45
+- rt 360
+
+Which command lifts the pen so the turtle moves without drawing?
+* pu
+- pd
+- ht
+
+@@lesson Your first line
+`fd` (forward) moves the turtle and draws. `bk` (back) moves backwards. The turtle starts in the middle of the screen, facing **up**.
+@@ex
+fd 100
+@@task
+Draw one line 150 steps long, going up.
+@@sol
+fd 150
+
+@@lesson Turning
+`rt` (right) and `lt` (left) turn the turtle by a number of **degrees**. A full turn is 360, a quarter turn is 90.
+@@ex
+fd 100
+rt 90
+fd 100
+@@task
+Draw an upside-down L: go forward 100, turn right 90, then forward 60.
+@@sol
+fd 100
+rt 90
+fd 60
+
+@@lesson A square
+A square is 4 sides with a 90° turn after each one.
+@@ex
+; a little square
+fd 50 rt 90
+fd 50 rt 90
+fd 50 rt 90
+fd 50 rt 90
+@@task
+Draw a square with sides of 120.
+@@sol
+fd 120 rt 90
+fd 120 rt 90
+fd 120 rt 90
+fd 120 rt 90
+
+@@lesson Pen up, pen down
+`pu` (pen up) lets the turtle move **without** drawing, and `pd` (pen down) starts drawing again. Use it to make gaps.
+@@ex
+fd 40
+pu fd 20 pd
+fd 40
+@@task
+Draw a dashed line going up: 3 dashes of 30, with gaps of 20 between them.
+@@sol
+fd 30
+pu fd 20 pd
+fd 30
+pu fd 20 pd
+fd 30
+
+@@unit Repeat and colours
+@@review
+What does repeat 4 [fd 50 rt 90] draw?
+* A square
+- A line
+- A triangle
+
+What angle do you turn for a triangle?
+* 120
+- 60
+- 90
+
+How do you make the pen red?
+* setpc "red
+- color red
+- pen = red
+
+@@lesson repeat
+`repeat 4 [ ... ]` runs the commands in the [square brackets] 4 times. That makes a square in one line!
+@@ex
+repeat 4 [fd 80 rt 90]
+@@task
+Use `repeat` to draw a triangle with sides of 100. (Turn 120° each corner: 360 ÷ 3.)
+@@sol
+repeat 3 [fd 100 rt 120]
+@@code
+repeat ;; Use repeat for this one.
+
+@@lesson Any shape
+The turtle always turns **360° in total** to get back to where it started. So for a shape with N sides, turn `360 / N` each time. Logo can do the maths for you: `rt 360 / 6`.
+@@ex
+; a hexagon
+repeat 6 [fd 60 rt 360 / 6]
+@@task
+Draw a pentagon (5 sides) with sides of 80.
+@@sol
+repeat 5 [fd 80 rt 360 / 5]
+
+@@lesson Colours and pen size
+`setpc "red` changes the pen colour (note the one `"` before the word). `setpensize 5` makes lines thicker. Colours include red, orange, yellow, green, blue, purple, pink, black, white, brown, gray.
+@@ex
+setpensize 4
+setpc "blue
+repeat 4 [fd 80 rt 90]
+@@task
+Draw a **red** square with sides of 100 and pen size 3.
+@@sol
+setpensize 3
+setpc "red
+repeat 4 [fd 100 rt 90]
+
+@@lesson Circles and labels
+`circle 50` draws a circle with radius 50 around the turtle (the turtle doesn't move). `label [Hi]` writes text where the turtle is.
+@@ex
+circle 80
+pu fd 20 pd
+label [Hello!]
+@@task
+Draw two circles around the middle: radius `40` and radius `90`.
+@@sol
+circle 40
+circle 90
+
+@@lesson Stars and repcount
+A 5-pointed star turns 144° at each point. Inside a `repeat`, `repcount` tells you which round you're on (1, 2, 3...). That's great for spirals, where each line is a bit longer.
+@@ex
+repeat 20 [fd repcount * 5 rt 90]
+@@task
+Draw a star: repeat 5 times, forward 150, right 144.
+@@sol
+repeat 5 [fd 150 rt 144]
+
+@@unit Procedures and variables
+@@review
+How do you start a new procedure called square?
+* to square
+- function square
+- def square
+
+How does a procedure end?
+* end
+- }
+- stop
+
+How do you get the value of an input called size?
+* :size
+- size
+- $size
+
+@@lesson Your own commands
+`to name ... end` teaches the turtle a new word. After that, you can use it like any other command.
+@@ex
+to square
+  repeat 4 [fd 60 rt 90]
+end
+
+square
+rt 45
+square
+@@task
+Make a procedure called `triangle` that draws a triangle with sides of 80, then use it **twice**, turning `rt 180` in between.
+@@sol
+to triangle
+  repeat 3 [fd 80 rt 120]
+end
+
+triangle
+rt 180
+triangle
+@@code
+to\s+triangle ;; Make a procedure called triangle.
+
+@@lesson Inputs
+Procedures can take **inputs**. Write them with a colon: `:size`. Then `square 30` and `square 90` draw different sizes.
+@@ex
+to square :size
+  repeat 4 [fd :size rt 90]
+end
+
+square 30
+square 60
+square 90
+@@task
+Make `poly :sides :len` that draws a shape with that many sides. Then draw `poly 6 50`.
+@@sol
+to poly :sides :len
+  repeat :sides [fd :len rt 360 / :sides]
+end
+
+poly 6 50
+@@code
+to\s+poly\s+:sides\s+:len ;; Make poly with inputs :sides and :len.
+
+@@lesson Variables and printing
+`make "x 10` makes a variable called x. Use it with `:x`. `print` shows words or numbers below the drawing. Text lists go in [square brackets].
+@@ex
+make "size 40
+print [The size is]
+print :size
+make "size :size * 2
+print :size
+@@task
+Make a variable `n` set to `7`, then print `n * n`.
+@@sol
+make "n 7
+print :n * :n
+
+@@lesson Flowers
+Repeat a shape while turning a little each time and you get a flower!
+@@ex
+to square :size
+  repeat 4 [fd :size rt 90]
+end
+
+repeat 12 [square 60 rt 30]
+@@task
+Draw a flower of 10 hexagons (`repeat 6 [fd 40 rt 60]`), turning `rt 36` after each one.
+@@sol
+repeat 10 [repeat 6 [fd 40 rt 60] rt 36]
+
+@@lesson if and recursion
+`if :x > 5 [ ... ]` runs code only when the test is true. A procedure can call **itself** (recursion) — this makes a spiral that stops when it gets big.
+@@ex
+to spiral :len
+  if :len > 150 [stop]
+  fd :len rt 90
+  spiral :len + 10
+end
+
+spiral 10
+@@task
+Write `countdown :n` that prints n, then calls `countdown :n - 1`, and stops when n is 0. Run `countdown 5`.
+@@sol
+to countdown :n
+  if :n = 0 [stop]
+  print :n
+  countdown :n - 1
+end
+
+countdown 5
+@@code
+countdown\s+:n\s*-\s*1 ;; Call countdown again with :n - 1.

@@ -7,7 +7,7 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const WEB = { html: 1, css: 1, bm: 1, psg: 1, three: 1, md: 1 };
+const WEB = { html: 1, css: 1, bm: 1, psg: 1, three: 1, md: 1, logo: 1, latex: 1, glsl: 1 };
 // Languages that can't run on the phone: Check reads the code instead (XML is really parsed).
 const NORUN = { xml: 1, ajava: 1, gradle: 1, ayaml: 1 };
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -183,7 +183,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql', 'logo', 'latex', 'glsl']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -318,6 +318,9 @@ KW["make"] = "ifeq ifneq ifdef ifndef else endif define endef include export ove
 KW["docker"] = "FROM RUN CMD COPY ADD WORKDIR ENV ARG EXPOSE ENTRYPOINT USER LABEL VOLUME HEALTHCHECK";
 KW["toml"] = "true false";
 KW["graphql"] = "query mutation fragment on true false null";
+KW["logo"] = "to end repeat if ifelse while until for make print show type stop output forever local localmake";
+KW["latex"] = "";
+KW["glsl"] = "void float int bool vec2 vec3 vec4 mat2 mat3 mat4 uniform varying attribute const if else for while return precision mediump highp lowp true false sampler2D";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -388,6 +391,11 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["logo"] = HL["none"];
+HL["latex"] = HL["none"];
+HL["glsl"] = HL["cpp"];
+HL.logo = [/(;.*)|("[^\s\[\]()]*|:[\w.?]+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][\w.?]*)/g, ['c', 's', 'n', 'w']];
+HL.latex = [/(%.*)|(\$[^$\n]*\$?)|(\\[A-Za-z]+\*?|\\.)|([{}\[\]])/g, ['c', 's', 'w', 'n']];
 HL["awk"] = HL["python"];
 HL["sed"] = HL["none"];
 HL["make"] = HL["python"];
@@ -462,6 +470,9 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["logo"] = "forward fd back bk right rt left lt penup pu pendown pd setpc setpensize setbg circle arc label repeat repcount make print show to end if ifelse stop output home clearscreen hideturtle setxy setheading random sum product red blue green orange yellow purple pink black white";
+AC_WORDS["latex"] = "\\documentclass{article} \\begin{document} \\end{document} \\section \\subsection \\textbf \\textit \\underline \\texttt \\emph \\title \\author \\date \\maketitle \\begin{itemize} \\end{itemize} \\begin{enumerate} \\end{enumerate} \\item \\begin{tabular} \\end{tabular} \\hline \\frac \\sqrt \\usepackage \\textcolor \\href \\footnote \\label \\ref \\newcommand \\alpha \\pi \\times \\sum";
+AC_WORDS["glsl"] = "gl_FragColor gl_FragCoord u_resolution u_time u_mouse uniform vec2 vec3 vec4 float void main length step smoothstep mix fract sin cos abs floor clamp max min dot normalize atan pow mod distance";
 AC_WORDS["awk"] = "BEGIN END print printf NR NF FS OFS $0 $1 $NF length substr index split sub gsub match sprintf toupper tolower int function return for while if else in delete next exit";
 AC_WORDS["sed"] = "";
 AC_WORDS["make"] = "all clean .PHONY $(CC) $(CFLAGS) $@ $< $^ wildcard patsubst addprefix addsuffix words sort filter ifeq else endif echo gcc";
@@ -765,6 +776,9 @@ SYMS["make"] = [":", "$(", ")", "$@", "$<", "$^", "%", "=", ":=", "?=", "@", "-"
 SYMS["docker"] = ["[", "]", "\"", ",", ":", "/", ".", "$", "=", "&&", "\\"];
 SYMS["toml"] = ["=", "\"", "[", "]", "[[", "]]", "{", "}", ",", ".", "#"];
 SYMS["graphql"] = ["{", "}", "(", ")", ":", "\"", "$", "!", "...", "@"];
+SYMS["logo"] = ["[", "]", ":", "\"", "fd", "rt", "lt", "bk", "pu", "pd", "*", "/", "="];
+SYMS["latex"] = ["\\", "{", "}", "$", "^", "_", "&", "%", "[", "]", "\\\\"];
+SYMS["glsl"] = ["(", ")", "{", "}", ";", ".", "vec2(", "vec3(", "vec4(", "=", "*", "+", "-", "/"];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -1008,6 +1022,12 @@ function buildDoc(lang, code, l) {
       'document.body.insertAdjacentHTML("beforeend", "<pre style=\'color:#d00;white-space:pre-wrap\'>Bookmarklet error: " + String(e).replace(/</g, "&lt;") + "</pre>"); } };' +
       'addEventListener("load", function () { window.__runBm(); });<\/script></body></html>';
   }
+  if (lang === 'logo' || lang === 'latex' || lang === 'glsl') {
+    // turtle drawings, LaTeX documents and shaders draw themselves inside the preview; window.__compare checks them against the answer
+    const file = { logo: 'logo.js', latex: 'latex.js', glsl: 'glsl.js' }[lang], obj = { logo: 'Logo', latex: 'LaTeX', glsl: 'GLSL' }[lang];
+    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' +
+      '<script src="' + file + '"><\/script><script>' + obj + '.start(' + JSON.stringify(code).replace(/</g, '\\u003c') + ');<\/script></body></html>';
+  }
   if (lang === 'md') {
     // Markdown is turned into a page by data.js inside the preview
     return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
@@ -1035,7 +1055,7 @@ function preview(box, lang, code, l) {
   box.innerHTML = '';
   const f = document.createElement('iframe');
   f.className = 'preview';
-  if (lang === 'psg' || lang === 'three') f.style.height = '62vh';
+  if (lang === 'psg' || lang === 'three' || lang === 'logo' || lang === 'latex' || lang === 'glsl') f.style.height = '62vh';
   box.append(f);
   return new Promise(res => {
     f.onload = () => res({ doc: f.contentDocument, win: f.contentWindow });
@@ -1154,7 +1174,15 @@ async function check(c, l, code, stdin, box) {
     await sleep(80);
     if (c.lang === 'bm' && win.__bmError) return { ok: false, msg: 'Your bookmarklet crashed: ' + String(win.__bmError) };
     if (c.lang === 'html' && win.__err) return { ok: false, msg: 'Your JavaScript has an error, so it stopped before finishing: ' + win.__err };
-    if (!l.fn) return { ok: true };
+    if (win.__compare && win.__err) return { ok: false, msg: 'Fix the error first: ' + String(win.__err).split('\n')[0] };
+    if (!l.fn) {
+      if (win.__compare && l.sol != null) {
+        let cr;
+        try { cr = await win.__compare(l.sol); } catch (e) { cr = true; }
+        return cr === true ? { ok: true } : { ok: false, msg: typeof cr === 'string' ? cr : 'Not quite yet. Read the task again.' };
+      }
+      return { ok: true };
+    }
     let r;
     try { r = await l.fn(doc, win, code); } catch (e) { r = 'Something is missing: ' + e.message; }
     return r === true ? { ok: true } : { ok: false, msg: typeof r === 'string' ? r : 'Not quite yet. Read the task again.' };
@@ -1491,7 +1519,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", logo: "Logo", latex: "LaTeX", glsl: "GLSL", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2693,7 +2721,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ["logo", "Logo"], ["latex", "LaTeX"], ["glsl", "GLSL"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2746,6 +2774,9 @@ const STARTER = {
   "docker": "FROM alpine\nRUN echo \"Building...\"\nCMD [\"echo\", \"Hello, Phantom Client!\"]\n",
   "toml": "title = \"Phantom Client\"\n\n[player]\nname = \"Ava\"\nlevel = 3\n",
   "graphql": "{\n  players {\n    name\n    level\n  }\n}\n",
+  "logo": "; draw a star\nsetpc \"orange\nrepeat 5 [fd 150 rt 144]\nprint [Hello, Phantom Client!]\n",
+  "latex": "\\documentclass{article}\n\\begin{document}\nHello, Phantom Client! Here is some maths: $a^2 + b^2 = c^2$.\n\\end{document}\n",
+  "glsl": "uniform vec2 u_resolution;\nuniform float u_time;\n\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / u_resolution;\n  vec3 col = 0.5 + 0.5 * cos(u_time + uv.xyx + vec3(0.0, 2.0, 4.0));\n  gl_FragColor = vec4(col, 1.0);\n}\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

@@ -1,0 +1,355 @@
+@@course
+id: latex
+name: LaTeX
+lang: latex
+icon: 📜
+color: #008080
+blurb: Write beautiful documents and maths the way scientists do.
+about: **LaTeX** (1984) is how scientists, mathematicians and lots of students write papers, reports and homework. Instead of clicking buttons like in Word, you write commands like `\section{Intro}` and `\textbf{bold}`, and LaTeX lays out the page. It's famous for making maths look perfect: `$x^2 + y^2 = z^2$`. Press Run to see your document. Every document has a **preamble** (settings) and a body between `\begin{document}` and `\end{document}`. Comments start with `%`.
+
+@@unit Documents and text
+@@review
+What goes before \begin{document}?
+* The preamble, like \documentclass{article}
+- The title page
+- Nothing
+
+How do you make bold text?
+* \textbf{text}
+- **text**
+- <b>text</b>
+
+How do you start a new paragraph?
+* Leave an empty line
+- Press Enter once
+- Write \p
+
+@@lesson Your first document
+Every LaTeX document has the same skeleton. `\documentclass{article}` says what kind of document it is. Your text goes between `\begin{document}` and `\end{document}`.
+@@ex
+\documentclass{article}
+\begin{document}
+Hello, world! This is my first LaTeX document.
+\end{document}
+@@task
+Make a document that says `I am learning LaTeX.`
+@@sol
+\documentclass{article}
+\begin{document}
+I am learning LaTeX.
+\end{document}
+
+@@lesson Paragraphs
+One Enter does **nothing** — LaTeX joins the lines together. To start a new paragraph, leave an **empty line**. `\\` forces a line break without a new paragraph.
+@@ex
+\documentclass{article}
+\begin{document}
+This line
+and this line end up together.
+
+This is a new paragraph.\\
+And this is on the next line.
+\end{document}
+@@task
+Write two paragraphs: `Cats are fluffy.` and `Dogs are loyal.`
+@@sol
+\documentclass{article}
+\begin{document}
+Cats are fluffy.
+
+Dogs are loyal.
+\end{document}
+
+@@lesson Bold, italic and more
+- `\textbf{...}` **bold**
+- `\textit{...}` *italic*
+- `\underline{...}` underlined
+- `\texttt{...}` typewriter (code) text
+- `\emph{...}` emphasis (usually italic)
+@@ex
+\documentclass{article}
+\begin{document}
+This is \textbf{bold}, this is \textit{italic},
+and this is \texttt{code}.
+\end{document}
+@@task
+Write `My game is really fun.` with `game` in bold and `really` in italic.
+@@sol
+\documentclass{article}
+\begin{document}
+My \textbf{game} is \textit{really} fun.
+\end{document}
+
+@@lesson Special characters
+Some characters mean something to LaTeX: `% $ & # _ { }`. To print them, put a backslash first: `\%`, `\$`, `\&`, `\#`, `\_`. Quotes are written ``like this'' (two backticks, two apostrophes), and `--` makes a dash.
+@@ex
+\documentclass{article}
+\begin{document}
+I scored 100\% on the test \& got a \$5 prize.
+She said ``well done!'' -- it was great.
+\end{document}
+@@task
+Write: `Rock & Roll costs $10 (50% off)`
+@@sol
+\documentclass{article}
+\begin{document}
+Rock \& Roll costs \$10 (50\% off)
+\end{document}
+
+@@lesson Title and sections
+Put `\title{}`, `\author{}` and `\date{}` in the preamble, then `\maketitle` in the body. `\section{}` and `\subsection{}` make numbered headings.
+@@ex
+\documentclass{article}
+\title{My Report}
+\author{Ava}
+\date{2026}
+\begin{document}
+\maketitle
+\section{Introduction}
+Some words.
+\subsection{Details}
+More words.
+\end{document}
+@@task
+Make a document titled `Space` by `Kai`, dated `2026`, with a `\maketitle`, a section `Planets` with the text `There are eight.`, and a section `Stars` with the text `The Sun is one.`
+@@sol
+\documentclass{article}
+\title{Space}
+\author{Kai}
+\date{2026}
+\begin{document}
+\maketitle
+\section{Planets}
+There are eight.
+\section{Stars}
+The Sun is one.
+\end{document}
+
+@@unit Lists, tables and more
+@@review
+Which environment makes a bullet list?
+* itemize
+- enumerate
+- bullets
+
+What starts each list item?
+* \item
+- -
+- \li
+
+In a table, what separates the columns?
+* &
+- |
+- ,
+
+@@lesson Lists
+`itemize` makes a bullet list, `enumerate` makes a numbered one. Each thing starts with `\item`. Lists can go inside lists!
+@@ex
+\documentclass{article}
+\begin{document}
+Shopping:
+\begin{itemize}
+  \item Apples
+  \item Bread
+\end{itemize}
+Steps:
+\begin{enumerate}
+  \item Wake up
+  \item Code
+\end{enumerate}
+\end{document}
+@@task
+Make a **numbered** list of three languages: `Python`, `JavaScript`, `LaTeX`.
+@@sol
+\documentclass{article}
+\begin{document}
+\begin{enumerate}
+  \item Python
+  \item JavaScript
+  \item LaTeX
+\end{enumerate}
+\end{document}
+
+@@lesson Tables
+`tabular` makes a table. `{l c r}` says how many columns and how each is lined up (left, centre, right). `&` goes between cells, `\\` ends a row, and `\hline` draws a line. Put `|` in the column list for side lines.
+@@ex
+\documentclass{article}
+\begin{document}
+\begin{tabular}{|l|r|}
+  \hline
+  Name & Score \\
+  \hline
+  Ava & 12 \\
+  Kai & 9 \\
+  \hline
+\end{tabular}
+\end{document}
+@@task
+Make a table with columns `{l l}`, a header row `Animal & Sound`, then rows `Cat & Meow` and `Dog & Woof`. Put an `\hline` after the header.
+@@sol
+\documentclass{article}
+\begin{document}
+\begin{tabular}{l l}
+  Animal & Sound \\
+  \hline
+  Cat & Meow \\
+  Dog & Woof \\
+\end{tabular}
+\end{document}
+
+@@lesson Sizes, centering and colour
+Size commands like `\large`, `\Large`, `\huge` or `\small` change the size until the end of the `{ }` group. `\begin{center}...\end{center}` centres text. For colours, add `\usepackage{xcolor}` to the preamble and use `\textcolor{red}{...}`.
+@@ex
+\documentclass{article}
+\usepackage{xcolor}
+\begin{document}
+\begin{center}
+{\Large Welcome!}
+
+\textcolor{blue}{This is blue.}
+\end{center}
+\end{document}
+@@task
+Centre the text `GAME OVER` in `\huge` size and red. (Hint: `{\huge \textcolor{red}{GAME OVER}}`)
+@@sol
+\documentclass{article}
+\usepackage{xcolor}
+\begin{document}
+\begin{center}
+{\huge \textcolor{red}{GAME OVER}}
+\end{center}
+\end{document}
+
+@@lesson Links and footnotes
+Add `\usepackage{hyperref}` for links: `\href{url}{text}`. `\url{...}` shows a web address. `\footnote{...}` puts a little number in the text and the note at the bottom.
+@@ex
+\documentclass{article}
+\usepackage{hyperref}
+\begin{document}
+Learn more at \href{https://www.latex-project.org}{the LaTeX site}.
+LaTeX is old\footnote{It came out in 1984.} but still popular.
+\end{document}
+@@task
+Write `Pluto is small.` with a footnote after `small.` that says `It is a dwarf planet.`
+@@sol
+\documentclass{article}
+\begin{document}
+Pluto is small.\footnote{It is a dwarf planet.}
+\end{document}
+
+@@lesson Quotes and code
+The `quote` environment indents a quotation. `verbatim` shows text **exactly** as you typed it — even backslashes and `%` — which is perfect for code.
+@@ex
+\documentclass{article}
+\begin{document}
+Someone once said:
+\begin{quote}
+Talk is cheap. Show me the code.
+\end{quote}
+\begin{verbatim}
+print("100% working")
+\end{verbatim}
+\end{document}
+@@task
+Show this code exactly, in a `verbatim` block: `x = 5 % 2`
+@@sol
+\documentclass{article}
+\begin{document}
+\begin{verbatim}
+x = 5 % 2
+\end{verbatim}
+\end{document}
+@@code
+\\begin\{verbatim\} ;; Use the verbatim environment.
+
+@@unit Maths
+@@review
+How do you put maths inside a sentence?
+* Between $ signs
+- Between # signs
+- In \maths{}
+
+How do you write x squared?
+* $x^2$
+- $x**2$
+- $x2$
+
+How do you write a fraction?
+* \frac{a}{b}
+- a/b only
+- \fraction(a,b)
+
+@@lesson Maths in a sentence
+Put maths between `$` signs. `^` makes a power (superscript) and `_` makes a subscript. If the power is more than one character, use `{ }`: `$2^{10}$`.
+@@ex
+\documentclass{article}
+\begin{document}
+Pythagoras: $a^2 + b^2 = c^2$.
+Water is H$_2$O, and $2^{10} = 1024$.
+\end{document}
+@@task
+Write the sentence: `The area is $\pi r^2$.`
+@@sol
+\documentclass{article}
+\begin{document}
+The area is $\pi r^2$.
+\end{document}
+
+@@lesson Fractions and roots
+`\frac{top}{bottom}` makes a fraction and `\sqrt{x}` a square root. `\times` is ×, `\leq` is ≤, `\neq` is ≠, and Greek letters are `\alpha`, `\beta`, `\pi`...
+@@ex
+\documentclass{article}
+\begin{document}
+Half of six is $\frac{6}{2} = 3$, and $\sqrt{16} = 4$.
+Also $3 \times 4 \neq 10$.
+\end{document}
+@@task
+Write: `The answer is $x = \frac{-b}{2a}$.`
+@@sol
+\documentclass{article}
+\begin{document}
+The answer is $x = \frac{-b}{2a}$.
+\end{document}
+
+@@lesson Big equations
+`\[ ... \]` puts maths on its own centred line. The `equation` environment does the same **and numbers it**. `\label{}` names it so `\ref{}` can point to it.
+@@ex
+\documentclass{article}
+\begin{document}
+A famous one:
+\begin{equation}
+  E = mc^2 \label{eq:einstein}
+\end{equation}
+Equation \ref{eq:einstein} is by Einstein.
+\[ \sum_{i=1}^{n} i = \frac{n(n+1)}{2} \]
+\end{document}
+@@task
+Make a numbered equation with `a^2 + b^2 = c^2`, labelled `pyth`, then write `See equation \ref{pyth}.`
+@@sol
+\documentclass{article}
+\begin{document}
+\begin{equation}
+  a^2 + b^2 = c^2 \label{pyth}
+\end{equation}
+See equation \ref{pyth}.
+\end{document}
+
+@@lesson Your own commands
+`\newcommand{\name}{what it means}` makes a shortcut. With `[1]` it takes an input, written `#1`.
+@@ex
+\documentclass{article}
+\newcommand{\pc}{\textbf{Phantom Client}}
+\newcommand{\hi}[1]{Hello, \textit{#1}!}
+\begin{document}
+I use \pc{} every day. \hi{Ava}
+\end{document}
+@@task
+Make `\shout` that takes one input and makes it `\textbf`. Then write `\shout{Stop} right there.`
+@@sol
+\documentclass{article}
+\newcommand{\shout}[1]{\textbf{#1}}
+\begin{document}
+\shout{Stop} right there.
+\end{document}
+@@code
+\\newcommand ;; Use \newcommand to make \shout.
