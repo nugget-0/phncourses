@@ -1,0 +1,537 @@
+@@course
+id: chef
+name: Chef
+lang: chef
+icon: 👨‍🍳
+color: #C1440E
+blurb: Programs are recipes. Ingredients are numbers, mixing bowls are stacks.
+about: **Chef** (2002) makes every program a **recipe**. It starts with a title, then `Ingredients.` (each one is a variable with a number), then `Method.` (the steps), then `Serves 1.` to print the result. Dry ingredients (`g`, `kg`, pinches) print as **numbers**, and liquid ones (`ml`, `l`, dashes) print as **characters**. The **mixing bowl** is a stack: "Put X into the mixing bowl" puts X on top, and "Add", "Remove", "Combine" and "Divide" change the top. "Pour contents of the mixing bowl into the baking dish" moves everything to the dish, which is printed from the top down. Any cooking verb starts a loop ("Stir the soup.") that ends at "Stir the soup until stirred.".
+
+@@unit The kitchen
+@@review
+What is a Chef program?
+* A recipe
+- A play
+- A grid of pixels
+
+Which ingredients print as letters?
+* Liquid ones (ml, l, dashes), or ones you liquefy
+- Dry ones
+- None of them
+
+What does the mixing bowl work like?
+* A stack: the last thing put in comes out first
+- A list in order
+- A single number
+
+@@lesson Hello, kitchen
+A Chef program is a **recipe**. Each ingredient is a number: dry ones (g, kg, pinches) print as **numbers**, liquid ones (ml, l, dashes) print as **characters**. "Put X into the mixing bowl" puts it on top of the bowl, "Pour contents of the mixing bowl into the baking dish" moves it all to the dish, and "Serves 1" prints the dish **from the top down**. So put things in backwards! 72 is `H` and 105 is `i`.
+@@ex
+Hi Cake.
+
+Ingredients.
+72 ml water
+105 ml milk
+
+Method.
+Put milk into the mixing bowl.
+Put water into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Print `OK` (79 and 75). Remember to put them in backwards.
+@@sol
+OK Cookies.
+
+Ingredients.
+79 ml cream
+75 ml juice
+
+Method.
+Put juice into the mixing bowl.
+Put cream into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Dry ingredients
+Dry ingredients print as numbers, each with a space after it.
+@@ex
+Number Bread.
+
+Ingredients.
+42 g flour
+
+Method.
+Put flour into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Print the numbers `3 2 1` with three dry ingredients.
+@@sol
+Countdown Crumble.
+
+Ingredients.
+1 g sugar
+2 g butter
+3 g flour
+
+Method.
+Put sugar into the mixing bowl.
+Put butter into the mixing bowl.
+Put flour into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Liquefying
+"Liquefy contents of the mixing bowl" turns everything in the bowl into liquid, so it all prints as characters, even if it started dry.
+@@ex
+Melted Letters.
+
+Ingredients.
+72 g chocolate
+73 g butter
+
+Method.
+Put butter into the mixing bowl.
+Put chocolate into the mixing bowl.
+Liquefy contents of the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Use dry ingredients and liquefy them to print `Yo` (89 and 111).
+@@sol
+Yo Pudding.
+
+Ingredients.
+89 g sugar
+111 g flour
+
+Method.
+Put flour into the mixing bowl.
+Put sugar into the mixing bowl.
+Liquefy contents of the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Using it twice
+You can put the same ingredient in the bowl as many times as you like.
+@@ex
+Ha Ha.
+
+Ingredients.
+72 ml lemon
+97 ml lime
+
+Method.
+Put lime into the mixing bowl.
+Put lemon into the mixing bowl.
+Put lime into the mixing bowl.
+Put lemon into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Print `!!!` (33 is `!`).
+@@sol
+Excited Soup.
+
+Ingredients.
+33 ml stock
+
+Method.
+Put stock into the mixing bowl.
+Put stock into the mixing bowl.
+Put stock into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Writing a word
+For a whole word, put the letters in from the **last** to the **first**.
+@@ex
+Cake Word.
+
+Ingredients.
+99 ml c
+97 ml a
+107 ml k
+101 ml e
+
+Method.
+Put e into the mixing bowl.
+Put k into the mixing bowl.
+Put a into the mixing bowl.
+Put c into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Print `yum` (121, 117, 109).
+@@sol
+Yum Yum.
+
+Ingredients.
+121 ml y
+117 ml u
+109 ml m
+
+Method.
+Put m into the mixing bowl.
+Put u into the mixing bowl.
+Put y into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@unit Cooking maths
+@@review
+What does "Add sugar" do?
+* Adds the sugar's number to the top of the mixing bowl
+- Puts sugar in the bowl
+- Adds a new ingredient
+
+What does "Take eggs from refrigerator" do?
+* Reads a number from the Input into eggs
+- Removes eggs from the recipe
+- Prints eggs
+
+What does "Fold" do?
+* Takes the top of the bowl out and stores it in an ingredient
+- Doubles a number
+- Prints the bowl
+
+@@lesson Adding
+"Add X" adds X to whatever is on top of the mixing bowl.
+@@ex
+Sum Sauce.
+
+Ingredients.
+30 g flour
+12 g sugar
+
+Method.
+Put flour into the mixing bowl.
+Add sugar.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Put 100 in the bowl and add 23, then print it.
+@@sol
+Big Batch.
+
+Ingredients.
+100 g flour
+23 g sugar
+
+Method.
+Put flour into the mixing bowl.
+Add sugar.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Removing
+"Remove X" takes X away from the top of the bowl. Here it works out 100 − 33 = 67.
+@@ex
+Less Cake.
+
+Ingredients.
+100 g flour
+33 g salt
+
+Method.
+Put flour into the mixing bowl.
+Remove salt.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Make 50 − 8 and print it.
+@@sol
+Diet Cake.
+
+Ingredients.
+50 g flour
+8 g salt
+
+Method.
+Put flour into the mixing bowl.
+Remove salt.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Combining and dividing
+"Combine X" multiplies the top of the bowl by X, and "Divide X" divides it.
+@@ex
+Times Tart.
+
+Ingredients.
+6 g eggs
+7 g flour
+
+Method.
+Put eggs into the mixing bowl.
+Combine flour.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Make 12 × 12, then divide by 4, and print it.
+@@sol
+Gross Gateau.
+
+Ingredients.
+12 g eggs
+4 g sugar
+
+Method.
+Put eggs into the mixing bowl.
+Combine eggs.
+Divide sugar.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson The refrigerator
+"Take X from refrigerator" reads a number from the Input into ingredient X. Leave its amount out of the ingredients list.
+@@ex
+Fridge Snack.
+
+Ingredients.
+eggs
+
+Method.
+Take eggs from refrigerator.
+Put eggs into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@stdin
+12
+@@task
+Read a number and print it doubled (put it in the bowl and add it to itself).
+@@stdin
+21
+@@sol
+Double Dip.
+
+Ingredients.
+eggs
+
+Method.
+Take eggs from refrigerator.
+Put eggs into the mixing bowl.
+Add eggs.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Folding
+"Fold X into the mixing bowl" takes the top of the bowl out and stores it in X. So you can do maths in the bowl and then keep the answer.
+@@ex
+Folded.
+
+Ingredients.
+5 g flour
+0 g result
+
+Method.
+Put flour into the mixing bowl.
+Combine flour.
+Fold result into the mixing bowl.
+Put result into the mixing bowl.
+Put result into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Read a number, square it in the bowl, fold it into an ingredient called answer, and put answer in the bowl twice, so it prints twice.
+@@stdin
+9
+@@sol
+Square Dance.
+
+Ingredients.
+eggs
+0 g answer
+
+Method.
+Take eggs from refrigerator.
+Put eggs into the mixing bowl.
+Combine eggs.
+Fold answer into the mixing bowl.
+Put answer into the mixing bowl.
+Put answer into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@unit Loops in the kitchen
+@@review
+How does a Chef loop start?
+* With a cooking verb and an ingredient, like "Chop the carrots."
+- With "loop"
+- With "Serves"
+
+When does "Chop the carrots until chopped" stop the loop?
+* When the carrots get to 0 (it takes 1 away each time)
+- After 10 times
+- Never
+
+What does "Clean the mixing bowl" do?
+* Empties it
+- Washes the recipe
+- Prints it
+
+@@lesson Loops
+Any cooking verb starts a loop: "Chop the carrots." The loop runs while carrots isn't 0. "Chop the carrots until chopped." ends it, and takes 1 away from carrots each time round. This puts 5, 4, 3, 2, 1 in the bowl, so the top one printed first is 1.
+@@ex
+Carrot Countdown.
+
+Ingredients.
+5 g carrots
+
+Method.
+Chop the carrots.
+Put carrots into the mixing bowl.
+Chop the carrots until chopped.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Use a loop to print `1 2 3 4 5 6 7 8`.
+@@sol
+Eight Carrots.
+
+Ingredients.
+8 g carrots
+
+Method.
+Chop the carrots.
+Put carrots into the mixing bowl.
+Chop the carrots until chopped.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Repeating letters
+Loops don't have to use the counter in the bowl. This puts `*` (42) in the bowl 5 times.
+@@ex
+Star Stew.
+
+Ingredients.
+5 g potatoes
+42 ml stock
+
+Method.
+Peel the potatoes.
+Put stock into the mixing bowl.
+Peel the potatoes until peeled.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Read a number and print that many `#` (35).
+@@stdin
+7
+@@sol
+Hash Browns.
+
+Ingredients.
+potatoes
+35 ml stock
+
+Method.
+Take potatoes from refrigerator.
+Peel the potatoes.
+Put stock into the mixing bowl.
+Peel the potatoes until peeled.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Adding in a loop
+You can do maths inside a loop too. This puts a total of 0 in the bowl, then adds the counter to it each time round: 4 + 3 + 2 + 1 = 10.
+@@ex
+Triangle Trifle.
+
+Ingredients.
+4 g carrots
+0 g total
+
+Method.
+Put total into the mixing bowl.
+Chop the carrots.
+Add carrots.
+Chop the carrots until chopped.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Add up 1 + 2 + ... + 10 and print it.
+@@sol
+Big Sum Soup.
+
+Ingredients.
+10 g carrots
+0 g total
+
+Method.
+Put total into the mixing bowl.
+Chop the carrots.
+Add carrots.
+Chop the carrots until chopped.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+
+@@lesson Final: Hello world soup
+The final dish: a whole message. Every letter is a liquid, put into the bowl backwards.
+@@ex
+Hello Soup.
+
+Ingredients.
+72 ml H
+101 ml e
+108 ml l
+111 ml o
+
+Method.
+Put o into the mixing bowl.
+Put l into the mixing bowl.
+Put l into the mixing bowl.
+Put e into the mixing bowl.
+Put H into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+@@task
+Print `Yummy!` (Y 89, u 117, m 109, y 121, ! 33). Careful: ingredient names do not care about capital letters, so call them things like yoghurt and yam juice!
+@@sol
+Yummy Soup.
+
+Ingredients.
+89 ml yoghurt
+117 ml ugli juice
+109 ml milk
+121 ml yam juice
+33 ml bang
+
+Method.
+Put bang into the mixing bowl.
+Put yam juice into the mixing bowl.
+Put milk into the mixing bowl.
+Put milk into the mixing bowl.
+Put ugli juice into the mixing bowl.
+Put yoghurt into the mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.

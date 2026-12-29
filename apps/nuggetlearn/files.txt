@@ -7,6 +7,8 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+piet.js
+plays.js
 hexagony.js
 intercal.js
 apl.js
@@ -132,3 +134,6 @@ lessons/unlambda.txt
 lessons/apl.txt
 lessons/intercal.txt
 lessons/hexagony.txt
+lessons/shakespeare.txt
+lessons/chef.txt
+lessons/piet.txt

@@ -77,6 +77,9 @@ unlambda
 apl
 intercal
 hexagony
+shakespeare
+chef
+piet
 whitespace
 esp32
 puzzles

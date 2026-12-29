@@ -1,0 +1,221 @@
+@@course
+id: piet
+name: Piet
+lang: piet
+icon: 🎨
+color: #1E3A8A
+blurb: The program is a picture. Colour changes are the instructions.
+about: **Piet** (1990s) is named after the painter Piet Mondrian, and its programs are **pictures**. Here you write the picture as a grid of letters, one per square ("codel"): `r y g c b m` are the light colours (red, yellow, green, cyan, blue, magenta), `R Y G C B M` the normal ones, `1`–`6` the dark ones, `w` white and `k` black. Press Run to see it painted. Same-coloured codels that touch make a **block**. The program starts at the top-left and moves from block to block, and the **change in colour** decides the command. Count the **hue steps** (red→yellow→green→cyan→blue→magenta→red) and **lightness steps** (light→normal→dark→light). 0 hue steps: 1 darker = **push** (the size of the block you left), 2 darker = **pop**. 1 hue step: **add** / **subtract** / **multiply** (0/1/2 darker). 2 hue steps: **divide** / **mod** / **not**. 3 hue steps: **greater** / pointer / switch. 4 hue steps: **duplicate** / roll / **in(number)**. 5 hue steps: **in(char)** / **out(number)** / **out(char)**. The program stops when it gets boxed in by black and the edges.
+
+@@unit Painting code
+@@review
+What is a Piet program?
+* A picture made of coloured blocks
+- A recipe
+- A play
+
+What decides which command runs?
+* How the colour changes from one block to the next
+- The colour of the block itself
+- The size of the picture
+
+What number does "push" put on the stack?
+* The size of the block you're leaving
+- Always 1
+- The colour number
+
+@@lesson Hello, Piet
+A **Piet** program is a picture! Here, each letter is one square (a "codel"): `r y g c b m` are light red, yellow, green, cyan, blue and magenta, `R Y G C B M` are the normal colours, `1`–`6` are the dark ones, `w` is white and `k` is black. Same-coloured squares next to each other make a **block**. The program moves from block to block, and **the colour change between two blocks** decides what happens. Press Run to see the picture: it prints `Hi`.
+@@ex
+RRRRRRRR111111111r2RRRRRRRRR111111111111r222yGyk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkyyk
+@@task
+Print the number `5`. Copy this picture: `RRRRR1mk` on the first row and `kkkkkmmk` on the second. (5 red codels, then dark red, then light magenta, boxed in by black.)
+@@sol
+RRRRR1mk
+kkkkkmmk
+
+@@lesson Push and print
+Moving from a block to the **next darker** shade of the same colour (like `R` to `1`) is **push**: it pushes the size of the block you left. So a block of 5 `R`s then a `1` pushes 5. Moving 5 hue steps (red → magenta) and 1 darker is **out(number)**, which prints it.
+@@ex
+RRR1mk
+kkkmmk
+@@task
+Print `7`.
+@@sol
+RRRRRRR1mk
+kkkkkkkmmk
+
+@@lesson Adding
+Commands come from two changes: how many **hue steps** you go round (red → yellow → green → cyan → blue → magenta → red) and how many **lightness steps** (light → normal → dark → light). 1 hue step and 0 lightness steps is **add**: it adds the top two numbers.
+@@ex
+RRR1111ryRk
+kkkkkkkkRRk
+@@task
+Print 2 + 6.
+@@sol
+RR111111ryRk
+kkkkkkkkkRRk
+
+@@lesson Multiplying
+1 hue step and 2 lightness steps is **multiply**. Making big numbers by multiplying keeps the blocks small.
+@@ex
+RRR1111r2rk
+kkkkkkkkrrk
+@@task
+Print 6 × 7.
+@@sol
+RRRRRR1111111r2rk
+kkkkkkkkkkkkkkrrk
+
+@@lesson Stopping
+A Piet program stops when it gets stuck: the last block is boxed in by black (`k`) and the edge of the picture, so there's nowhere left to go. That's why every picture here ends with an L-shaped block on the right.
+@@ex
+RRRRRRRRR1mk
+kkkkkkkkkmmk
+@@task
+Print `10` with a block of 10 codels.
+@@sol
+RRRRRRRRRR1mk
+kkkkkkkkkkmmk
+
+@@unit The stack
+@@review
+Which command does 1 hue step and 1 darker make?
+* subtract
+- add
+- push
+
+What does duplicate do?
+* Copies the top number
+- Doubles the picture
+- Prints twice
+
+How do you print a character in Piet?
+* out(char): 5 hue steps and 2 darker
+- Write the letter in the picture
+- You can't
+
+@@lesson Taking away
+1 hue step and 1 lightness step is **subtract**: the second number minus the top one.
+@@ex
+RRRRRRRRR1111rY1k
+kkkkkkkkkkkkkk11k
+@@task
+Print 12 − 5.
+@@sol
+RRRRRRRRRRRR11111rY1k
+kkkkkkkkkkkkkkkkkk11k
+
+@@lesson Duplicating
+4 hue steps and 0 lightness steps is **duplicate**: it copies the top number. Duplicate and multiply squares a number.
+@@ex
+RRRRRR15M5k
+kkkkkkkk55k
+@@task
+Print 7 squared (49).
+@@sol
+RRRRRRR15M5k
+kkkkkkkkk55k
+
+@@lesson Characters
+5 hue steps and 2 lightness steps is **out(char)**: it prints the top number as a character. `!` is 33 = 3 × 11.
+@@ex
+RRR11111111111r2Rk
+kkkkkkkkkkkkkkkRRk
+@@task
+Print `*`, which is 42.
+@@sol
+RRRRRR1111111r2Rk
+kkkkkkkkkkkkkkRRk
+
+@@lesson Reading numbers
+4 hue steps and 2 lightness steps is **in(number)**: it reads a number from the Input.
+@@ex
+RbgcGk
+kkkGGk
+@@stdin
+21
+@@task
+Read a number and print its square.
+@@stdin
+9
+@@sol
+Rbg4gk
+kkkggk
+
+@@lesson Reading characters
+5 hue steps and 0 lightness steps is **in(char)**: it reads one character from the Input.
+@@ex
+RMbk
+kbbk
+@@stdin
+P
+@@task
+Read a letter and print the **next** letter.
+@@stdin
+d
+@@sol
+RM61Mk
+kkkMMk
+
+@@unit Masterpieces
+@@review
+What does "greater" push?
+* 1 if the second number is bigger than the top, otherwise 0
+- The bigger number
+- Nothing
+
+How do you make the number 72 in a small picture?
+* Push 8, push 9, multiply
+- A block of 72 codels is the only way
+- Write 72
+
+Why is Piet named Piet?
+* After the painter Piet Mondrian
+- After a programmer called Piet
+- It means "pixel"
+
+@@lesson Two letters
+Every letter is some maths and then **out(char)**. This prints `Hi`: 8 × 9 = 72 is `H`, and 105 for `i`.
+@@ex
+RRRRRRRR111111111r2RRRRRRRRR111111111111r222yGyk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkyyk
+@@task
+Print `OK`.
+@@sol
+RRRRRRRR1111111111r2yGyyyyyyyYYYYYYYYYYY2GG3c3k
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk33k
+
+@@lesson Dividing
+2 hue steps and 0 lightness steps is **divide**, and 2 hue steps and 1 lightness step is **mod** (the remainder).
+@@ex
+RRRRRRRRRRRR11111rG2k
+kkkkkkkkkkkkkkkkkk22k
+@@task
+Print 12 ÷ 4.
+@@sol
+RRRRRRRRRRRR1111rgYk
+kkkkkkkkkkkkkkkkkYYk
+
+@@lesson Comparing
+3 hue steps and 0 lightness steps is **greater**: it pushes 1 if the second number is bigger than the top one, otherwise 0.
+@@ex
+RRRRR111rcGk
+kkkkkkkkkGGk
+@@task
+Check whether 2 is greater than 9, and print the answer (`0`).
+@@sol
+RR111111111rcGk
+kkkkkkkkkkkkGGk
+
+@@lesson Final: a painting
+Piet is named after the painter Piet Mondrian, and good Piet programs look like his paintings. Your final picture prints a whole word.
+@@ex
+RRRRRRRR11111111r2yg2222222222yyyyyyyyyyyYggggGCggggggggggGGGGGGGGGGGG3CCCC4b4k
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk44k
+@@task
+Print `Piet`.
+@@sol
+RRRRRRRR1111111111r2RRRRRRRRR111111111111r222yGyyyyyyyyyyYYYYYYYYYY2G34GGGGGGGGGG333333333333g4444cBck
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkcck

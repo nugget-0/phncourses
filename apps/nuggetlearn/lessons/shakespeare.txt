@@ -1,0 +1,653 @@
+@@course
+id: shakespeare
+name: Shakespeare
+lang: shakespeare
+icon: 🎭
+color: #6D2E46
+blurb: Programs are plays. Characters insult each other to do maths.
+about: **Shakespeare** (2001) makes every program a **play**. A title comes first, then the cast: each character is a variable holding a number. Then come acts and scenes. Characters `[Enter]`, `[Exit]` and leave together with `[Exeunt]`. When a character speaks, **"you" means the other character on stage**, so only two can be on stage when someone says "you". Numbers are made from nouns: nice nouns (cat, flower, hero, king) are **1**, nasty nouns (pig, toad, coward, villain) are **-1**, and every adjective in front doubles it. "You are a big big cat" sets the other character to 4. "Open your heart!" prints a number, "Speak your mind!" prints a character, "Listen to your heart!" reads a number and "Open your mind!" reads a character. Questions like "Are you better than nothing?" combine with "If so, let us return to scene II." to make loops.
+
+@@unit The stage
+@@review
+Who can be "you" in a Shakespeare line?
+* The one other character on stage
+- Anyone in the play
+- The audience
+
+What is "a big big cat" worth?
+* 4
+- 2
+- 3
+
+What does "Open your heart!" do?
+* Prints the number of the person spoken to
+- Ends the play
+- Reads a number
+
+@@lesson Hello, Verona
+A Shakespeare program is a **play**. It starts with a title, then the characters (each one holds a number), then acts and scenes. Characters enter the stage, and when one speaks, **"you" means the other character on stage**. "You are a big big big cat" makes them 8 (a cat is 1, and every adjective doubles it). "Open your heart!" prints their number.
+@@ex
+A Tiny Hello.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are a big big big cat.
+ Open your heart!
+
+[Exeunt]
+@@task
+Make Juliet tell Romeo he is 16 (a cat with four adjectives) and print it.
+@@sol
+Sixteen.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are a big big big big cat.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Nice and nasty nouns
+Nice nouns like cat, flower, hero or king are worth **1**. Nasty nouns like pig, toad, coward or villain are worth **-1**. Each adjective in front doubles it, so "a fat ugly pig" is -4. "nothing" is 0.
+@@ex
+Insults.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are a fat ugly pig.
+ Open your heart!
+
+[Exeunt]
+@@task
+Make Romeo -8 with a nasty noun and three adjectives, and print it.
+@@sol
+Very Rude.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are a big fat smelly toad.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Adding up
+"the sum of X and Y" adds two values. You can put another sum inside, so you can build any number. "as good as" is just decoration: "You are as good as ..." is the same as "You are ...".
+@@ex
+Sums.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the sum of a big big cat and a cat.
+ Open your heart!
+
+[Exeunt]
+@@task
+Make Romeo 10 (that's 8 + 2) and print it.
+@@sol
+Ten.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the sum of a big big big cat and a big cat.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Taking turns
+Any character on stage can speak. When Romeo speaks, "you" means Juliet, and when Juliet speaks, "you" means Romeo. Here each one sets the other.
+@@ex
+Turns.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are a big cat.
+ Open your heart!
+
+Romeo:
+ You are a big big cat.
+ Open your heart!
+
+[Exeunt]
+@@task
+Make Juliet set Romeo to 1 and print him, then make Romeo set Juliet to 2 and print her.
+@@sol
+Turns.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are a cat.
+ Open your heart!
+
+Romeo:
+ You are a big cat.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Speaking letters
+"Speak your mind!" prints the number as a **character** instead. `H` is 72 (64 + 8), and `I` is 73.
+@@ex
+Hello.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as lovely as the sum of a big big big big big big cat and a big big big cat.
+ Speak your mind!
+ You are as good as the sum of yourself and a cat.
+ Speak your mind!
+
+[Exeunt]
+@@task
+Print `A`, which is 65 (64 + 1).
+@@sol
+The Letter A.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the sum of a big big big big big big cat and a cat.
+ Speak your mind!
+
+[Exeunt]
+
+@@unit Maths on stage
+@@review
+What is "the difference between a big big cat and a cat"?
+* 3
+- 5
+- -3
+
+What does "yourself" mean?
+* The number of the person being spoken to
+- The speaker
+- Zero
+
+What does "Listen to your heart!" do?
+* Reads a number from the Input into the person spoken to
+- Prints a heart
+- Ends the scene
+
+@@lesson Taking away
+"the difference between X and Y" is X − Y, and "the product of X and Y" is X × Y.
+@@ex
+Minus.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the difference between a big big big cat and a cat.
+ Open your heart!
+
+[Exeunt]
+@@task
+Make Romeo 6 using "the product of" (2 × 3 is a big cat times the sum of a big cat and a cat), and print it.
+@@sol
+Six.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the product of a big cat and the sum of a big cat and a cat.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Squares and twins
+"the square of X" is X × X, "the cube of X" is X × X × X, and "twice X" is X + X.
+@@ex
+Squares.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the square of a big big cat.
+ Open your heart!
+
+[Exeunt]
+@@task
+Make Romeo 27, the cube of 3, and print it.
+@@sol
+Cube.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the cube of the sum of a big cat and a cat.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Yourself and myself
+"yourself" (or "you", "thee") is the other character's number, and "myself" (or "me", "I") is the speaker's. So "You are the sum of yourself and a cat" adds 1 to them.
+@@ex
+Counting.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are a cat.
+ Open your heart!
+ You are the sum of yourself and a cat.
+ Open your heart!
+ You are the sum of yourself and a cat.
+ Open your heart!
+
+[Exeunt]
+@@task
+Make Romeo 5, print him, then double him with "twice yourself" and print him again.
+@@sol
+Double.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the sum of a big big cat and a cat.
+ Open your heart!
+ You are as good as twice yourself.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Listening
+"Listen to your heart!" reads a number from the Input into the character being spoken to.
+@@ex
+Echo.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ Listen to your heart!
+ Open your heart!
+
+[Exeunt]
+@@stdin
+42
+@@task
+Read a number and print it times 3 ("the product of yourself and the sum of a big cat and a cat").
+@@stdin
+14
+@@sol
+Triple.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ Listen to your heart!
+ You are as good as the product of yourself and the sum of a big cat and a cat.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Reading letters
+"Open your mind!" reads one **character** from the Input. Add 1 and it becomes the next letter.
+@@ex
+Letters.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ Open your mind!
+ Speak your mind!
+ Open your mind!
+ Speak your mind!
+
+[Exeunt]
+@@stdin
+Hi
+@@task
+Read one letter and print the **next** letter of the alphabet.
+@@stdin
+R
+@@sol
+Next.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ Open your mind!
+ You are as good as the sum of yourself and a cat.
+ Speak your mind!
+
+[Exeunt]
+
+@@unit The plot thickens
+@@review
+What does "If so, ..." need first?
+* A question, like "Is Romeo better than nothing?"
+- An exit
+- A scene called So
+
+How does a Shakespeare program loop?
+* "Let us return to scene II" goes back to an earlier scene
+- With a for loop
+- It can't
+
+What does "Remember" do?
+* Pushes a number onto the other character's stack
+- Prints a memory
+- Restarts the play
+
+@@lesson Questions
+A character can ask a question like "Is Romeo better than a cat?" or "Are you as good as nothing?". Then "If so, ..." or "If not, ..." only does the next bit if the answer was yes (or no).
+@@ex
+Choices.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ Listen to your heart!
+ Are you better than a big big cat?
+ If so, you are a cat.
+ If not, you are nothing.
+ Open your heart!
+
+[Exeunt]
+@@stdin
+9
+@@task
+Read a number. If it's worse than 0 (nothing), make it 0. Then print it.
+@@stdin
+-7
+@@sol
+No Negatives.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ Listen to your heart!
+ Are you worse than nothing?
+ If so, you are nothing.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Scenes and loops
+"Let us return to scene II." jumps back to Scene II, which makes a loop. Here Juliet counts Romeo down from 5, and the question stops the loop at 0.
+@@ex
+Countdown.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The plot.
+Scene I: The beginning.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the sum of a big big cat and a cat.
+
+Scene II: The middle.
+
+Juliet:
+ Open your heart!
+ You are as good as the difference between yourself and a cat.
+ Are you better than nothing?
+ If so, let us return to scene II.
+
+[Exeunt]
+@@task
+Count down from 3 instead.
+@@sol
+Countdown.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The plot.
+Scene I: The beginning.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are as good as the sum of a big cat and a cat.
+
+Scene II: The middle.
+
+Juliet:
+ Open your heart!
+ You are as good as the difference between yourself and a cat.
+ Are you better than nothing?
+ If so, let us return to scene II.
+
+[Exeunt]
+
+@@lesson Remembering
+Every character has a **stack**. "Remember X." pushes X onto the other character's stack, and "Recall your past." pops the top back into them. Here Romeo remembers 1, 2 and 3, then recalls them in reverse.
+@@ex
+Memories.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ Remember a cat.
+ Remember a big cat.
+ Remember the sum of a big cat and a cat.
+ Recall your past.
+ Open your heart!
+ Recall your past.
+ Open your heart!
+ Recall your past.
+ Open your heart!
+
+[Exeunt]
+@@task
+Make Romeo remember 4 and then 8, and print them back in reverse (8 then 4).
+@@sol
+Memories.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The only act.
+Scene I: The only scene.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ Remember a big big cat.
+ Remember a big big big cat.
+ Recall your past.
+ Open your heart!
+ Recall your past.
+ Open your heart!
+
+[Exeunt]
+
+@@lesson Final: counting up
+The final act! Juliet starts Romeo at 1, then in Scene II prints him and adds 1 to "yourself" each time round, looping while he's worse than 6.
+@@ex
+Counting Up.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The plot.
+Scene I: The beginning.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are a cat.
+
+Scene II: The middle.
+
+Juliet:
+ Open your heart!
+ You are as good as the sum of yourself and a cat.
+ Are you worse than the sum of a big big cat and a big cat?
+ If so, let us return to scene II.
+
+[Exeunt]
+@@task
+Print the even numbers 2, 4, 6, 8, 10 (start at 2 and add 2 each time while Romeo is worse than 11).
+@@sol
+Evens.
+
+Romeo, a young man of Verona.
+Juliet, a young lady.
+
+Act I: The plot.
+Scene I: The beginning.
+
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are a big cat.
+
+Scene II: The middle.
+
+Juliet:
+ Open your heart!
+ You are as good as the sum of yourself and a big cat.
+ Are you worse than the sum of a big big big cat and the sum of a big cat and a cat?
+ If so, let us return to scene II.
+
+[Exeunt]

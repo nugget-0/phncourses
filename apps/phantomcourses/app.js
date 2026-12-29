@@ -7,7 +7,7 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const WEB = { html: 1, css: 1, bm: 1, psg: 1, three: 1, md: 1, logo: 1, latex: 1, glsl: 1, pixel: 1 };
+const WEB = { html: 1, css: 1, bm: 1, psg: 1, three: 1, md: 1, logo: 1, latex: 1, glsl: 1, pixel: 1, piet: 1 };
 // Languages that can't run on the phone: Check reads the code instead (XML is really parsed).
 const NORUN = { xml: 1, ajava: 1, gradle: 1, ayaml: 1 };
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -304,7 +304,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql', 'logo', 'latex', 'glsl', 'perl', 'pwsh', 'groovy', 'vb', 'scala', 'objc', 'malbolge', 'solidity', 'verilog', 'vhdl', 'inferno', 'pixel', 'grawlix', 'ook', 'befunge', 'brainflak', 'unlambda', 'apl', 'intercal', 'hexagony']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql', 'logo', 'latex', 'glsl', 'perl', 'pwsh', 'groovy', 'vb', 'scala', 'objc', 'malbolge', 'solidity', 'verilog', 'vhdl', 'inferno', 'pixel', 'grawlix', 'ook', 'befunge', 'brainflak', 'unlambda', 'apl', 'intercal', 'hexagony', 'shakespeare', 'chef', 'piet']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -462,6 +462,9 @@ KW["unlambda"] = "";
 KW["apl"] = "";
 KW["intercal"] = "DO PLEASE NOT GIVE UP READ OUT WRITE IN NEXT RESUME FORGET COME FROM ABSTAIN REINSTATE NOTE";
 KW["hexagony"] = "";
+KW["shakespeare"] = "Act Scene Enter Exit Exeunt";
+KW["chef"] = "Ingredients Method Serves Put into mixing bowl Pour contents baking dish";
+KW["piet"] = "";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -532,6 +535,9 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["shakespeare"] = HL["none"];
+HL["chef"] = HL["none"];
+HL["piet"] = HL["none"];
 HL["apl"] = HL["none"];
 HL["intercal"] = HL["none"];
 HL["hexagony"] = HL["none"];
@@ -631,6 +637,9 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["shakespeare"] = "Act Scene Enter Exit Exeunt You are as good as the sum of the difference between the product of the square of twice yourself myself nothing Speak your mind Open your heart Listen to your heart Open your mind Remember Recall your past If so If not let us return to scene proceed better than worse than";
+AC_WORDS["chef"] = "Ingredients Method Serves Put into the mixing bowl Pour contents of the mixing bowl into the baking dish Add Remove Combine Divide Fold Liquefy Take from refrigerator until";
+AC_WORDS["piet"] = "";
 AC_WORDS["apl"] = "";
 AC_WORDS["intercal"] = "DO PLEASE READ OUT WRITE IN GIVE UP NEXT RESUME FORGET COME FROM ABSTAIN FROM REINSTATE NOTE";
 AC_WORDS["hexagony"] = "";
@@ -980,6 +989,9 @@ SYMS["unlambda"] = ["`", ".", "s", "k", "i", "v", "d", "r", "e", "@", "|", "#"];
 SYMS["apl"] = ["\u2190", "\u2373", "\u2374", "\u233d", "+", "-", "\u00d7", "\u00f7", "/", "\\", "*", "\u2308", "\u230a", "|", "!", "=", "\u2260", "<", ">", "\u2264", "\u2265", "\u2191", "\u2193", "\u234b", "\u2352", "\u2262", "\u2218.", "\u00a8", "{", "}", "\u2375", "\u237a", "\u2207", ":", "\u22c4", "\u00af", "'", "(", ")", "[", "]", "\u2395\u2190", "\u235d", "~", "\u220a", ","];
 SYMS["intercal"] = ["DO ", "PLEASE ", "<-", "#", ".", ":", "$", "~", "'", "\"", "(", ")", "+"];
 SYMS["hexagony"] = [";", "!", "@", "?", ",", ")", "(", "~", "{", "}", "'", "\"", "+", "-", "*", "$", "<", ">", "_", "|", "/", "\\", "."];
+SYMS["shakespeare"] = ["[Enter ", "[Exit ", "[Exeunt]", ":", "!", ".", "?", "You are ", "the sum of ", "and ", "a big ", "cat", "pig"];
+SYMS["chef"] = ["Put ", " into the mixing bowl.", "Add ", "Remove ", "Combine ", "Fold ", "Liquefy contents of the mixing bowl.", "Pour contents of the mixing bowl into the baking dish.", "Serves 1.", "g ", "ml "];
+SYMS["piet"] = ["r", "y", "g", "c", "b", "m", "R", "Y", "G", "C", "B", "M", "1", "2", "3", "4", "5", "6", "w", "k"];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -1235,6 +1247,12 @@ function buildDoc(lang, code, l) {
       'document.body.insertAdjacentHTML("beforeend", "<pre style=\'color:#d00;white-space:pre-wrap\'>Bookmarklet error: " + String(e).replace(/</g, "&lt;") + "</pre>"); } };' +
       'addEventListener("load", function () { window.__runBm(); });<\/script></body></html>';
   }
+  if (lang === 'piet') {
+    // Piet pictures draw themselves; the Input comes from the lesson, or the Input box
+    const inBox = document.querySelector('#stdin'), sin = l && l.stdin != null ? l.stdin : (inBox ? inBox.value : '');
+    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' +
+      '<script src="piet.js"><\/script><script>Piet.start(' + JSON.stringify(code).replace(/</g, '\\u003c') + ',' + JSON.stringify(sin).replace(/</g, '\\u003c') + ');<\/script></body></html>';
+  }
   if (lang === 'logo' || lang === 'latex' || lang === 'glsl' || lang === 'pixel') {
     // turtle drawings, LaTeX documents and shaders draw themselves inside the preview; window.__compare checks them against the answer
     const file = { logo: 'logo.js', latex: 'latex.js', glsl: 'glsl.js', pixel: 'pixel.js' }[lang], obj = { logo: 'Logo', latex: 'LaTeX', glsl: 'GLSL', pixel: 'P1xel' }[lang];
@@ -1268,7 +1286,7 @@ function preview(box, lang, code, l) {
   box.innerHTML = '';
   const f = document.createElement('iframe');
   f.className = 'preview';
-  if (lang === 'psg' || lang === 'three' || lang === 'logo' || lang === 'latex' || lang === 'glsl' || lang === 'pixel') f.style.height = '62vh';
+  if (lang === 'psg' || lang === 'three' || lang === 'logo' || lang === 'latex' || lang === 'glsl' || lang === 'pixel' || lang === 'piet') f.style.height = '62vh';
   box.append(f);
   return new Promise(res => {
     f.onload = () => res({ doc: f.contentDocument, win: f.contentWindow });
@@ -1737,7 +1755,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", logo: "Logo", latex: "LaTeX", glsl: "GLSL", perl: "Perl", pwsh: "PowerShell", groovy: "Groovy", vb: "Visual Basic", scala: "Scala", objc: "Objective-C", malbolge: "Malbolge", solidity: "Solidity", verilog: "Verilog", vhdl: "VHDL", inferno: "Commacle", pixel: "P1XEL", grawlix: "Grawlix", ook: "Ook!", befunge: "Befunge", brainflak: "Brain-Flak", unlambda: "Unlambda", apl: "APL", intercal: "INTERCAL", hexagony: "Hexagony", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", logo: "Logo", latex: "LaTeX", glsl: "GLSL", perl: "Perl", pwsh: "PowerShell", groovy: "Groovy", vb: "Visual Basic", scala: "Scala", objc: "Objective-C", malbolge: "Malbolge", solidity: "Solidity", verilog: "Verilog", vhdl: "VHDL", inferno: "Commacle", pixel: "P1XEL", grawlix: "Grawlix", ook: "Ook!", befunge: "Befunge", brainflak: "Brain-Flak", unlambda: "Unlambda", apl: "APL", intercal: "INTERCAL", hexagony: "Hexagony", shakespeare: "Shakespeare", chef: "Chef", piet: "Piet", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2967,7 +2985,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ["logo", "Logo"], ["latex", "LaTeX"], ["glsl", "GLSL"], ["perl", "Perl"], ["pwsh", "PowerShell"], ["groovy", "Groovy"], ["vb", "Visual Basic"], ["scala", "Scala"], ["objc", "Objective-C"], ["malbolge", "Malbolge"], ["solidity", "Solidity"], ["verilog", "Verilog"], ["vhdl", "VHDL"], ["inferno", "Commacle"], ["pixel", "P1XEL"], ["grawlix", "Grawlix"], ["ook", "Ook!"], ["befunge", "Befunge"], ["brainflak", "Brain-Flak"], ["unlambda", "Unlambda"], ["apl", "APL"], ["intercal", "INTERCAL"], ["hexagony", "Hexagony"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ["logo", "Logo"], ["latex", "LaTeX"], ["glsl", "GLSL"], ["perl", "Perl"], ["pwsh", "PowerShell"], ["groovy", "Groovy"], ["vb", "Visual Basic"], ["scala", "Scala"], ["objc", "Objective-C"], ["malbolge", "Malbolge"], ["solidity", "Solidity"], ["verilog", "Verilog"], ["vhdl", "VHDL"], ["inferno", "Commacle"], ["pixel", "P1XEL"], ["grawlix", "Grawlix"], ["ook", "Ook!"], ["befunge", "Befunge"], ["brainflak", "Brain-Flak"], ["unlambda", "Unlambda"], ["apl", "APL"], ["intercal", "INTERCAL"], ["hexagony", "Hexagony"], ["shakespeare", "Shakespeare"], ["chef", "Chef"], ["piet", "Piet"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -3043,6 +3061,9 @@ const STARTER = {
   "apl": "'Hello, Phantom Client!'\n+/\u237310\n",
   "intercal": "DO .1 <- #7\nPLEASE READ OUT .1\nDO GIVE UP\n",
   "hexagony": "H;i;@\n",
+  "shakespeare": "A Tiny Hello.\n\nRomeo, a young man.\nJuliet, a young lady.\n\nAct I: Hello.\nScene I: The start.\n\n[Enter Romeo and Juliet]\n\nJuliet:\n You are a big big big cat.\n Open your heart!\n\n[Exeunt]\n",
+  "chef": "Hi Cake.\n\nIngredients.\n72 ml water\n105 ml milk\n\nMethod.\nPut milk into the mixing bowl.\nPut water into the mixing bowl.\nPour contents of the mixing bowl into the baking dish.\n\nServes 1.\n",
+  "piet": "RRRRR1mk\nkkkkkmmk\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

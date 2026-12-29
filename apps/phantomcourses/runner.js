@@ -333,6 +333,8 @@
     case 'apl': await load('apl.js'); return G.APL.run(code, stdin);
     case 'intercal': await load('intercal.js'); return G.Intercal.run(code, stdin);
     case 'hexagony': await load('hexagony.js'); return G.Hexagony.run(code, stdin);
+    case 'shakespeare': await load('plays.js'); return G.Shakespeare.run(code, stdin);
+    case 'chef': await load('plays.js'); return G.Chef.run(code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);
     case 'prolog': await load('prolog.js'); return G.Prolog.run(code, stdin);
