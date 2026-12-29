@@ -47,9 +47,11 @@ const CHEST_ITEMS = [
   ['mouse', '🖱️', 'Gaming Mouse', 'rare'], ['phones', '🎧', 'Focus Headphones', 'rare'], ['floppy', '💾', 'Floppy Disk', 'rare'], ['stick', '🕹️', 'Retro Joystick', 'rare'],
   ['brain', '🧠', 'Big Brain', 'rare'], ['torch', '🔦', 'Bug Flashlight', 'rare'],
   ['robot', '🤖', 'Robot Buddy', 'epic'], ['ufo', '🛸', 'Debug UFO', 'epic'], ['dragon', '🐉', 'Stack Dragon', 'epic'], ['bolt', '⚡', 'Lightning Compiler', 'epic'],
-  ['crown', '👑', PKEY === 'nugget-learn' ? 'Golden Nugget Crown' : 'Phantom Crown', 'legendary'], ['diamond', '💎', 'Infinite Loop Diamond', 'legendary'], ['galaxy', '🌌', 'Galaxy Brain', 'legendary']];
+  ['crown', '👑', PKEY === 'nugget-learn' ? 'Golden Nugget Crown' : 'Phantom Crown', 'legendary'], ['diamond', '💎', 'Infinite Loop Diamond', 'legendary'], ['galaxy', '🌌', 'Galaxy Brain', 'legendary'],
+  // Mythical: real Phantom Client Lite builds (they still ask for a key from the Phantom key site when you run them)
+  ['phvisual', '👻', 'Phantom Client: Visual', 'mythical', 'phx/visual.txt'], ['phauto', '👻', 'Phantom Client: Auto', 'mythical', 'phx/auto.txt'], ['phdev', '👻', 'Phantom Client: Dev', 'mythical', 'phx/dev.txt']];
 // name, colour, % chance, bonus XP for a duplicate
-const RARITY = { common: ['Common', '#9aa4b2', 60, 20], rare: ['Rare', '#4fa3ff', 27, 40], epic: ['Epic', '#c792ea', 10, 80], legendary: ['Legendary', '#ffcc33', 3, 150] };
+const RARITY = { mythical: ['Mythical', '#ff2255', 0.5, 300], common: ['Common', '#9aa4b2', 59.5, 20], rare: ['Rare', '#4fa3ff', 27, 40], epic: ['Epic', '#c792ea', 10, 80], legendary: ['Legendary', '#ffcc33', 3, 150] };
 const keysNow = () => Math.max(0, Object.keys(P.keyGot || {}).length - 3 * (P.chests || 0));
 const itemsOwned = () => CHEST_ITEMS.filter(it => P.items[it[0]]).length;
 // Code length without spaces and comments, so tidy code isn't punished.
@@ -98,7 +100,7 @@ function openChest() {
     if (keysNow() < 3) return;
     P.chests = (P.chests || 0) + 1;
     let roll = Math.random() * 100, rar = 'common';
-    for (const k of ['legendary', 'epic', 'rare', 'common']) { if (roll < RARITY[k][2]) { rar = k; break; } roll -= RARITY[k][2]; }
+    for (const k of ['mythical', 'legendary', 'epic', 'rare', 'common']) { if (roll < RARITY[k][2]) { rar = k; break; } roll -= RARITY[k][2]; }
     const pool = CHEST_ITEMS.filter(it => it[3] === rar), it = pool[Math.floor(Math.random() * pool.length)];
     const dup = !!P.items[it[0]];
     P.items[it[0]] = (P.items[it[0]] || 0) + 1;
@@ -113,6 +115,12 @@ function openChest() {
       '<div class="mut small" style="margin-top:6px">🎁 Collection ' + itemsOwned() + '/' + CHEST_ITEMS.length + ' · 🗝️ ' + keysNow() + ' key' + (keysNow() === 1 ? '' : 's') + ' left</div>' +
       '<div class="row" style="justify-content:center;margin-top:12px">' + (keysNow() >= 3 ? '<button class="btn-y" id="again">🧰 Open another</button>' : '') +
       '<button id="coll">🎁 Collection</button><button class="closeov">Close</button></div>';
+    if (it[4]) {
+      o.querySelector('.lvlcard').style.boxShadow = '0 0 40px #ff2255';
+      o.querySelector('.lvltitle').insertAdjacentHTML('afterend', '<div class="small" style="margin-top:8px">🤯 The rarest drop there is: a real <b>Phantom Client</b> build! Copy it, paste it into a bookmark\'s URL, then tap the bookmark on a page. It asks for a key from the Phantom key site.</div>' +
+        '<button class="btn-y" id="phxCopy" style="margin-top:10px">📋 Copy ' + esc(it[2]) + '</button>');
+      o.querySelector('#phxCopy').onclick = () => copyPhantom(it);
+    }
     const ag = o.querySelector('#again');
     if (ag) ag.onclick = () => { o.remove(); openChest(); };
     o.querySelector('#coll').onclick = () => { o.remove(); showCollection(); };
@@ -122,7 +130,7 @@ function showCollection() {
   const cells = CHEST_ITEMS.map(it => {
     const n = P.items[it[0]] || 0, R = RARITY[it[3]];
     return '<div class="itemcell" style="border:1px solid ' + (n ? R[1] : 'transparent') + '"><b>' + (n ? it[1] : '❔') + '</b>' + (n ? esc(it[2]) + (n > 1 ? ' ×' + n : '') : '???') +
-      '<div style="color:' + R[1] + '">' + R[0] + '</div></div>';
+      '<div style="color:' + R[1] + '">' + R[0] + '</div>' + (n && it[4] ? '<button data-phx="' + it[0] + '" style="margin-top:4px;font-size:11px;padding:3px 6px">📋 Copy</button>' : '') + '</div>';
   }).join('');
   const o = overlay('<div class="lbl">🎁 Collection · ' + itemsOwned() + '/' + CHEST_ITEMS.length + '</div>' +
     '<div class="mut small">🗝️ ' + keysNow() + '/3 keys · ' + (P.chests || 0) + ' chest' + (P.chests === 1 ? '' : 's') + ' opened. Win a key by passing a lesson with code shorter than the suggested answer (once per lesson, and old lessons count too).</div>' +
@@ -130,6 +138,14 @@ function showCollection() {
     (keysNow() >= 3 ? '<button class="btn-y" id="oc">🧰 Open a chest</button>' : '') + '<button class="closeov">Close</button></div>');
   const oc = o.querySelector('#oc');
   if (oc) oc.onclick = () => { o.remove(); openChest(); };
+  o.querySelectorAll('[data-phx]').forEach(b => { b.onclick = () => copyPhantom(CHEST_ITEMS.find(x => x[0] === b.dataset.phx)); });
+}
+async function copyPhantom(it) {
+  try {
+    const r = await fetch(it[4], { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    copyText((await r.text()).trim(), '👻 ' + it[2] + ' copied! Paste it into a bookmark\'s URL.');
+  } catch (e) { toast('Couldn\'t load it, try again'); }
 }
 /* ---------- Levels ---------- */
 const LEVEL_TITLES = ['Fresh Phantom', 'Code Cadet', 'Bug Hunter', 'Loop Learner', 'Function Fan', 'Array Ace', 'Object Oracle',
@@ -1736,8 +1752,9 @@ function badgeList() {
     ['save', '💾', 'Collector', 'Save a file in the Playground', P.files.length >= 1],
     ['key1', '🗝️', 'Code golfer', 'Win a key by beating a suggested answer', Object.keys(P.keyGot || {}).length >= 1],
     ['chest1', '🧰', 'Treasure hunter', 'Open a chest', (P.chests || 0) >= 1],
+    ['mythic', '👻', 'Mythical', 'Find a Phantom Client build in a chest', CHEST_ITEMS.some(it => it[3] === 'mythical' && P.items[it[0]])],
     ['coll10', '🎁', 'Collector', 'Find 10 different chest items', itemsOwned() >= 10],
-    ['collall', '💎', 'Completionist', 'Find every chest item', itemsOwned() >= CHEST_ITEMS.length],
+    ['collall', '💎', 'Completionist', 'Find every chest item (Mythicals not needed)', CHEST_ITEMS.every(it => it[3] === 'mythical' || P.items[it[0]])],
     ['xp500', '⭐', 'Rising star', 'Earn 500 XP', P.xp >= 500],
     ['xp2000', '🌟', 'Superstar', 'Earn 2000 XP', P.xp >= 2000],
     ['lv5', '🎖️', 'Level 5', 'Reach level 5', levelInfo(P.xp).level >= 5],

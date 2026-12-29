@@ -118,3 +118,6 @@ lessons/vhdl.txt
 lessons/inferno.txt
 lessons/pixel.txt
 lessons/grawlix.txt
+phx/visual.txt
+phx/auto.txt
+phx/dev.txt
