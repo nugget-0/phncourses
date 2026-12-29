@@ -1,0 +1,310 @@
+@@course
+id: pwsh
+name: PowerShell
+lang: pwsh
+icon: 💠
+color: #2671BE
+blurb: Microsoft's shell for automating computers.
+about: **PowerShell** (2006) is the command-line shell and scripting language built into Windows, and it now runs on Mac and Linux too. IT people use it to automate jobs on lots of computers at once. Commands are named **Verb-Noun**, like `Write-Host` or `Get-Date`. Variables start with `$`, and comparisons are words like `-eq` and `-gt`. The big idea is the **pipeline** `|`: one command passes whole objects to the next. Comments start with `#`.
+
+@@unit Basics
+@@review
+How do commands in PowerShell get named?
+* Verb-Noun, like Get-Date
+- noun_verb, like date_get
+- ALL CAPS
+
+What starts a variable?
+* $
+- @
+- %
+
+How do you check if two values are equal?
+* -eq
+- ==
+- =
+
+@@lesson Hello, PowerShell
+`Write-Host` prints text to the screen. You can also just write a value on its own and PowerShell prints it.
+@@ex
+Write-Host "Hello, world!"
+"PowerShell is fun"
+@@task
+Print `I am learning PowerShell` with `Write-Host`.
+@@sol
+Write-Host "I am learning PowerShell"
+
+@@lesson Variables
+Variables start with `$`. In "double quotes", PowerShell puts the variable's value inside the text. 'Single quotes' keep the text exactly as written.
+@@ex
+$name = "Ava"
+$age = 12
+Write-Host "$name is $age years old"
+Write-Host 'This shows $name as it is'
+@@task
+Make `$game` set to `"Minecraft"` and `$hours` set to `3`, then print `I played Minecraft for 3 hours`.
+@@sol
+$game = "Minecraft"
+$hours = 3
+Write-Host "I played $game for $hours hours"
+
+@@lesson Maths
+Use `+ - * /` and `%` (remainder). To do maths **inside** a string, wrap it in `$( )`.
+@@ex
+$a = 7
+$b = 2
+Write-Host ($a + $b)
+Write-Host ($a / $b)
+Write-Host "7 times 2 is $($a * $b)"
+Write-Host ([math]::Round(10 / 3, 2))
+@@task
+With `$price = 4` and `$count = 5`, print `Total: 20` using `$( )` inside the string.
+@@sol
+$price = 4
+$count = 5
+Write-Host "Total: $($price * $count)"
+
+@@lesson Reading input
+`Read-Host` asks a question and returns what the user typed, **as text**. Put `[int]` in front to turn it into a number.
+@@ex
+$name = Read-Host "What's your name"
+Write-Host "Hi, $name!"
+$n = [int](Read-Host "Pick a number")
+Write-Host "Double is $($n * 2)"
+@@stdin
+Kai
+21
+@@task
+Read a number and print its square, like `Square: 49`.
+@@stdin
+7
+@@sol
+$n = [int](Read-Host "Number")
+Write-Host "Square: $($n * $n)"
+
+@@lesson if, elseif, else
+Comparisons are words: `-eq` (equal), `-ne` (not equal), `-gt` (greater than), `-lt` (less than), `-ge`, `-le`. Combine them with `-and` and `-or`.
+@@ex
+$temp = 28
+if ($temp -gt 30) {
+    Write-Host "Hot"
+} elseif ($temp -ge 20) {
+    Write-Host "Warm"
+} else {
+    Write-Host "Cold"
+}
+if ($temp -gt 20 -and $temp -lt 30) { Write-Host "Nice day" }
+@@task
+Read a number. Print `even` if it's even, otherwise `odd`.
+@@stdin
+12
+@@sol
+$n = [int](Read-Host "Number")
+if ($n % 2 -eq 0) {
+    Write-Host "even"
+} else {
+    Write-Host "odd"
+}
+
+@@unit Arrays, loops and hashtables
+@@review
+How do you make an array?
+* @(1, 2, 3)
+- [1, 2, 3] only
+- {1, 2, 3}
+
+How many items does $list have?
+* $list.Count
+- len($list)
+- $list.size()
+
+How do you make a hashtable?
+* @{ Name = "Ava"; Age = 12 }
+- { "Name": "Ava" }
+- hash(Name, Ava)
+
+@@lesson Arrays
+`@( )` makes an array (a list). Get items with `[0]` (counting from 0) and `[-1]` for the last one. `.Count` tells you how many. `+=` adds an item.
+@@ex
+$colors = @("red", "green", "blue")
+Write-Host $colors[0]
+Write-Host $colors[-1]
+Write-Host "Count: $($colors.Count)"
+$colors += "pink"
+Write-Host ($colors -join ", ")
+@@task
+Make `$nums` with `3, 1, 4`, add `1` and `5` to it, then print them joined with ` ` (a space).
+@@sol
+$nums = @(3, 1, 4)
+$nums += 1
+$nums += 5
+Write-Host ($nums -join " ")
+
+@@lesson foreach
+`foreach ($item in $list) { }` runs once for each item. `1..5` makes the numbers 1 to 5.
+@@ex
+foreach ($fruit in @("apple", "banana")) {
+    Write-Host "I like $fruit"
+}
+$total = 0
+foreach ($n in 1..4) {
+    $total += $n
+}
+Write-Host "Total: $total"
+@@task
+Print the 6 times table from `6 x 1 = 6` to `6 x 5 = 30`.
+@@sol
+foreach ($i in 1..5) {
+    Write-Host "6 x $i = $(6 * $i)"
+}
+
+@@lesson for and while
+`for ($i = 0; $i -lt 3; $i++) { }` counts like in C or JavaScript. `while` keeps going while something is true. `break` stops a loop early.
+@@ex
+for ($i = 1; $i -le 3; $i++) {
+    Write-Host "Round $i"
+}
+$n = 1
+while ($n -lt 100) {
+    $n *= 2
+}
+Write-Host $n
+@@task
+Count down from 5 to 1 with a `while` loop, then print `Liftoff!`.
+@@sol
+$n = 5
+while ($n -ge 1) {
+    Write-Host $n
+    $n--
+}
+Write-Host "Liftoff!"
+
+@@lesson Hashtables
+A hashtable stores **key = value** pairs. Use `$h.Key` or `$h["Key"]` to get a value. `[ordered]` keeps them in the order you wrote them.
+@@ex
+$pet = [ordered]@{
+    Name = "Biscuit"
+    Kind = "dog"
+    Age  = 3
+}
+Write-Host "$($pet.Name) is a $($pet.Kind)"
+$pet.Age = 4
+$pet["Toy"] = "ball"
+foreach ($key in $pet.Keys) {
+    Write-Host "$key -> $($pet[$key])"
+}
+@@task
+Make a hashtable `$price` with `apple = 3` and `pear = 5`. Add `kiwi = 2`, then print `kiwi costs 2`.
+@@sol
+$price = @{ apple = 3; pear = 5 }
+$price["kiwi"] = 2
+Write-Host "kiwi costs $($price["kiwi"])"
+
+@@unit Functions and the pipeline
+@@review
+What does | do?
+* Sends the output of one command into the next
+- Means "or"
+- Starts a comment
+
+Inside ForEach-Object { }, what is the current item called?
+* $_
+- $item
+- $this
+
+Which command keeps only the items you want?
+* Where-Object
+- Sort-Object
+- Write-Host
+
+@@lesson Functions
+`function Name { param($a, $b) ... }` makes your own command. Call it like any other command: `Name -a 1 -b 2` or just `Name 1 2` (no brackets or commas!). Whatever the function outputs is its result.
+@@ex
+function Get-Greeting {
+    param($Name)
+    "Hello, $Name!"
+}
+
+function Add-Numbers {
+    param([int]$A, [int]$B)
+    return $A + $B
+}
+
+Get-Greeting -Name "Ava"
+$sum = Add-Numbers 2 3
+Write-Host "Sum is $sum"
+@@task
+Write `function Get-Square` with a parameter `$N` that returns `$N * $N`, then print `Get-Square 9`.
+@@sol
+function Get-Square {
+    param([int]$N)
+    return $N * $N
+}
+
+Get-Square 9
+@@code
+function\s+Get-Square ;; Make a function called Get-Square.
+
+@@lesson The pipeline
+`|` sends things into the next command, one at a time. In `ForEach-Object { }` the current item is `$_`. `Where-Object { }` keeps only items where the test is true.
+@@ex
+1..5 | ForEach-Object { $_ * 10 }
+1..10 | Where-Object { $_ % 3 -eq 0 }
+"cat", "dog", "bird" | ForEach-Object { $_.ToUpper() }
+@@task
+Take the numbers `1..10`, keep only the **even** ones, and output each one squared.
+@@sol
+1..10 | Where-Object { $_ % 2 -eq 0 } | ForEach-Object { $_ * $_ }
+
+@@lesson Sorting and measuring
+`Sort-Object` sorts (add `-Descending` to flip it). `Select-Object -First 3` keeps the first 3. `Measure-Object -Sum -Average` adds things up.
+@@ex
+$scores = 42, 88, 17, 95, 60
+$scores | Sort-Object -Descending | Select-Object -First 3
+$stats = $scores | Measure-Object -Sum -Average -Maximum
+Write-Host "Sum: $($stats.Sum)"
+Write-Host "Best: $($stats.Maximum)"
+@@task
+For the numbers `5, 3, 9, 1, 7`, print them sorted from smallest to largest, then print `Sum: 25`.
+@@sol
+$nums = 5, 3, 9, 1, 7
+$nums | Sort-Object
+$sum = ($nums | Measure-Object -Sum).Sum
+Write-Host "Sum: $sum"
+
+@@lesson Objects
+`[PSCustomObject]@{ }` makes an object with properties. PowerShell shows lists of objects as a neat table. The pipeline can sort and filter them by property!
+@@ex
+$players = @(
+    [PSCustomObject]@{ Name = "Ava"; Score = 120 }
+    [PSCustomObject]@{ Name = "Kai"; Score = 95 }
+    [PSCustomObject]@{ Name = "Mia"; Score = 140 }
+)
+$players | Sort-Object Score -Descending
+$players | Where-Object { $_.Score -gt 100 } | ForEach-Object { "$($_.Name) is in the top league" }
+@@task
+Make three objects with `Name` and `Age`: Leo 10, Zoe 14, Sam 12. Output only the **names** of people older than 11, each on its own line.
+@@sol
+$people = @(
+    [PSCustomObject]@{ Name = "Leo"; Age = 10 }
+    [PSCustomObject]@{ Name = "Zoe"; Age = 14 }
+    [PSCustomObject]@{ Name = "Sam"; Age = 12 }
+)
+$people | Where-Object { $_.Age -gt 11 } | ForEach-Object { $_.Name }
+
+@@lesson Strings and -f
+Strings have methods like `.ToUpper()`, `.Replace()` and `.Length`. The `-f` operator fills in `{0}`, `{1}`... and `{0:N2}` shows 2 decimal places. `-split` and `-replace` work with patterns.
+@@ex
+$s = "PowerShell rocks"
+Write-Host $s.ToUpper()
+Write-Host $s.Length
+Write-Host $s.Replace("rocks", "rules")
+Write-Host ("{0} costs {1:N2} dollars" -f "Pizza", 12.5)
+Write-Host (("a,b,c" -split ",") -join " + ")
+@@task
+Read a word and print `<word> has <n> letters` using `-f`, like `banana has 6 letters`.
+@@stdin
+banana
+@@sol
+$w = Read-Host "Word"
+Write-Host ("{0} has {1} letters" -f $w, $w.Length)

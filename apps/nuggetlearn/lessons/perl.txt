@@ -1,0 +1,422 @@
+@@course
+id: perl
+name: Perl
+lang: perl
+icon: 🐪
+color: #39457E
+blurb: The text-crunching Swiss army knife of the internet.
+about: **Perl** (1987) was the glue of the early web and is still loved for working with text. Its motto is "There's more than one way to do it". Variables have a symbol in front that says what they hold: `$` for one thing (a **scalar**), `@` for a list (an **array**) and `%` for a **hash** (keys and values). Perl's regular expressions are so good that lots of other languages copied them. Start your programs with `use strict;` so Perl catches typos. Comments start with `#`.
+
+@@unit Scalars and printing
+@@review
+Which symbol starts a scalar (one value) variable?
+* $
+- @
+- %
+
+How do you join two strings in Perl?
+* With a dot: $a . $b
+- With a plus: $a + $b
+- With a comma only
+
+Which quotes put a variable's value inside the text?
+* "double quotes"
+- 'single quotes'
+- Both the same
+
+@@lesson Hello, Perl
+`print` shows text. `\n` means "new line". Every statement ends with a `;`.
+@@ex
+use strict;
+use warnings;
+
+print "Hello, world!\n";
+print "Perl is fun\n";
+@@task
+Print `I am learning Perl` on one line and `It has camels` on the next.
+@@sol
+use strict;
+use warnings;
+
+print "I am learning Perl\n";
+print "It has camels\n";
+
+@@lesson Scalar variables
+`my $name = "Ava";` makes a **scalar** variable. Scalars hold one thing: a number or some text. In "double quotes", Perl puts the variable's value in for you.
+@@ex
+use strict;
+use warnings;
+
+my $name = "Ava";
+my $age = 12;
+print "$name is $age years old\n";
+@@task
+Make `$food` set to `"pizza"` and `$slices` set to `8`, then print `pizza has 8 slices`.
+@@sol
+use strict;
+use warnings;
+
+my $food = "pizza";
+my $slices = 8;
+print "$food has $slices slices\n";
+
+@@lesson Maths and strings
+Numbers use `+ - * / % **`. Strings have their own operators: `.` joins them and `x` repeats them. `say` is like `print` but adds the new line for you (you need `use feature 'say';`).
+@@ex
+use strict;
+use warnings;
+use feature 'say';
+
+my $a = 7;
+my $b = 2;
+say $a + $b;
+say $a / $b;
+say $a ** $b;
+say "ha" x 3;
+say "Perl" . "Monks";
+@@task
+With `$w = 6` and `$h = 4`, print the area (`w * h`), then print a line of `=` that many characters long.
+@@sol
+use strict;
+use warnings;
+use feature 'say';
+
+my $w = 6;
+my $h = 4;
+my $area = $w * $h;
+say $area;
+say "=" x $area;
+
+@@lesson Reading input
+`<STDIN>` reads one line that the user types, **including** the Enter at the end. `chomp` removes that Enter.
+@@ex
+use strict;
+use warnings;
+
+print "What's your name? ";
+my $name = <STDIN>;
+chomp($name);
+print "\nHi, $name!\n";
+@@stdin
+Kai
+@@task
+Read a number and print it doubled, like `Double: 14`.
+@@stdin
+7
+@@sol
+use strict;
+use warnings;
+
+my $n = <STDIN>;
+chomp($n);
+print "Double: ", $n * 2, "\n";
+
+@@lesson if, elsif, else
+Numbers are compared with `== != < > <= >=`. Text is compared with **words**: `eq ne lt gt`. Note that Perl spells it `elsif`!
+@@ex
+use strict;
+use warnings;
+
+my $score = 72;
+if ($score >= 90) {
+    print "A\n";
+} elsif ($score >= 70) {
+    print "B\n";
+} else {
+    print "Keep going\n";
+}
+
+my $pet = "cat";
+print "Meow\n" if $pet eq "cat";
+@@task
+Read a number. Print `even` if it's even and `odd` if it's odd. (Hint: `%`)
+@@stdin
+9
+@@sol
+use strict;
+use warnings;
+
+my $n = <STDIN>;
+chomp($n);
+if ($n % 2 == 0) {
+    print "even\n";
+} else {
+    print "odd\n";
+}
+
+@@unit Arrays, hashes and loops
+@@review
+How do you get the first item of @list?
+* $list[0]
+- @list[1]
+- $list{0}
+
+How do you get a value from a hash %age?
+* $age{"Ava"}
+- $age["Ava"]
+- %age->Ava
+
+Which loop goes through every item of a list?
+* foreach
+- until
+- unless
+
+@@lesson Arrays
+`@` arrays hold a list. To get **one** item, use `$` and the position: `$colors[0]` (counting from 0). `scalar(@colors)` is how many there are, and `$#colors` is the last position.
+@@ex
+use strict;
+use warnings;
+
+my @colors = ("red", "green", "blue");
+print "First: $colors[0]\n";
+print "Last: $colors[-1]\n";
+print "How many: ", scalar(@colors), "\n";
+push @colors, "pink";
+print "All: @colors\n";
+@@task
+Make `@nums` with `3, 1, 4`. Push `1` and `5` onto it, then print `3 1 4 1 5` (use `"@nums"`).
+@@sol
+use strict;
+use warnings;
+
+my @nums = (3, 1, 4);
+push @nums, 1, 5;
+print "@nums\n";
+
+@@lesson foreach loops
+`foreach my $x (@list) { ... }` runs once for each item. `1..5` makes the list 1, 2, 3, 4, 5.
+@@ex
+use strict;
+use warnings;
+
+foreach my $fruit ("apple", "banana") {
+    print "I like $fruit\n";
+}
+my $total = 0;
+foreach my $n (1..4) {
+    $total += $n;
+}
+print "Total: $total\n";
+@@task
+Print the 7 times table from `7 x 1 = 7` to `7 x 5 = 35`.
+@@sol
+use strict;
+use warnings;
+
+foreach my $i (1..5) {
+    my $answer = 7 * $i;
+    print "7 x $i = $answer\n";
+}
+
+@@lesson while and last
+`while` repeats as long as something is true. `last` jumps out of a loop, and `next` skips to the next round.
+@@ex
+use strict;
+use warnings;
+
+my $n = 1;
+while ($n < 100) {
+    $n *= 2;
+}
+print "$n\n";
+
+foreach my $i (1..10) {
+    next if $i % 2;
+    last if $i > 6;
+    print "$i ";
+}
+print "\n";
+@@task
+Count down from 5 to 1 with a `while` loop, then print `Liftoff!`.
+@@sol
+use strict;
+use warnings;
+
+my $n = 5;
+while ($n >= 1) {
+    print "$n\n";
+    $n--;
+}
+print "Liftoff!\n";
+
+@@lesson Hashes
+A `%` hash stores **key => value** pairs, like a dictionary. Get one value with `$hash{key}`. `keys %hash` lists the keys — sort them so they come out in order.
+@@ex
+use strict;
+use warnings;
+
+my %age = (Ava => 12, Kai => 11, Mia => 13);
+print "Kai is $age{Kai}\n";
+$age{Leo} = 10;
+foreach my $name (sort keys %age) {
+    print "$name: $age{$name}\n";
+}
+@@task
+Make a hash `%price` with `apple => 3` and `pear => 5`. Add `kiwi => 2`, then print every fruit and its price in sorted order, like `apple costs 3`.
+@@sol
+use strict;
+use warnings;
+
+my %price = (apple => 3, pear => 5);
+$price{kiwi} = 2;
+foreach my $f (sort keys %price) {
+    print "$f costs $price{$f}\n";
+}
+
+@@unit Text, subs and regex
+@@review
+Which operator checks a string against a regex?
+* =~
+- ==
+- eq
+
+What does $1 hold after a match?
+* What the first ( ) group matched
+- The first argument of a sub
+- The number 1
+
+How do you get the arguments inside a sub?
+* From @_ (for example with shift)
+- From $args
+- From %ARGS
+
+@@lesson split and join
+`split` cuts a string into a list, and `join` glues a list together into a string.
+@@ex
+use strict;
+use warnings;
+
+my $line = "red,green,blue";
+my @parts = split /,/, $line;
+print "There are ", scalar(@parts), " colours\n";
+print join(" | ", @parts), "\n";
+print join("-", reverse @parts), "\n";
+@@task
+Read a line of words separated by spaces, and print them joined with `, ` in **sorted** order.
+@@stdin
+pear apple mango
+@@sol
+use strict;
+use warnings;
+
+my $line = <STDIN>;
+chomp($line);
+my @words = split / /, $line;
+print join(", ", sort @words), "\n";
+
+@@lesson Subroutines
+`sub name { ... }` makes your own function (Perl calls them **subs**). The arguments arrive in the special array `@_`, and `shift` takes the first one.
+@@ex
+use strict;
+use warnings;
+
+sub greet {
+    my $name = shift;
+    return "Hello, $name!";
+}
+
+sub add {
+    my ($a, $b) = @_;
+    return $a + $b;
+}
+
+print greet("Ava"), "\n";
+print add(2, 3), "\n";
+@@task
+Write `sub square` that returns a number times itself, then print `square(9)`.
+@@sol
+use strict;
+use warnings;
+
+sub square {
+    my $n = shift;
+    return $n * $n;
+}
+
+print square(9), "\n";
+@@code
+sub\s+square ;; Write a sub called square.
+
+@@lesson Regular expressions
+`$text =~ /pattern/` checks if the text matches. Put ( ) around parts to **capture** them into `$1`, `$2`... `\d` means a digit, `\w` a letter or digit, `+` means "one or more".
+@@ex
+use strict;
+use warnings;
+
+my $s = "Order 66 shipped on day 12";
+if ($s =~ /(\d+)/) {
+    print "First number: $1\n";
+}
+my @all = $s =~ /(\d+)/g;
+print "All numbers: @all\n";
+print "Has 'ship'\n" if $s =~ /ship/i;
+@@task
+Read a line like `name=Kai` and print `Key: name` and `Value: Kai` using a regex with two captures.
+@@stdin
+name=Kai
+@@sol
+use strict;
+use warnings;
+
+my $line = <STDIN>;
+chomp($line);
+if ($line =~ /(\w+)=(\w+)/) {
+    print "Key: $1\n";
+    print "Value: $2\n";
+}
+
+@@lesson Search and replace
+`s/old/new/` replaces the first match, and adding `g` at the end replaces **all** of them. `tr/a-z/A-Z/` swaps letters one by one.
+@@ex
+use strict;
+use warnings;
+
+my $text = "I like cats. cats are great.";
+$text =~ s/cats/dogs/g;
+print "$text\n";
+
+my $shout = "quiet please";
+$shout =~ tr/a-z/A-Z/;
+print "$shout\n";
+@@task
+Read a line and replace every space with `_`, then print it.
+@@stdin
+my cool file name
+@@sol
+use strict;
+use warnings;
+
+my $line = <STDIN>;
+chomp($line);
+$line =~ s/ /_/g;
+print "$line\n";
+
+@@lesson Counting words
+Here's a classic Perl job: count how many times each word appears, using a hash and `++`.
+@@ex
+use strict;
+use warnings;
+
+my @words = qw(a b a c b a);
+my %count;
+$count{$_}++ foreach @words;
+foreach my $w (sort keys %count) {
+    printf "%-3s %d\n", $w, $count{$w};
+}
+@@task
+Read a line of words, count them with a hash, and print each word and its count in sorted order, like `cat 2`.
+@@stdin
+cat dog cat bird dog cat
+@@sol
+use strict;
+use warnings;
+
+my $line = <STDIN>;
+chomp($line);
+my %count;
+foreach my $w (split / /, $line) {
+    $count{$w}++;
+}
+foreach my $w (sort keys %count) {
+    print "$w $count{$w}\n";
+}

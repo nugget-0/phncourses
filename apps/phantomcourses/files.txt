@@ -7,6 +7,8 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+pwsh.js
+perl.js
 glsl.js
 latex.js
 logo.js
@@ -93,3 +95,5 @@ lessons/graphql.txt
 lessons/logo.txt
 lessons/latex.txt
 lessons/glsl.txt
+lessons/perl.txt
+lessons/pwsh.txt
