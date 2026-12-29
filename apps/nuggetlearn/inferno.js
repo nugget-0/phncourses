@@ -1,4 +1,4 @@
-/* Inferno — an esoteric language made for PhantomCourses / Nugget Learn.
+/* Commacle (id: inferno) — an esoteric language made for PhantomCourses / Nugget Learn.
    The only code character is the comma. Commas are grouped into "bursts" (separated by spaces or new lines).
    Each burst is one instruction, but WHICH instruction it is changes all the time:
        op = (commas + step + acc) mod 10
@@ -19,12 +19,12 @@
       if (c === '\n') { line++; i++; continue; }
       if (c === ' ' || c === '\t' || c === '\r') { i++; continue; }
       if (c !== ',') {
-        throw new Error('line ' + line + ': the Inferno only accepts commas, but you wrote \'' + c + '\'. (Spaces and new lines can only separate bursts.)');
+        throw new Error('line ' + line + ': Commacle only accepts commas, but you wrote \'' + c + '\'. (Spaces and new lines can only separate bursts.)');
       }
       var start = i, l0 = line;
       while (i < n && code[i] === ',') i++;
       var len = i - start;
-      if (len === 4) throw new Error('line ' + l0 + ': burst #' + (bursts.length + 1) + ' has exactly 4 commas. The Inferno forbids 4. (Use 14 instead, it means the same thing.)');
+      if (len === 4) throw new Error('line ' + l0 + ': burst #' + (bursts.length + 1) + ' has exactly 4 commas. Commacle forbids 4. (Use 14 instead, it means the same thing.)');
       bursts.push({ n: len, line: l0 });
     }
     return bursts;
@@ -33,7 +33,7 @@
   function run(code, stdin) {
     var bursts;
     try { bursts = parse(code); } catch (e) { return { out: '', err: e.message }; }
-    if (!bursts.length) return { out: '', err: 'The program is empty. Even in the Inferno you need at least one comma.' };
+    if (!bursts.length) return { out: '', err: 'The program is empty. Even Commacle needs at least one comma.' };
     var acc = 0, step = 0, pc = 0, ptr = 0, mem = [0, 0, 0, 0, 0, 0, 0], out = '', inp = String(stdin || ''), ip = 0;
     var trace = [];
     function log(b, op, before) {
@@ -44,7 +44,7 @@
       if (pc >= bursts.length) {
         return { out: '', err: '🔥 Your program ran off the end without reaching ☠ (halt), so all its output burned.\nLast steps:\n' + trace.join('\n') };
       }
-      if (step >= MAX_STEPS) return { out: '', err: '🔥 Trapped in the Inferno forever (more than ' + MAX_STEPS + ' steps). All output burned.\nLast steps:\n' + trace.join('\n') };
+      if (step >= MAX_STEPS) return { out: '', err: '🔥 Trapped in Commacle forever (more than ' + MAX_STEPS + ' steps). All output burned.\nLast steps:\n' + trace.join('\n') };
       var b = bursts[pc], op = (b.n + step + acc) % 10, before = acc, next = pc + 1;
       switch (op) {
         case 0: acc = (acc + 1) & 255; break;

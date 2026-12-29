@@ -1,20 +1,20 @@
 @@course
 id: inferno
-name: Inferno
+name: Commacle
 lang: inferno
 icon: 🔥
 color: #B3001B
 blurb: The hardest language in the app. Only commas. Abandon all hope.
-about: **Inferno** was made just for this app, to be even worse than Malbolge (Malbolge is named after the 8th circle of hell, so this one is the 9th). The only character you can use is the **comma** `,`. A group of commas is a **burst**, and bursts are separated by spaces or new lines. Each burst is one instruction, but which instruction changes all the time: **instruction = (commas + step + acc) mod 10**, where `step` counts the instructions that already ran (starting at 0) and `acc` is a number from 0 to 255 that the program carries around. The 10 instructions: **0** ⬆ add 1 · **1** ⬇ take 1 · **2** ✖ double · **3** 🔥 print acc as a character · **4** ↔ swap acc with memory · **5** → next memory cell · **6** ↩ jump to the start if acc isn't 0 · **7** ☠ halt · **8** ⊕ xor 85 · **9** 👁 read a character. Two more rules: a burst of exactly **4** commas is forbidden (use 14, which means the same), and if your program never reaches ☠, **all of its output burns**. Grab paper. You'll need it.
+about: **Commacle** was made just for this app, to be even worse than Malbolge (Malbolge is named after the 8th circle of hell; Commacle is the 9th, and it's made entirely of commas). The only character you can use is the **comma** `,`. A group of commas is a **burst**, and bursts are separated by spaces or new lines. Each burst is one instruction, but which instruction changes all the time: **instruction = (commas + step + acc) mod 10**, where `step` counts the instructions that already ran (starting at 0) and `acc` is a number from 0 to 255 that the program carries around. The 10 instructions: **0** ⬆ add 1 · **1** ⬇ take 1 · **2** ✖ double · **3** 🔥 print acc as a character · **4** ↔ swap acc with memory · **5** → next memory cell · **6** ↩ jump to the start if acc isn't 0 · **7** ☠ halt · **8** ⊕ xor 85 · **9** 👁 read a character. Two more rules: a burst of exactly **4** commas is forbidden (use 14, which means the same), and if your program never reaches ☠, **all of its output burns**. Grab paper. You'll need it.
 
-@@unit Entering the Inferno
+@@unit Entering Commacle
 @@review
-Which characters can Inferno code use?
+Which characters can Commacle code use?
 * Only commas (spaces and new lines just separate bursts)
 - Commas and full stops
 - Any character, commas are just faster
 
-How does Inferno decide what a burst does?
+How does Commacle decide what a burst does?
 * (commas + step + acc) mod 10
 - The number of commas, always
 - It's random every time
@@ -25,7 +25,7 @@ What happens if a program never reaches ☠ (halt)?
 - It halts by itself at the end
 
 @@lesson Abandon all hope
-This program prints `Hello, Inferno!`. Yes, really. Every group of commas is one **burst**, and each burst is one instruction. The simplest possible program is a single ☠ **halt**. At the start, `step` is 0 and `acc` is 0, so you need `(commas + 0 + 0) mod 10 = 7`.
+This program prints `Hello, Commacle!`. Yes, really. Every group of commas is one **burst**, and each burst is one instruction. The simplest possible program is a single ☠ **halt**. At the start, `step` is 0 and `acc` is 0, so you need `(commas + 0 + 0) mod 10 = 7`.
 @@ex
 ,,,,,,,,,, ,,,,,, ,,,,, ,,,,, ,,,,,, ,,,
 ,,,,, ,,, ,,,,,,,,,,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,
@@ -34,15 +34,17 @@ This program prints `Hello, Inferno!`. Yes, really. Every group of commas is one
 ,,,,,,,,, ,,,,, ,,,,,,,,, ,,,,,,,, ,,,,, ,,
 ,,,,,,,, ,,,,,,,, ,,,,,,,,,, ,,,,,, ,,,,,,, ,,,,,
 ,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,,,,,,,,,, ,,, ,,,,,,,,,,
-,,,,,,,,, ,, ,,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,, ,,,
-,, ,,,,,,, ,,,,, ,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,,
-,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,, ,, ,,,,,,,,,
-,,,,,,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,,, ,,,,,, ,,,,,
-,,,,,, ,,, ,,,,,,, ,,, ,,,,,,,,, ,,,,,,,,
-,,,,,, ,,,,,, ,,,,,, ,,,,,,, ,,,,, ,,
-,,,,, ,,,,,,,, , ,,,,,,,, ,,,,,,,, ,,,,,
-,,,,, ,,,,,,, ,, ,,,,,,,,,, ,,,,,,,, ,,,,,,
-,,,,,, ,,,,,,, ,,,,,,,, ,,,,,,,,,,
+,,,,,,,,, ,, ,,,,,,,,,, ,,,,,, ,,,,,,, ,,,,,,,,,
+,,,,,,,, ,,,,,, ,,,,,,, ,,,,,,, ,,,,,,,, ,,,,,
+,,,,, ,,,,,,, ,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,
+,, ,,, ,,,,, ,, ,,,,,,,,, ,,,,,,,,,,
+,,,,,,,, ,,,,,,,,, ,,,,,,,,,,,,,, ,,,,, ,,,,,,, ,,,,,,,,
+,,,,,, ,, ,, ,,,,,,,,, ,,,,,,,,,, ,,,
+, , ,, ,, ,, ,,,,,,,,
+,,,,,,,,,, ,, ,, ,,, ,,,,,,, ,,,,,,,,,,,,,,
+,,,,,,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,
+,,,,,, ,,,,,, ,,, ,,,,,,,,, ,,,,,,,, ,,,,,,,,,
+,
 @@task
 Write a program that does nothing but halt straight away: one burst that becomes ☠ (instruction 7) at step 0, with acc 0.
 @@code
@@ -161,7 +163,7 @@ Print `Hi` (`H` is 72, `i` is 105). And don't forget ☠.
 ,,,,,,,,,,,,,, ,,,,, ,,,,,,,
 
 @@lesson Reading more
-👁 reads the next character of the Input each time. When the Input runs out, 👁 gives 0. Every character's code changes acc, so you have to know the Input before you can write the program. In Inferno you can only echo the Input you planned for!
+👁 reads the next character of the Input each time. When the Input runs out, 👁 gives 0. Every character's code changes acc, so you have to know the Input before you can write the program. In Commacle you can only echo the Input you planned for!
 @@ex
 ,,,,,,,,, , ,,,,, ,,, ,,,
 @@stdin
@@ -180,12 +182,12 @@ What does ↩ do?
 - Jumps back and resets step to 0
 - Ends the program
 
-Why do loops in Inferno go wild?
+Why do loops in Commacle go wild?
 * step is different the second time, so every burst means something new
 - Loops aren't allowed
 - The commas get deleted
 
-Is there an easy way to write Inferno?
+Is there an easy way to write Commacle?
 * No. Plan every burst on paper.
 - Yes, just type random commas
 - Yes, write it in Python first
@@ -241,23 +243,25 @@ The final boss. If you finish this, you have officially written the world's hard
 ,,,,,,,,, ,,,,, ,,,,,,,,, ,,,,,,,, ,,,,, ,,
 ,,,,,,,, ,,,,,,,, ,,,,,,,,,, ,,,,,, ,,,,,,, ,,,,,
 ,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,,,,,,,,,, ,,, ,,,,,,,,,,
-,,,,,,,,, ,, ,,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,, ,,,
-,, ,,,,,,, ,,,,, ,,,,,,, ,,,,,,,, ,,,,,,,,,,,,,,
-,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,, ,, ,,,,,,,,,
-,,,,,,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,,, ,,,,,, ,,,,,
-,,,,,, ,,, ,,,,,,, ,,, ,,,,,,,,, ,,,,,,,,
-,,,,,, ,,,,,, ,,,,,, ,,,,,,, ,,,,, ,,
-,,,,, ,,,,,,,, , ,,,,,,,, ,,,,,,,, ,,,,,
-,,,,, ,,,,,,, ,, ,,,,,,,,,, ,,,,,,,, ,,,,,,
-,,,,,, ,,,,,,, ,,,,,,,, ,,,,,,,,,,
-@@task
-Print `INFERNO`.
-@@sol
-,,,,,,,,,, ,,,,,, ,,,,, ,,,,, ,,,,,, ,,,
-,, ,,, , ,,,,,,,, ,,,,,,,, ,,
-,,, ,, ,,,,,,,,,, ,,,,,,,,,, , ,,,,,,
-,,,,, ,,,,, ,,,,,,,,,, ,,,,,, ,,,,,,,,,,,,,, ,,,,,,,,,
-,,,,,,,,,, ,,,,,, ,,,,,,, ,,, ,,,,,, ,
-, ,,,,,,,,,, , ,,,,,,,,, ,,,,,,, ,,,,,,,,
-,,,,,,,,, ,,,,,, ,,,,,,,,,,,,,, ,,,,,,,,,,,,,, ,, ,,,
+,,,,,,,,, ,, ,,,,,,,,,, ,,,,,, ,,,,,,, ,,,,,,,,,
+,,,,,,,, ,,,,,, ,,,,,,, ,,,,,,, ,,,,,,,, ,,,,,
+,,,,, ,,,,,,, ,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,
+,, ,,, ,,,,, ,, ,,,,,,,,, ,,,,,,,,,,
+,,,,,,,, ,,,,,,,,, ,,,,,,,,,,,,,, ,,,,, ,,,,,,, ,,,,,,,,
+,,,,,, ,, ,, ,,,,,,,,, ,,,,,,,,,, ,,,
+, , ,, ,, ,, ,,,,,,,,
+,,,,,,,,,, ,, ,, ,,, ,,,,,,, ,,,,,,,,,,,,,,
+,,,,,,,,,, ,,,,,,,, ,,,,,,,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,
+,,,,,, ,,,,,, ,,, ,,,,,,,,, ,,,,,,,, ,,,,,,,,,
 ,
+@@task
+Print `COMMACLE`.
+@@sol
+,,,,,,,,,, ,,,,,,,, ,,,,,,,, , ,,,,,,, ,,,,,
+,,,,,,, ,,,,,,,,, ,,,,,,,,,,,,,, ,, ,, ,,,
+,,,,,, ,,,,,,,,, ,,,,, ,,,,, ,,,,,,,, ,,,,,,,,,
+,,,,,,,,,, ,,,,,, ,,,,,,,,,,,,,, ,,,,, ,,,,,,,, ,,,,,,
+,,,,,, , ,, ,,,,,,,,, ,,, ,
+, ,,, ,,,,,,,,,,,,,, ,,,,,,,,, ,,,,,,, ,,,,,,,,,,
+,,,,,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,,, ,,, ,
+,, ,,,,,,,,,,,,,,
