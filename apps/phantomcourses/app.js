@@ -3078,7 +3078,7 @@ function playground(lang) {
   const file = P.files.find(f => f.id === P.playFile[lang] && f.lang === lang) || null;
   let h = topbar('Playground', '<button id="files">📁 Files</button>');
   const curName = (PLAY.find(x => x[0] === lang) || [lang, lang])[1];
-  h += '<div class="row" style="margin:6px 0;align-items:center"><span class="grow small">Language: <b>' + esc(curName) + '</b></span>' +
+  h += '<div class="row" style="margin:6px 0;align-items:center"><span class="grow"></span>' +
     '<button id="langtog" class="small" style="padding:4px 10px">' + (P.hideLangs ? '🔽 Show languages' : '🔼 Hide languages') + '</button></div>';
   h += '<div id="langbox"' + (P.hideLangs ? ' style="display:none"' : '') + '><input id="lsearch" type="search" placeholder="🔍 Search ' + PLAY.length + ' languages..." value="' + esc(window.__lq || '') + '" ' +
     'style="width:100%;box-sizing:border-box;padding:9px 12px;margin:0 0 8px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.08);color:inherit;font-size:15px">' +
