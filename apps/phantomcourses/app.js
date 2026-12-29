@@ -183,7 +183,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql', 'logo', 'latex', 'glsl', 'perl', 'pwsh', 'groovy', 'vb', 'scala', 'objc']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql', 'logo', 'latex', 'glsl', 'perl', 'pwsh', 'groovy', 'vb', 'scala', 'objc', 'malbolge', 'solidity', 'verilog', 'vhdl']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -327,6 +327,10 @@ KW["groovy"] = "def var if else while for in return break continue switch case d
 KW["vb"] = "Module End Sub Function Dim As If Then ElseIf Else For To Step Next Each In While Do Loop Until Return Select Case Is Class New Me Public Private True False Nothing And Or Not AndAlso OrElse Mod Integer String Double Boolean Try Catch Finally Throw Exit Continue Const Of";
 KW["scala"] = "val var def if else match case for yield while do return class case object trait extends with new import true false null this super override try catch finally throw";
 KW["objc"] = "int double float char BOOL YES NO nil self super if else for while do switch case default break continue return void id instancetype NSString NSArray NSDictionary NSNumber NSMutableArray NSMutableDictionary";
+KW["malbolge"] = "";
+KW["solidity"] = "pragma solidity contract function returns return public private internal external view pure payable memory storage calldata string uint uint256 int bool address mapping struct event emit require revert if else for while constructor modifier msg sender value true false is override virtual";
+KW["verilog"] = "module endmodule input output inout wire reg integer assign always initial begin end if else case endcase default for while repeat forever posedge negedge localparam parameter";
+KW["vhdl"] = "library use entity architecture of is begin end process signal variable constant port map in out std_logic std_logic_vector unsigned integer if then elsif else case when others loop for wait until report severity downto to and or not xor type";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -397,6 +401,10 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["malbolge"] = HL["none"];
+HL["solidity"] = HL["java"];
+HL["verilog"] = HL["cpp"];
+HL["vhdl"] = HL["none"];
 HL["scala"] = HL["java"];
 HL["objc"] = HL["cpp"];
 HL["groovy"] = HL["java"];
@@ -482,6 +490,10 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["malbolge"] = "";
+AC_WORDS["solidity"] = "pragma solidity contract function returns return public private view pure payable memory string uint256 uint int bool address mapping struct event emit require revert constructor modifier msg.sender msg.value block.timestamp console.log";
+AC_WORDS["verilog"] = "module endmodule input output wire reg integer assign always initial begin end posedge negedge case endcase default localparam $display $finish $time $monitor repeat forever";
+AC_WORDS["vhdl"] = "library ieee use entity architecture process signal variable constant port map std_logic std_logic_vector unsigned integer rising_edge report severity failure wait until downto others to_unsigned to_integer to_string integer'image";
 AC_WORDS["scala"] = "println val var def match case for yield List Map Set Option Some None map filter foreach foldLeft mkString sum max min sorted head tail size toInt readLine case class object trait extends";
 AC_WORDS["objc"] = "NSLog NSString NSArray NSMutableArray NSDictionary NSMutableDictionary NSNumber @interface @implementation @end @property @autoreleasepool alloc init self super stringWithFormat: length uppercaseString addObject: count objectAtIndex: intValue scanf printf return YES NO nil";
 AC_WORDS["groovy"] = "println print def each collect findAll find sum max min sort join size times upto toInteger toUpperCase toLowerCase reverse contains intdiv class return System.in.newReader().readLine() it";
@@ -803,6 +815,10 @@ SYMS["groovy"] = ["{", "}", "(", ")", "\"", "$", "->", "[", "]", ":", "it", ".",
 SYMS["vb"] = ["(", ")", "\"", "&", "=", "<>", ".", "'", "_", ","];
 SYMS["scala"] = ["{", "}", "(", ")", "\"", "=>", "_", "<-", ":", "$", "[", "]", "."];
 SYMS["objc"] = ["@", "[", "]", "{", "}", "(", ")", ";", "\"", "*", "%@", ":"];
+SYMS["malbolge"] = ["j", "i", "*", "p", "<", "/", "v", "o"];
+SYMS["solidity"] = ["{", "}", "(", ")", ";", "\"", "=>", "[", "]", ".", "_", ">="];
+SYMS["verilog"] = ["#", "@", "(", ")", ";", "[", "]", ":", "<=", "{", "}", "'b", "$display"];
+SYMS["vhdl"] = ["<=", ":=", ";", "(", ")", "'", "\"", "&", "=>", "--"];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -1543,7 +1559,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", logo: "Logo", latex: "LaTeX", glsl: "GLSL", perl: "Perl", pwsh: "PowerShell", groovy: "Groovy", vb: "Visual Basic", scala: "Scala", objc: "Objective-C", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", logo: "Logo", latex: "LaTeX", glsl: "GLSL", perl: "Perl", pwsh: "PowerShell", groovy: "Groovy", vb: "Visual Basic", scala: "Scala", objc: "Objective-C", malbolge: "Malbolge", solidity: "Solidity", verilog: "Verilog", vhdl: "VHDL", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2762,7 +2778,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ["logo", "Logo"], ["latex", "LaTeX"], ["glsl", "GLSL"], ["perl", "Perl"], ["pwsh", "PowerShell"], ["groovy", "Groovy"], ["vb", "Visual Basic"], ["scala", "Scala"], ["objc", "Objective-C"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ["logo", "Logo"], ["latex", "LaTeX"], ["glsl", "GLSL"], ["perl", "Perl"], ["pwsh", "PowerShell"], ["groovy", "Groovy"], ["vb", "Visual Basic"], ["scala", "Scala"], ["objc", "Objective-C"], ["malbolge", "Malbolge"], ["solidity", "Solidity"], ["verilog", "Verilog"], ["vhdl", "VHDL"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Phantom Client";\nconsole.log(name);\n',
   ts: 'const name: string = "PhantomClient";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2824,6 +2840,10 @@ const STARTER = {
   "vb": "Module Program\n    Sub Main()\n        Dim name As String = \"Phantom Client\"\n        Console.WriteLine(\"Hello, \" & name & \"!\")\n    End Sub\nEnd Module\n",
   "scala": "@main def run(): Unit = {\n  val name = \"Phantom Client\"\n  println(s\"Hello, $name!\")\n  List(1, 2, 3).foreach(n => println(s\"Round $n\"))\n}\n",
   "objc": "#import <Foundation/Foundation.h>\n\nint main(int argc, const char * argv[]) {\n    @autoreleasepool {\n        NSString *name = @\"Phantom Client\";\n        NSLog(@\"Hello, %@!\", name);\n    }\n    return 0;\n}\n",
+  "malbolge": "DCBA@?>=6;:981U543,10).-,+*)\"F~%${\"!~}|{tyxq76tsrqponmOkd*hgfedcba`B^W\\[TYXWPOs6RQPOHMLEJIHA@dDCBA@?>=<;:9876543210/.-,+*j\"F&%$#\"!~}|{zyxwvutsrqponmOkd*ha`_^$baCY}@VUTxXWVUTSRQPIHGkX\n",
+  "solidity": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Hello {\n    string public greeting = \"Hello, Phantom Client!\";\n}\n",
+  "verilog": "module hello;\n  initial begin\n    $display(\"Hello, Phantom Client!\");\n    $finish;\n  end\nendmodule\n",
+  "vhdl": "entity hello is\nend entity;\n\narchitecture sim of hello is\nbegin\n  process\n  begin\n    report \"Hello, Phantom Client!\";\n    wait;\n  end process;\nend architecture;\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

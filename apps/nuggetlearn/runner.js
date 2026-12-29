@@ -320,6 +320,10 @@
     case 'vb': await load('vb.js'); return G.VBLang.run(code, stdin);
     case 'scala': await load('scala.js'); return G.ScalaLang.run(code, stdin);
     case 'objc': await load('objc.js'); return G.ObjCLang.run(code, stdin);
+    case 'malbolge': await load('malbolge.js'); return G.Malbolge.run(code, stdin);
+    case 'solidity': await load('solidity.js'); return G.SolidityLang.run(code, stdin);
+    case 'verilog': await load('hdl.js'); return G.HDL.verilog(code, stdin);
+    case 'vhdl': await load('hdl.js'); return G.HDL.vhdl(code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);
     case 'prolog': await load('prolog.js'); return G.Prolog.run(code, stdin);

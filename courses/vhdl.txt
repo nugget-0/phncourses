@@ -1,0 +1,767 @@
+@@course
+id: vhdl
+name: VHDL
+lang: vhdl
+icon: 🔋
+color: #7A4FB5
+blurb: The careful, wordy way to design chips — used in planes, trains and FPGAs.
+about: **VHDL** (1987) was made for the US military to describe electronic circuits, and it's still used everywhere reliability matters: aircraft, trains, satellites and lots of FPGA projects. Like Verilog, it describes **hardware**, not steps. A design has two parts: an **entity** (the outside: its pins) and an **architecture** (the inside: how it works). Code runs in **processes**, and you print with `report`, which shows the current time too. It's not case-sensitive, and comments start with `--`.
+
+@@unit Basics
+@@review
+What are the two parts of a VHDL design?
+* An entity (the pins) and an architecture (the inside)
+- A head and a body
+- A class and a method
+
+How do you print a message in VHDL?
+* report "Hello";
+- print("Hello");
+- $display("Hello");
+
+What starts a comment in VHDL?
+* --
+- //
+- #
+
+@@lesson Hello, VHDL
+An `entity` with no pins is a **testbench**. Its `architecture` has a `process`, which runs top to bottom. `report` prints a message (with the time in front). `wait;` at the end means "stop here forever" — without it, a process loops back to the start!
+@@ex
+entity hello is
+end entity;
+
+architecture sim of hello is
+begin
+  process
+  begin
+    report "Hello, world!";
+    report "I am a tiny chip";
+    wait;
+  end process;
+end architecture;
+@@task
+Report `VHDL builds chips` and then `Simulation done`.
+@@sol
+entity hello is
+end entity;
+
+architecture sim of hello is
+begin
+  process
+  begin
+    report "VHDL builds chips";
+    report "Simulation done";
+    wait;
+  end process;
+end architecture;
+
+@@lesson Variables and numbers
+Inside a process, `variable n : integer := 5;` makes a variable (declared between `process` and `begin`). Change it with `:=`. To put a number in a message, use `integer'image(n)` and join strings with `&`.
+@@ex
+entity nums is
+end entity;
+
+architecture sim of nums is
+begin
+  process
+    variable lives : integer := 3;
+  begin
+    report "lives = " & integer'image(lives);
+    lives := lives - 1;
+    report "ouch! lives = " & integer'image(lives);
+    lives := lives * 10;
+    report "bonus! lives = " & integer'image(lives);
+    wait;
+  end process;
+end architecture;
+@@task
+Make a variable `coins` starting at `7`. Report `coins = 7`, then add `5` and report `coins = 12`.
+@@sol
+entity nums is
+end entity;
+
+architecture sim of nums is
+begin
+  process
+    variable coins : integer := 7;
+  begin
+    report "coins = " & integer'image(coins);
+    coins := coins + 5;
+    report "coins = " & integer'image(coins);
+    wait;
+  end process;
+end architecture;
+
+@@lesson Waiting for time
+`wait for 10 ns;` pauses the process for 10 nanoseconds of simulated time. Look at the start of each report line — the time goes up!
+@@ex
+entity timing is
+end entity;
+
+architecture sim of timing is
+begin
+  process
+  begin
+    report "start";
+    wait for 5 ns;
+    report "5 ns later";
+    wait for 10 ns;
+    report "10 ns after that";
+    wait;
+  end process;
+end architecture;
+@@task
+Report `go`, wait `20 ns`, report `ready`, wait `5 ns`, report `set`.
+@@sol
+entity timing is
+end entity;
+
+architecture sim of timing is
+begin
+  process
+  begin
+    report "go";
+    wait for 20 ns;
+    report "ready";
+    wait for 5 ns;
+    report "set";
+    wait;
+  end process;
+end architecture;
+
+@@lesson Loops and if
+`for i in 1 to 5 loop ... end loop;` repeats. `if ... then ... elsif ... else ... end if;` chooses. `mod` is the remainder.
+@@ex
+entity loops is
+end entity;
+
+architecture sim of loops is
+begin
+  process
+  begin
+    for i in 1 to 5 loop
+      if i mod 2 = 0 then
+        report integer'image(i) & " is even";
+      else
+        report integer'image(i) & " is odd";
+      end if;
+    end loop;
+    wait;
+  end process;
+end architecture;
+@@task
+Loop `i` from 1 to 6. If `i mod 3 = 0` report `3 divides N`, otherwise report just the number `N` (with `integer'image`).
+@@sol
+entity loops is
+end entity;
+
+architecture sim of loops is
+begin
+  process
+  begin
+    for i in 1 to 6 loop
+      if i mod 3 = 0 then
+        report "3 divides " & integer'image(i);
+      else
+        report integer'image(i);
+      end if;
+    end loop;
+    wait;
+  end process;
+end architecture;
+
+@@lesson Bits and vectors
+Real hardware uses `std_logic` (one wire: `'0'` or `'1'`) and `std_logic_vector` (a bunch of wires, like `"1010"`). You need two `library`/`use` lines at the top to use them. `to_string(v)` turns them into text.
+@@ex
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity bits is
+end entity;
+
+architecture sim of bits is
+begin
+  process
+    variable led : std_logic := '0';
+    variable bus4 : std_logic_vector(3 downto 0) := "1010";
+  begin
+    report "led = " & to_string(led);
+    led := '1';
+    report "led = " & to_string(led);
+    report "bus = " & to_string(bus4);
+    report "top bit = " & to_string(bus4(3));
+    wait;
+  end process;
+end architecture;
+@@task
+Make a variable `flags : std_logic_vector(7 downto 0) := "11000011";`. Report `flags = 11000011`, then report `bit 0 = 1` using `flags(0)`.
+@@sol
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity bits is
+end entity;
+
+architecture sim of bits is
+begin
+  process
+    variable flags : std_logic_vector(7 downto 0) := "11000011";
+  begin
+    report "flags = " & to_string(flags);
+    report "bit 0 = " & to_string(flags(0));
+    wait;
+  end process;
+end architecture;
+
+@@unit Logic
+@@review
+What is a signal?
+* A wire between parts of the design that updates after the process waits
+- A variable that changes instantly
+- A message you report
+
+What does y <= a and b; outside a process make?
+* An AND gate that keeps y updated all the time
+- A one-time assignment
+- A comparison
+
+How do you connect a component's pins?
+* port map (a => x, b => y)
+- connect(a, x, b, y)
+- a = x; b = y;
+
+@@lesson Signals and gates
+A `signal` is a real **wire**. It's declared in the architecture (before `begin`). A line like `y <= a and b;` written *outside* a process is a gate that's always connected — whenever `a` or `b` changes, `y` follows. Signals only update after a `wait`, so wait a little before checking!
+@@ex
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity gates is
+end entity;
+
+architecture sim of gates is
+  signal a, b, y_and, y_or : std_logic := '0';
+begin
+  y_and <= a and b;
+  y_or <= a or b;
+
+  process
+  begin
+    a <= '0'; b <= '1';
+    wait for 1 ns;
+    report "and=" & to_string(y_and) & " or=" & to_string(y_or);
+    a <= '1';
+    wait for 1 ns;
+    report "and=" & to_string(y_and) & " or=" & to_string(y_or);
+    wait;
+  end process;
+end architecture;
+@@task
+Make a signal `x` driven by `x <= a xor b;`. Set `a='1', b='1'`, wait `1 ns` and report `xor=0`, then set `b='0'`, wait `1 ns` and report `xor=1`.
+@@sol
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity gates is
+end entity;
+
+architecture sim of gates is
+  signal a, b, x : std_logic := '0';
+begin
+  x <= a xor b;
+
+  process
+  begin
+    a <= '1'; b <= '1';
+    wait for 1 ns;
+    report "xor=" & to_string(x);
+    b <= '0';
+    wait for 1 ns;
+    report "xor=" & to_string(x);
+    wait;
+  end process;
+end architecture;
+
+@@lesson When ... else
+`y <= '1' when s = '1' else '0';` is a **multiplexer** written as one line: a switch that picks between values. You can chain several `when ... else`.
+@@ex
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity mux is
+end entity;
+
+architecture sim of mux is
+  signal sel : std_logic_vector(1 downto 0) := "00";
+  signal y : std_logic_vector(3 downto 0);
+begin
+  y <= "0001" when sel = "00" else
+       "0010" when sel = "01" else
+       "0100" when sel = "10" else
+       "1000";
+
+  process
+  begin
+    sel <= "00"; wait for 1 ns; report to_string(sel) & " -> " & to_string(y);
+    sel <= "01"; wait for 1 ns; report to_string(sel) & " -> " & to_string(y);
+    sel <= "11"; wait for 1 ns; report to_string(sel) & " -> " & to_string(y);
+    wait;
+  end process;
+end architecture;
+@@task
+Make `big <= '1' when n = "11" or n = "10" else '0';` with `n` a 2-bit vector. Try `n` = `"01"` then `"10"`, reporting like `01 -> 0` and `10 -> 1` (wait `1 ns` before each report).
+@@sol
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity mux is
+end entity;
+
+architecture sim of mux is
+  signal n : std_logic_vector(1 downto 0) := "00";
+  signal big : std_logic;
+begin
+  big <= '1' when n = "11" or n = "10" else '0';
+
+  process
+  begin
+    n <= "01"; wait for 1 ns; report to_string(n) & " -> " & to_string(big);
+    n <= "10"; wait for 1 ns; report to_string(n) & " -> " & to_string(big);
+    wait;
+  end process;
+end architecture;
+
+@@lesson Your own component
+A real design is an entity **with ports**: `in` pins and `out` pins. The testbench creates it with `entity work.name port map (...)` and wires each pin to a signal with `=>`.
+@@ex
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity half_adder is
+  port (a, b : in std_logic; sum, carry : out std_logic);
+end entity;
+
+architecture rtl of half_adder is
+begin
+  sum <= a xor b;
+  carry <= a and b;
+end architecture;
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity tb is
+end entity;
+
+architecture sim of tb is
+  signal a, b, s, c : std_logic := '0';
+begin
+  ha: entity work.half_adder port map (a => a, b => b, sum => s, carry => c);
+
+  process
+  begin
+    a <= '1'; b <= '1';
+    wait for 1 ns;
+    report "1+1: carry=" & to_string(c) & " sum=" & to_string(s);
+    wait;
+  end process;
+end architecture;
+@@task
+Make an entity `majority` with inputs `a, b, c` and output `y`, where `y <= (a and b) or (a and c) or (b and c);`. In a testbench, set `a='1', b='0', c='1'`, wait `1 ns` and report `y=1`.
+@@sol
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity majority is
+  port (a, b, c : in std_logic; y : out std_logic);
+end entity;
+
+architecture rtl of majority is
+begin
+  y <= (a and b) or (a and c) or (b and c);
+end architecture;
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity tb is
+end entity;
+
+architecture sim of tb is
+  signal a, b, c, y : std_logic := '0';
+begin
+  m: entity work.majority port map (a => a, b => b, c => c, y => y);
+
+  process
+  begin
+    a <= '1'; b <= '0'; c <= '1';
+    wait for 1 ns;
+    report "y=" & to_string(y);
+    wait;
+  end process;
+end architecture;
+
+@@lesson Numbers on wires
+To do maths on bits, use the `unsigned` type from `ieee.numeric_std`. `to_unsigned(5, 4)` makes the number 5 as 4 bits, and `to_integer(x)` turns it back into a normal number.
+@@ex
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity adder is
+end entity;
+
+architecture sim of adder is
+begin
+  process
+    variable a, b, s : unsigned(3 downto 0);
+  begin
+    a := to_unsigned(5, 4);
+    b := to_unsigned(6, 4);
+    s := a + b;
+    report to_string(a) & " + " & to_string(b) & " = " & to_string(s);
+    report "as a number: " & integer'image(to_integer(s));
+    s := s + 7;
+    report "plus 7 wraps to " & integer'image(to_integer(s));
+    wait;
+  end process;
+end architecture;
+@@task
+Make 8-bit unsigned variables `a := to_unsigned(100, 8)` and `b := to_unsigned(58, 8)`. Report `100 - 58 = 42` using `to_integer` for all three numbers.
+@@sol
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity adder is
+end entity;
+
+architecture sim of adder is
+begin
+  process
+    variable a, b, d : unsigned(7 downto 0);
+  begin
+    a := to_unsigned(100, 8);
+    b := to_unsigned(58, 8);
+    d := a - b;
+    report integer'image(to_integer(a)) & " - " & integer'image(to_integer(b)) & " = " & integer'image(to_integer(d));
+    wait;
+  end process;
+end architecture;
+
+@@lesson Case
+`case x is when ... => ... when others => ... end case;` picks one branch. `others` catches everything else (VHDL makes you cover every case!).
+@@ex
+entity days is
+end entity;
+
+architecture sim of days is
+begin
+  process
+  begin
+    for d in 1 to 4 loop
+      case d is
+        when 1 => report "Monday";
+        when 2 => report "Tuesday";
+        when 3 => report "Wednesday";
+        when others => report "Some other day";
+      end case;
+    end loop;
+    wait;
+  end process;
+end architecture;
+@@task
+Loop `n` from 0 to 3. Use `case` to report `zero`, `one`, `two`, and `many` for anything else.
+@@sol
+entity days is
+end entity;
+
+architecture sim of days is
+begin
+  process
+  begin
+    for n in 0 to 3 loop
+      case n is
+        when 0 => report "zero";
+        when 1 => report "one";
+        when 2 => report "two";
+        when others => report "many";
+      end case;
+    end loop;
+    wait;
+  end process;
+end architecture;
+
+@@unit Clocks
+@@review
+What does rising_edge(clk) check?
+* That the clock just went from 0 to 1
+- That the clock is 1
+- That the clock is fast
+
+Why put the clock in the sensitivity list: process(clk)?
+* So the process runs every time clk changes
+- So clk can't change
+- It makes clk faster
+
+How do you stop the clock at the end of a test?
+* Use a signal like running that the clock process checks, or report with severity failure
+- Unplug it
+- clk <= stop;
+
+@@lesson The clock
+A **clock** flips between `'0'` and `'1'` forever. Here, a process flips `clk` every 5 ns. `wait until rising_edge(clk);` waits for the clock to go up. `report "..." severity failure;` ends the whole simulation.
+@@ex
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity clock is
+end entity;
+
+architecture sim of clock is
+  signal clk : std_logic := '0';
+begin
+  clk <= not clk after 5 ns;
+
+  process
+  begin
+    for i in 1 to 3 loop
+      wait until rising_edge(clk);
+      report "tick " & integer'image(i);
+    end loop;
+    report "done" severity failure;
+  end process;
+end architecture;
+@@task
+Make a clock that flips every `2 ns`. Wait for 4 rising edges, reporting `edge 1` to `edge 4`, then end with `report "stop" severity failure;`.
+@@sol
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity clock is
+end entity;
+
+architecture sim of clock is
+  signal clk : std_logic := '0';
+begin
+  clk <= not clk after 2 ns;
+
+  process
+  begin
+    for i in 1 to 4 loop
+      wait until rising_edge(clk);
+      report "edge " & integer'image(i);
+    end loop;
+    report "stop" severity failure;
+  end process;
+end architecture;
+
+@@lesson A counter
+`process(clk)` runs whenever `clk` changes. Inside, `if rising_edge(clk) then` makes **flip-flops** — memory that only updates on the clock. Here a counter adds 1 on every tick.
+@@ex
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity counter is
+end entity;
+
+architecture sim of counter is
+  signal clk : std_logic := '0';
+  signal count : unsigned(3 downto 0) := (others => '0');
+begin
+  clk <= not clk after 5 ns;
+
+  process(clk)
+  begin
+    if rising_edge(clk) then
+      count <= count + 1;
+    end if;
+  end process;
+
+  process
+  begin
+    for i in 1 to 5 loop
+      wait until rising_edge(clk);
+      wait for 1 ns;
+      report "count = " & integer'image(to_integer(count));
+    end loop;
+    report "done" severity failure;
+  end process;
+end architecture;
+@@task
+Make a counter `n : unsigned(3 downto 0)` that starts at `to_unsigned(10, 4)` and counts **down** by 1 on each rising edge. Report `n = 9`, `n = 8`, `n = 7`, `n = 6` (wait `1 ns` after each edge), then end with `report "done" severity failure;`.
+@@sol
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity counter is
+end entity;
+
+architecture sim of counter is
+  signal clk : std_logic := '0';
+  signal n : unsigned(3 downto 0) := to_unsigned(10, 4);
+begin
+  clk <= not clk after 5 ns;
+
+  process(clk)
+  begin
+    if rising_edge(clk) then
+      n <= n - 1;
+    end if;
+  end process;
+
+  process
+  begin
+    for i in 1 to 4 loop
+      wait until rising_edge(clk);
+      wait for 1 ns;
+      report "n = " & integer'image(to_integer(n));
+    end loop;
+    report "done" severity failure;
+  end process;
+end architecture;
+
+@@lesson Shift registers
+Signals all update **together** after the clock edge, so `q <= q(2 downto 0) & din;` slides every bit one place left and pushes `din` in at the bottom — a **shift register**. `&` joins bits.
+@@ex
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity shifter is
+end entity;
+
+architecture sim of shifter is
+  signal clk, din : std_logic := '0';
+  signal q : std_logic_vector(3 downto 0) := "0000";
+begin
+  clk <= not clk after 5 ns;
+
+  process(clk)
+  begin
+    if rising_edge(clk) then
+      q <= q(2 downto 0) & din;
+    end if;
+  end process;
+
+  process
+  begin
+    din <= '1';
+    for i in 1 to 5 loop
+      wait until rising_edge(clk);
+      wait for 1 ns;
+      report "q = " & to_string(q);
+      din <= '0';
+    end loop;
+    report "done" severity failure;
+  end process;
+end architecture;
+@@task
+Make a 4-bit **ring** that starts at `"0001"` and does `q <= q(2 downto 0) & q(3);` on each rising edge. Report `q = ...` after each of 5 edges (0010, 0100, 1000, 0001, 0010), then end with `report "done" severity failure;`.
+@@sol
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity ring is
+end entity;
+
+architecture sim of ring is
+  signal clk : std_logic := '0';
+  signal q : std_logic_vector(3 downto 0) := "0001";
+begin
+  clk <= not clk after 5 ns;
+
+  process(clk)
+  begin
+    if rising_edge(clk) then
+      q <= q(2 downto 0) & q(3);
+    end if;
+  end process;
+
+  process
+  begin
+    for i in 1 to 5 loop
+      wait until rising_edge(clk);
+      wait for 1 ns;
+      report "q = " & to_string(q);
+    end loop;
+    report "done" severity failure;
+  end process;
+end architecture;
+
+@@lesson Traffic light
+VHDL lets you make your **own type** for states: `type state_t is (GREEN, YELLOW, RED);`. A state machine moves to the next state on each clock edge. `state_t'image(s)` turns a state into its name.
+@@ex
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity light is
+end entity;
+
+architecture sim of light is
+  type state_t is (GREEN, YELLOW, RED);
+  signal state : state_t := GREEN;
+  signal clk : std_logic := '0';
+begin
+  clk <= not clk after 5 ns;
+
+  process(clk)
+  begin
+    if rising_edge(clk) then
+      case state is
+        when GREEN => state <= YELLOW;
+        when YELLOW => state <= RED;
+        when RED => state <= GREEN;
+      end case;
+    end if;
+  end process;
+
+  process
+  begin
+    for i in 1 to 4 loop
+      wait until rising_edge(clk);
+      wait for 1 ns;
+      report state_t'image(state);
+    end loop;
+    report "done" severity failure;
+  end process;
+end architecture;
+@@task
+Make a door with `type door_t is (CLOSED, OPENING, OPEN_, CLOSING);` (`open` is a VHDL keyword, so use `OPEN_`). Start at `CLOSED` and go CLOSED → OPENING → OPEN_ → CLOSING → CLOSED on each edge. Report the state with `door_t'image` after each of 5 edges, then end with `report "done" severity failure;`.
+@@sol
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity door is
+end entity;
+
+architecture sim of door is
+  type door_t is (CLOSED, OPENING, OPEN_, CLOSING);
+  signal state : door_t := CLOSED;
+  signal clk : std_logic := '0';
+begin
+  clk <= not clk after 5 ns;
+
+  process(clk)
+  begin
+    if rising_edge(clk) then
+      case state is
+        when CLOSED => state <= OPENING;
+        when OPENING => state <= OPEN_;
+        when OPEN_ => state <= CLOSING;
+        when CLOSING => state <= CLOSED;
+      end case;
+    end if;
+  end process;
+
+  process
+  begin
+    for i in 1 to 5 loop
+      wait until rising_edge(clk);
+      wait for 1 ns;
+      report door_t'image(state);
+    end loop;
+    report "done" severity failure;
+  end process;
+end architecture;

@@ -7,6 +7,9 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+hdl.js
+solidity.js
+malbolge.js
 objc.js
 scala.js
 vb.js
@@ -105,3 +108,7 @@ lessons/groovy.txt
 lessons/vb.txt
 lessons/scala.txt
 lessons/objc.txt
+lessons/malbolge.txt
+lessons/solidity.txt
+lessons/verilog.txt
+lessons/vhdl.txt

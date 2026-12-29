@@ -1,0 +1,649 @@
+@@course
+id: solidity
+name: Solidity
+lang: solidity
+icon: 💎
+color: #5A6BBD
+blurb: Write smart contracts that run on the Ethereum blockchain.
+about: **Solidity** (2014) is the language of **smart contracts**: little programs that live on the Ethereum blockchain, hold money (ether) and follow their rules exactly — nobody can change them once they're deployed. Tokens, NFTs and on-chain games are written in it. This app runs a **pretend blockchain**: your last contract is deployed by **alice**, and each line in the **Input** box is a transaction, like `setName("Ava")` or `bob: deposit{value: 1 ether}()`. Everyone starts with 100 ether. If a transaction fails, **all** its changes are undone. Comments start with `//`.
+
+@@unit Contracts
+@@review
+Who deploys your contract in this app?
+* alice
+- Nobody
+- The internet
+
+What is a state variable?
+* A variable stored on the blockchain inside the contract
+- A variable that only lives inside one function
+- A comment
+
+What does view mean on a function?
+* It only reads data and doesn't change anything
+- It shows a picture
+- It's private
+
+@@lesson Your first contract
+A contract looks a bit like a class. `pragma` says which Solidity version to use. A `public` variable gets a free function to read it. Each Input line calls something — try `greeting()`.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Hello {
+    string public greeting = "Hello, blockchain!";
+}
+@@stdin
+greeting()
+@@task
+Make a contract `Pet` with a public string `name` set to `"Biscuit"`. (The Input already reads it.)
+@@stdin
+name()
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Pet {
+    string public name = "Biscuit";
+}
+
+@@lesson Functions that change things
+Functions can change state variables. Each call is a **transaction** that's saved on the blockchain. `uint` means a whole number that can't be negative.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Counter {
+    uint public count;
+
+    function increment() public {
+        count = count + 1;
+    }
+}
+@@stdin
+count()
+increment()
+increment()
+count()
+@@task
+Add a `decrement()` function that subtracts 1, so the Input works.
+@@stdin
+increment()
+increment()
+decrement()
+count()
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Counter {
+    uint public count;
+
+    function increment() public {
+        count = count + 1;
+    }
+
+    function decrement() public {
+        count = count - 1;
+    }
+}
+
+@@lesson Inputs and outputs
+Functions can take inputs and **return** values. A `view` function only reads, a `pure` function doesn't even read the contract's data. Strings inside functions need `memory`.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Calculator {
+    function add(uint a, uint b) public pure returns (uint) {
+        return a + b;
+    }
+
+    function greet(string memory name) public pure returns (string memory) {
+        return string.concat("Hi, ", name, "!");
+    }
+}
+@@stdin
+add(2, 3)
+greet("Ava")
+@@task
+Write a `pure` function `square(uint n)` that returns `n * n`.
+@@stdin
+square(9)
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Calculator {
+    function square(uint n) public pure returns (uint) {
+        return n * n;
+    }
+}
+
+@@lesson Underflow protection
+A `uint` can never go below 0. If maths would make it negative (or too big), the transaction **reverts**: it fails and nothing changes. This stops a famous kind of bug!
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Counter {
+    uint public count;
+
+    function decrement() public {
+        count = count - 1;
+    }
+}
+@@stdin
+decrement()
+count()
+@@task
+Make a `Counter` with a public `count` that starts at `3`, and a `decrement()` function. The Input tries to go below zero — see what happens.
+@@stdin
+decrement()
+decrement()
+decrement()
+decrement()
+count()
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Counter {
+    uint public count = 3;
+
+    function decrement() public {
+        count = count - 1;
+    }
+}
+
+@@lesson Who called? msg.sender
+`msg.sender` is the address of whoever called the function. In the Input, put a name before a call (like `bob: setName("Bob")`) to make it come from that account. Addresses are shown with the account's name after them.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract LastCaller {
+    address public last;
+
+    function poke() public {
+        last = msg.sender;
+    }
+}
+@@stdin
+poke()
+last()
+bob: poke()
+last()
+@@task
+Make a contract that saves the deployer in a public `owner` variable using a `constructor`. (The constructor runs once, when alice deploys it.)
+@@stdin
+owner()
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Owned {
+    address public owner;
+
+    constructor() {
+        owner = msg.sender;
+    }
+}
+@@code
+constructor ;; Use a constructor.
+
+@@unit Rules, mappings and money
+@@review
+What does require do when its test is false?
+* Reverts the transaction with a message
+- Prints a warning and keeps going
+- Restarts the contract
+
+What's a mapping like?
+* A dictionary: each key has a value (and missing keys give 0)
+- A map of the world
+- A list you can loop through easily
+
+What does payable mean?
+* The function can receive ether
+- The function costs nothing
+- The function pays everyone
+
+@@lesson require
+`require(test, "message")` checks a rule. If the test is false, the whole transaction reverts with your message.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Vault {
+    address public owner;
+    string public secret = "nothing yet";
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    function setSecret(string memory s) public {
+        require(msg.sender == owner, "Only the owner can do that");
+        secret = s;
+    }
+}
+@@stdin
+bob: setSecret("hacked!")
+setSecret("pizza")
+secret()
+@@task
+Make an `Age` contract with a public `uint age` and `setAge(uint a)`, which requires `a <= 150` with the message `"Too old!"`.
+@@stdin
+setAge(12)
+setAge(200)
+age()
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Age {
+    uint public age;
+
+    function setAge(uint a) public {
+        require(a <= 150, "Too old!");
+        age = a;
+    }
+}
+
+@@lesson Mappings
+`mapping(address => uint)` is like a dictionary from addresses to numbers. Every key starts at 0, so you never get "not found". A public mapping can be read by giving a key: `points(bob)`.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Points {
+    mapping(address => uint) public points;
+
+    function earn(uint amount) public {
+        points[msg.sender] += amount;
+    }
+}
+@@stdin
+earn(10)
+bob: earn(3)
+earn(5)
+points(alice)
+points(bob)
+points(carol)
+@@task
+Make `Votes` with a public `mapping(string => uint) votes` and a function `vote(string memory name)` that adds 1 to that name.
+@@stdin
+vote("pizza")
+bob: vote("tacos")
+carol: vote("pizza")
+votes("pizza")
+votes("tacos")
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Votes {
+    mapping(string => uint) public votes;
+
+    function vote(string memory name) public {
+        votes[name] += 1;
+    }
+}
+
+@@lesson Receiving ether
+A `payable` function can receive ether. `msg.value` is how much was sent (in **wei**: 1 ether = 10¹⁸ wei). In the Input, send ether with `{value: 1 ether}`. `balance(name)` shows an account's ether.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract PiggyBank {
+    mapping(address => uint) public saved;
+
+    function deposit() public payable {
+        saved[msg.sender] += msg.value;
+    }
+
+    function total() public view returns (uint) {
+        return address(this).balance;
+    }
+}
+@@stdin
+deposit{value: 2 ether}()
+bob: deposit{value: 1 ether}()
+total()
+balance(alice)
+@@task
+Make a `Tips` contract with a payable `tip()` function that requires `msg.value > 0` (message `"Send some ether"`), and a public `uint totalTips` that adds up the tips.
+@@stdin
+tip{value: 1 ether}()
+bob: tip()
+carol: tip{value: 2 ether}()
+totalTips()
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Tips {
+    uint public totalTips;
+
+    function tip() public payable {
+        require(msg.value > 0, "Send some ether");
+        totalTips += msg.value;
+    }
+}
+
+@@lesson Sending ether
+`payable(addr).transfer(amount)` sends ether **from the contract** to an address. Here's a bank where you can take back what you put in.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Bank {
+    mapping(address => uint) public balances;
+
+    function deposit() public payable {
+        balances[msg.sender] += msg.value;
+    }
+
+    function withdraw(uint amount) public {
+        require(balances[msg.sender] >= amount, "Not enough saved");
+        balances[msg.sender] -= amount;
+        payable(msg.sender).transfer(amount);
+    }
+}
+@@stdin
+bob: deposit{value: 5 ether}()
+balance(bob)
+bob: withdraw(2 ether)
+balance(bob)
+bob: withdraw(10 ether)
+@@task
+Add a `withdrawAll()` function to the Bank that sends the caller everything they saved and sets their balance to 0.
+@@stdin
+bob: deposit{value: 5 ether}()
+bob: withdrawAll()
+balance(bob)
+balances(bob)
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Bank {
+    mapping(address => uint) public balances;
+
+    function deposit() public payable {
+        balances[msg.sender] += msg.value;
+    }
+
+    function withdrawAll() public {
+        uint amount = balances[msg.sender];
+        balances[msg.sender] = 0;
+        payable(msg.sender).transfer(amount);
+    }
+}
+
+@@unit Real contract tools
+@@review
+What does emit do?
+* Sends an event that apps can listen for
+- Prints to the screen
+- Deletes the contract
+
+What does a modifier do?
+* Adds a check (or code) around functions, with _; where the function runs
+- Changes a variable's type
+- Makes a function faster
+
+What's a struct?
+* A group of named values, like a record
+- A kind of loop
+- A building
+
+@@lesson Events
+`event` declares something the contract can announce, and `emit` announces it. Apps (like wallets) listen for events to know what happened.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Chat {
+    event Message(address from, string text);
+
+    function say(string memory text) public {
+        emit Message(msg.sender, text);
+    }
+}
+@@stdin
+say("gm")
+bob: say("hello!")
+@@task
+Make a `Scores` contract with an event `NewScore(address player, uint score)` and a function `submit(uint score)` that emits it.
+@@stdin
+submit(42)
+carol: submit(99)
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Scores {
+    event NewScore(address player, uint score);
+
+    function submit(uint score) public {
+        emit NewScore(msg.sender, score);
+    }
+}
+
+@@lesson Modifiers
+A `modifier` is a check you can stick onto many functions. `_;` is where the function's own code runs.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Shop {
+    address public owner;
+    uint public price = 5;
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Not the owner");
+        _;
+    }
+
+    function setPrice(uint p) public onlyOwner {
+        price = p;
+    }
+}
+@@stdin
+bob: setPrice(1)
+setPrice(7)
+price()
+@@task
+Add an `onlyOwner` modifier to a `Door` contract with a public `bool open` and functions `openDoor()` and `closeDoor()` that only the owner can use.
+@@stdin
+bob: openDoor()
+openDoor()
+open()
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Door {
+    address public owner;
+    bool public open;
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Not the owner");
+        _;
+    }
+
+    function openDoor() public onlyOwner {
+        open = true;
+    }
+
+    function closeDoor() public onlyOwner {
+        open = false;
+    }
+}
+@@code
+modifier\s+onlyOwner ;; Write a modifier called onlyOwner.
+
+@@lesson Structs and arrays
+A `struct` groups values together. An array like `Todo[]` keeps a list that can grow with `.push`. Inside a function, `storage` means "change the real one", not a copy.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Todos {
+    struct Todo {
+        string text;
+        bool done;
+    }
+
+    Todo[] public todos;
+
+    function add(string memory text) public {
+        todos.push(Todo(text, false));
+    }
+
+    function finish(uint i) public {
+        Todo storage t = todos[i];
+        t.done = true;
+    }
+
+    function count() public view returns (uint) {
+        return todos.length;
+    }
+}
+@@stdin
+add("learn Solidity")
+add("touch grass")
+finish(0)
+todos(0)
+todos(1)
+count()
+@@task
+Make a `Guestbook` with a struct `Entry { address who; string note; }`, a public `Entry[] entries`, and `sign(string memory note)` that adds an entry from the caller.
+@@stdin
+sign("hi!")
+bob: sign("cool contract")
+entries(1)
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Guestbook {
+    struct Entry {
+        address who;
+        string note;
+    }
+
+    Entry[] public entries;
+
+    function sign(string memory note) public {
+        entries.push(Entry(msg.sender, note));
+    }
+}
+
+@@lesson Inheritance
+A contract can build on another one with `is`. The child gets all the parent's variables and functions. Mark a parent function `virtual` so children are allowed to change it, and the child's version `override`. `super.name()` runs the parent's version.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Animal {
+    function sound() public pure virtual returns (string memory) {
+        return "...";
+    }
+}
+
+contract Dog is Animal {
+    function sound() public pure override returns (string memory) {
+        return string.concat("Woof! (instead of ", super.sound(), ")");
+    }
+}
+@@stdin
+sound()
+@@task
+Make a contract `Owned` with `address public owner` set to `msg.sender` in its constructor. Then make `Vault is Owned` with a function `isOwner()` that returns `msg.sender == owner` (a `bool`, marked `view`).
+@@stdin
+isOwner()
+bob: isOwner()
+owner()
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Owned {
+    address public owner;
+
+    constructor() {
+        owner = msg.sender;
+    }
+}
+
+contract Vault is Owned {
+    function isOwner() public view returns (bool) {
+        return msg.sender == owner;
+    }
+}
+
+@@lesson A tiny token
+Tokens (like the coins in games or crypto) are just a mapping of balances plus a `transfer` function. Here's a mini version of the famous ERC-20 standard.
+@@ex
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract NuggetToken {
+    string public name = "Nugget";
+    mapping(address => uint) public balanceOf;
+    event Transfer(address from, address to, uint amount);
+
+    constructor() {
+        balanceOf[msg.sender] = 1000;
+    }
+
+    function transfer(address to, uint amount) public {
+        require(balanceOf[msg.sender] >= amount, "Not enough tokens");
+        balanceOf[msg.sender] -= amount;
+        balanceOf[to] += amount;
+        emit Transfer(msg.sender, to, amount);
+    }
+}
+@@stdin
+transfer(bob, 250)
+bob: transfer(carol, 50)
+bob: transfer(carol, 9999)
+balanceOf(alice)
+balanceOf(bob)
+balanceOf(carol)
+@@task
+Make a token contract `Gem` where the deployer starts with `100` tokens, with a `transfer(address to, uint amount)` that requires enough tokens (message `"Not enough gems"`).
+@@stdin
+transfer(bob, 30)
+bob: transfer(carol, 40)
+balanceOf(alice)
+balanceOf(bob)
+@@sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Gem {
+    mapping(address => uint) public balanceOf;
+
+    constructor() {
+        balanceOf[msg.sender] = 100;
+    }
+
+    function transfer(address to, uint amount) public {
+        require(balanceOf[msg.sender] >= amount, "Not enough gems");
+        balanceOf[msg.sender] -= amount;
+        balanceOf[to] += amount;
+    }
+}

@@ -1,0 +1,561 @@
+@@course
+id: verilog
+name: Verilog
+lang: verilog
+icon: 🔌
+color: #3B6EA5
+blurb: Design real computer chips with code — wires, gates and clocks.
+about: **Verilog** (1984) is a **hardware description language**. You don't write steps for a computer to follow; you describe a *circuit* — wires, logic gates, flip-flops — and a simulator pretends to be that chip. Real CPUs, GPUs and FPGA projects are designed this way. Everything lives inside a `module ... endmodule`. To see what your circuit does, you write a **testbench**: an `initial` block that sets inputs, waits with `#10` (10 time units), and prints with `$display`. Comments start with `//`.
+
+@@unit Signals
+@@review
+What wraps every piece of Verilog design?
+* module name; ... endmodule
+- begin ... end
+- function main() { }
+
+What does #10 do inside an initial block?
+* Waits 10 time units
+- Repeats 10 times
+- Makes a 10-bit signal
+
+What does 4'b1010 mean?
+* A 4-bit number written in binary: 1010
+- The number 4 times 1010
+- 4 copies of 1010
+
+@@lesson Hello, hardware
+Every design is a `module`. An `initial begin ... end` block runs once when the simulation starts. `$display` prints a line (like `println`). `$finish;` stops the simulation.
+@@ex
+module hello;
+  initial begin
+    $display("Hello, world!");
+    $display("I am a tiny chip");
+    $finish;
+  end
+endmodule
+@@task
+Print `Verilog builds chips` and then `Simulation done`.
+@@sol
+module hello;
+  initial begin
+    $display("Verilog builds chips");
+    $display("Simulation done");
+    $finish;
+  end
+endmodule
+
+@@lesson Regs and numbers
+A `reg` holds a value until you change it. `reg [7:0] x;` makes an **8-bit** reg (bits 7 down to 0). Numbers can be written as `8'd200` (8-bit decimal), `4'b1010` (binary) or `8'hFF` (hex). In `$display`, `%d` prints decimal, `%b` binary and `%h` hex.
+@@ex
+module nums;
+  reg [7:0] x;
+  initial begin
+    x = 8'd10;
+    $display("x = %d", x);
+    $display("in binary: %b", x);
+    $display("in hex: %h", x);
+  end
+endmodule
+@@task
+Make an 8-bit reg `score`, set it to `8'd42` and print `score = 42` using `%d`, then `bits = 00101010` using `%b`.
+@@sol
+module nums;
+  reg [7:0] score;
+  initial begin
+    score = 8'd42;
+    $display("score = %d", score);
+    $display("bits = %b", score);
+  end
+endmodule
+
+@@lesson Bits overflow
+Hardware has a fixed number of wires, so numbers **wrap around**. A 4-bit reg can only hold 0–15: add 1 to 15 and you get 0! That's not a bug — it's how real chips count.
+@@ex
+module wrap;
+  reg [3:0] n;
+  initial begin
+    n = 4'd14;
+    $display("%d", n);
+    n = n + 1;
+    $display("%d", n);
+    n = n + 1;
+    $display("%d (wrapped!)", n);
+  end
+endmodule
+@@task
+Make a 3-bit reg `c` (`reg [2:0] c;`), set it to `6`, then print it three times, adding 1 after each print. You should see 6, 7, 0.
+@@sol
+module wrap;
+  reg [2:0] c;
+  initial begin
+    c = 6;
+    $display("%d", c);
+    c = c + 1;
+    $display("%d", c);
+    c = c + 1;
+    $display("%d", c);
+  end
+endmodule
+
+@@lesson Waiting with time
+`#5` waits 5 time units. `$time` is the current simulation time. This is how testbenches change inputs step by step.
+@@ex
+module timing;
+  initial begin
+    $display("t=%0t start", $time);
+    #5;
+    $display("t=%0t after 5", $time);
+    #10 $display("t=%0t after 10 more", $time);
+  end
+endmodule
+@@task
+Print `t=0 go`, wait 20, print `t=20 ready`, wait 5 and print `t=25 set`. Use `%0t` and `$time` for the numbers.
+@@sol
+module timing;
+  initial begin
+    $display("t=%0t go", $time);
+    #20 $display("t=%0t ready", $time);
+    #5 $display("t=%0t set", $time);
+  end
+endmodule
+
+@@lesson Bit picking and joining
+`x[0]` is one bit, `x[7:4]` is a slice of bits. `{a, b}` **joins** bits together (concatenation), and `{4{1'b1}}` repeats a bit 4 times.
+@@ex
+module bits;
+  reg [7:0] x;
+  reg [3:0] hi, lo;
+  initial begin
+    x = 8'b1100_0101;
+    hi = x[7:4];
+    lo = x[3:0];
+    $display("hi=%b lo=%b", hi, lo);
+    $display("lowest bit=%b", x[0]);
+    $display("swapped=%b", {lo, hi});
+    $display("ones=%b", {4{1'b1}});
+  end
+endmodule
+@@task
+Set an 8-bit `x` to `8'b1010_0011`. Print its top 4 bits as `top=1010`, then print `{x[3:0], x[7:4]}` as `swap=00111010`.
+@@sol
+module bits;
+  reg [7:0] x;
+  initial begin
+    x = 8'b1010_0011;
+    $display("top=%b", x[7:4]);
+    $display("swap=%b", {x[3:0], x[7:4]});
+  end
+endmodule
+
+@@unit Logic
+@@review
+What does assign y = a & b; make?
+* An AND gate wired to y, always updating
+- A one-time copy of a AND b
+- A function called assign
+
+Which operator is XOR in Verilog?
+* ^
+- ||
+- !=
+
+What is a testbench?
+* A module that drives inputs into your design and prints what happens
+- The real chip
+- A kind of wire
+
+@@lesson Wires and assign
+A `wire` is like a real wire: it doesn't store anything, it just carries whatever drives it. `assign y = a & b;` connects `y` to an **AND gate** — whenever `a` or `b` changes, `y` changes too. `&` is AND, `|` is OR, `^` is XOR, `~` is NOT.
+@@ex
+module gates;
+  reg a, b;
+  wire y_and, y_or;
+  assign y_and = a & b;
+  assign y_or = a | b;
+  initial begin
+    a = 0; b = 1;
+    #1 $display("a=%b b=%b and=%b or=%b", a, b, y_and, y_or);
+    a = 1;
+    #1 $display("a=%b b=%b and=%b or=%b", a, b, y_and, y_or);
+  end
+endmodule
+@@task
+Make a wire `x` with `assign x = a ^ b;` (XOR). Set `a=1, b=1`, wait `#1` and print `a=1 b=1 xor=0`, then set `b=0`, wait `#1` and print `a=1 b=0 xor=1`.
+@@sol
+module gates;
+  reg a, b;
+  wire x;
+  assign x = a ^ b;
+  initial begin
+    a = 1; b = 1;
+    #1 $display("a=%b b=%b xor=%b", a, b, x);
+    b = 0;
+    #1 $display("a=%b b=%b xor=%b", a, b, x);
+  end
+endmodule
+
+@@lesson Truth tables with loops
+A `for` loop in a testbench can try **every input**. Use an `integer` for the loop counter, then pick its bits with `i[1]` and `i[0]`.
+@@ex
+module table;
+  reg a, b;
+  wire y;
+  assign y = ~(a & b); // NAND
+  integer i;
+  initial begin
+    $display("a b | nand");
+    for (i = 0; i < 4; i = i + 1) begin
+      a = i[1]; b = i[0];
+      #1 $display("%b %b | %b", a, b, y);
+    end
+  end
+endmodule
+@@task
+Print the truth table of OR. Start with the line `a b | or`, then one line per input like `0 1 | 1`, for all 4 combinations in order (00, 01, 10, 11).
+@@sol
+module table;
+  reg a, b;
+  wire y;
+  assign y = a | b;
+  integer i;
+  initial begin
+    $display("a b | or");
+    for (i = 0; i < 4; i = i + 1) begin
+      a = i[1]; b = i[0];
+      #1 $display("%b %b | %b", a, b, y);
+    end
+  end
+endmodule
+
+@@lesson Your own module
+Real designs are built from small modules. A module can have **ports**: `input` and `output`. Then another module (the testbench) **instantiates** it and connects wires by name with `.port(signal)`.
+@@ex
+module half_adder(input a, input b, output sum, output carry);
+  assign sum = a ^ b;
+  assign carry = a & b;
+endmodule
+
+module tb;
+  reg a, b;
+  wire s, c;
+  half_adder ha(.a(a), .b(b), .sum(s), .carry(c));
+  initial begin
+    a = 1; b = 1;
+    #1 $display("1+1: carry=%b sum=%b", c, s);
+    a = 1; b = 0;
+    #1 $display("1+0: carry=%b sum=%b", c, s);
+  end
+endmodule
+@@task
+Make a module `majority(input a, input b, input c, output y)` where `y` is 1 when at least two inputs are 1: `assign y = (a & b) | (a & c) | (b & c);`. In a testbench, try `a=1,b=0,c=1` and print `y=1`, then `a=0,b=0,c=1` and print `y=0` (wait `#1` before each print).
+@@sol
+module majority(input a, input b, input c, output y);
+  assign y = (a & b) | (a & c) | (b & c);
+endmodule
+
+module tb;
+  reg a, b, c;
+  wire y;
+  majority m(.a(a), .b(b), .c(c), .y(y));
+  initial begin
+    a = 1; b = 0; c = 1;
+    #1 $display("y=%b", y);
+    a = 0; b = 0; c = 1;
+    #1 $display("y=%b", y);
+  end
+endmodule
+
+@@lesson Adding numbers
+`+` on multi-bit wires makes a whole **adder circuit**. If you make the result one bit wider, the extra bit catches the carry: `{carry, sum} = a + b`.
+@@ex
+module add4(input [3:0] a, input [3:0] b, output [4:0] s);
+  assign s = a + b;
+endmodule
+
+module tb;
+  reg [3:0] a, b;
+  wire [4:0] s;
+  add4 u(.a(a), .b(b), .s(s));
+  initial begin
+    a = 4'd5; b = 4'd6;
+    #1 $display("%0d + %0d = %0d", a, b, s);
+    a = 4'd15; b = 4'd15;
+    #1 $display("%0d + %0d = %0d (binary %b)", a, b, s, s);
+  end
+endmodule
+@@task
+Make a module `sub8(input [7:0] a, input [7:0] b, output [7:0] d)` with `assign d = a - b;`. Test `a=100, b=58` and print `100 - 58 = 42` using `%0d`.
+@@sol
+module sub8(input [7:0] a, input [7:0] b, output [7:0] d);
+  assign d = a - b;
+endmodule
+
+module tb;
+  reg [7:0] a, b;
+  wire [7:0] d;
+  sub8 u(.a(a), .b(b), .d(d));
+  initial begin
+    a = 100; b = 58;
+    #1 $display("%0d - %0d = %0d", a, b, d);
+  end
+endmodule
+
+@@lesson Choosing with ?: and case
+`sel ? a : b` makes a **multiplexer** (a switch that picks one input). For more choices, use an `always @(*)` block with `case` — it re-runs whenever any input changes.
+@@ex
+module mux4(input [1:0] sel, output reg [7:0] y);
+  always @(*) begin
+    case (sel)
+      2'd0: y = 8'd10;
+      2'd1: y = 8'd20;
+      2'd2: y = 8'd30;
+      default: y = 8'd99;
+    endcase
+  end
+endmodule
+
+module tb;
+  reg [1:0] sel;
+  wire [7:0] y;
+  mux4 m(.sel(sel), .y(y));
+  integer i;
+  initial
+    for (i = 0; i < 4; i = i + 1) begin
+      sel = i;
+      #1 $display("sel=%0d y=%0d", sel, y);
+    end
+endmodule
+@@task
+Make a module `seg(input [1:0] n, output reg [7:0] code)` with a `case`: 0 → 63, 1 → 6, 2 → 91, default → 79. In a testbench loop `n` from 0 to 3 and print lines like `n=0 code=63`.
+@@sol
+module seg(input [1:0] n, output reg [7:0] code);
+  always @(*) begin
+    case (n)
+      2'd0: code = 8'd63;
+      2'd1: code = 8'd6;
+      2'd2: code = 8'd91;
+      default: code = 8'd79;
+    endcase
+  end
+endmodule
+
+module tb;
+  reg [1:0] n;
+  wire [7:0] code;
+  seg s(.n(n), .code(code));
+  integer i;
+  initial
+    for (i = 0; i < 4; i = i + 1) begin
+      n = i;
+      #1 $display("n=%0d code=%0d", n, code);
+    end
+endmodule
+
+@@unit Clocks
+@@review
+What does always #5 clk = ~clk; make?
+* A clock that flips every 5 time units
+- A clock that ticks 5 times
+- A 5-bit clock
+
+Which assignment should you use inside always @(posedge clk)?
+* <= (non-blocking)
+- = (blocking) only
+- assign
+
+What does a flip-flop do?
+* Remembers a value and only updates it on the clock edge
+- Flips a coin
+- Turns the clock off
+
+@@lesson The clock
+Almost every chip has a **clock**: a signal that flips 0,1,0,1 forever. `always #5 clk = ~clk;` makes one. `@(posedge clk)` waits for the clock to go from 0 to 1 (a **rising edge**). Always remember `$finish`, or the clock runs forever!
+@@ex
+module clock;
+  reg clk = 0;
+  always #5 clk = ~clk;
+  initial begin
+    repeat (3) begin
+      @(posedge clk);
+      $display("tick at t=%0t", $time);
+    end
+    $finish;
+  end
+endmodule
+@@task
+Make a clock that flips every `#2`. Wait for 4 rising edges and print `edge at t=2`, `edge at t=6`, ... for each, then `$finish`.
+@@sol
+module clock;
+  reg clk = 0;
+  always #2 clk = ~clk;
+  initial begin
+    repeat (4) begin
+      @(posedge clk);
+      $display("edge at t=%0t", $time);
+    end
+    $finish;
+  end
+endmodule
+
+@@lesson A counter
+`always @(posedge clk)` runs on every rising edge — this makes **flip-flops**, the memory of a chip. Inside it, use `<=` (non-blocking): all the updates happen together at the edge, just like real hardware. A `reset` input puts the counter back to 0.
+@@ex
+module counter(input clk, input reset, output reg [3:0] count);
+  always @(posedge clk) begin
+    if (reset) count <= 0;
+    else count <= count + 1;
+  end
+endmodule
+
+module tb;
+  reg clk = 0, reset = 1;
+  wire [3:0] count;
+  counter c(.clk(clk), .reset(reset), .count(count));
+  always #5 clk = ~clk;
+  initial begin
+    #10 reset = 0;
+    repeat (5) begin
+      @(posedge clk); #1;
+      $display("count=%0d", count);
+    end
+    $finish;
+  end
+endmodule
+@@task
+Make a `down(input clk, input reset, output reg [3:0] n)` counter that resets to `10` and counts **down** by 1 each edge. In the testbench, release reset at `#10`, then print `n=9`, `n=8`, ... for 4 edges (wait `#1` after each `@(posedge clk)`), then `$finish`.
+@@sol
+module down(input clk, input reset, output reg [3:0] n);
+  always @(posedge clk) begin
+    if (reset) n <= 10;
+    else n <= n - 1;
+  end
+endmodule
+
+module tb;
+  reg clk = 0, reset = 1;
+  wire [3:0] n;
+  down d(.clk(clk), .reset(reset), .n(n));
+  always #5 clk = ~clk;
+  initial begin
+    #10 reset = 0;
+    repeat (4) begin
+      @(posedge clk); #1;
+      $display("n=%0d", n);
+    end
+    $finish;
+  end
+endmodule
+
+@@lesson Shift registers
+With `<=`, every flip-flop takes its *old* neighbour's value at the same moment. That makes **shift registers**: bits slide along one place per clock tick. `{q[2:0], din}` drops the top bit and pushes `din` in at the bottom.
+@@ex
+module shifter(input clk, input din, output reg [3:0] q);
+  initial q = 0;
+  always @(posedge clk) q <= {q[2:0], din};
+endmodule
+
+module tb;
+  reg clk = 0, din = 1;
+  wire [3:0] q;
+  shifter s(.clk(clk), .din(din), .q(q));
+  always #5 clk = ~clk;
+  initial begin
+    repeat (5) begin
+      @(posedge clk); #1;
+      $display("q=%b", q);
+      din = 0;
+    end
+    $finish;
+  end
+endmodule
+@@task
+Make a 4-bit **ring**: `always @(posedge clk) q <= {q[2:0], q[3]};` that starts at `4'b0001` (use `initial q = 4'b0001;`). Print `q=` with `%b` after each of 5 clock edges, then `$finish`. The 1 should walk around: 0010, 0100, 1000, 0001, 0010.
+@@sol
+module ring(input clk, output reg [3:0] q);
+  initial q = 4'b0001;
+  always @(posedge clk) q <= {q[2:0], q[3]};
+endmodule
+
+module tb;
+  reg clk = 0;
+  wire [3:0] q;
+  ring r(.clk(clk), .q(q));
+  always #5 clk = ~clk;
+  initial begin
+    repeat (5) begin
+      @(posedge clk); #1;
+      $display("q=%b", q);
+    end
+    $finish;
+  end
+endmodule
+
+@@lesson Traffic light
+A **state machine** remembers which state it's in and moves to the next one on each clock. Use `localparam` to give states names. This one is a traffic light: GREEN → YELLOW → RED → GREEN...
+@@ex
+module light(input clk, input reset, output reg [1:0] state);
+  localparam GREEN = 0, YELLOW = 1, RED = 2;
+  always @(posedge clk) begin
+    if (reset) state <= GREEN;
+    else case (state)
+      GREEN: state <= YELLOW;
+      YELLOW: state <= RED;
+      default: state <= GREEN;
+    endcase
+  end
+endmodule
+
+module tb;
+  reg clk = 0, reset = 1;
+  wire [1:0] state;
+  light l(.clk(clk), .reset(reset), .state(state));
+  always #5 clk = ~clk;
+  initial begin
+    #10 reset = 0;
+    repeat (4) begin
+      @(posedge clk); #1;
+      case (state)
+        0: $display("GREEN");
+        1: $display("YELLOW");
+        2: $display("RED");
+      endcase
+    end
+    $finish;
+  end
+endmodule
+@@task
+Make a door state machine with states `CLOSED=0`, `OPENING=1`, `OPEN=2`, `CLOSING=3` that goes CLOSED → OPENING → OPEN → CLOSING → CLOSED on each clock. Reset to CLOSED, release reset at `#10`, then print the state name after each of 5 edges (OPENING, OPEN, CLOSING, CLOSED, OPENING), then `$finish`.
+@@sol
+module door(input clk, input reset, output reg [1:0] state);
+  localparam CLOSED = 0, OPENING = 1, OPEN = 2, CLOSING = 3;
+  always @(posedge clk) begin
+    if (reset) state <= CLOSED;
+    else case (state)
+      CLOSED: state <= OPENING;
+      OPENING: state <= OPEN;
+      OPEN: state <= CLOSING;
+      default: state <= CLOSED;
+    endcase
+  end
+endmodule
+
+module tb;
+  reg clk = 0, reset = 1;
+  wire [1:0] state;
+  door d(.clk(clk), .reset(reset), .state(state));
+  always #5 clk = ~clk;
+  initial begin
+    #10 reset = 0;
+    repeat (5) begin
+      @(posedge clk); #1;
+      case (state)
+        0: $display("CLOSED");
+        1: $display("OPENING");
+        2: $display("OPEN");
+        3: $display("CLOSING");
+      endcase
+    end
+    $finish;
+  end
+endmodule

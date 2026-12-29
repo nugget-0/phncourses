@@ -1,0 +1,205 @@
+@@course
+id: malbolge
+name: Malbolge
+lang: malbolge
+icon: 😈
+color: #8B0000
+blurb: The language designed to be as hard as possible. Good luck!
+about: **Malbolge** (1998) was made on purpose to be the hardest programming language ever. It's named after the eighth circle of Hell in Dante's *Inferno*. Nobody wrote a working program in it for **two years** — the first "Hello, World!" was found by a computer search! Every character means a different instruction depending on **where** it is, numbers are in base 3, and the code **scrambles itself** after every step. This course uses **normalized Malbolge**, where you write the 8 instructions as letters (`j i * p < / v o`) and the app turns them into real Malbolge for you. (The app also runs real Malbolge.)
+
+@@unit Surviving Malbolge
+@@review
+Why was Malbolge made?
+* To be as hard as possible to program in
+- To make websites
+- To teach beginners
+
+How long did it take before someone wrote Hello World in it?
+* About two years (and a computer found it)
+- One day
+- Nobody ever has
+
+What does normalized Malbolge use?
+* Just the 8 instruction letters j i * p < / v o
+- Normal English words
+- Only numbers
+
+@@lesson Hello, World... somehow
+Here is a real Malbolge program that prints `Hello, World!`. It looks like random keyboard smashing, but every character is carefully chosen. Run it!
+@@ex
+DCBA@?>=6;:981U543,10).-,+*)"F~%${"!~}|{tyxq76tsrqponmOkd*hgfedcba`B^W\[TYXWPOs6RQPOHMLEJIHA@dDCBA@?>=<;:9876543210/.-,+*j"F&%$#"!~}|{zyxwvutsrqponmOkd*ha`_^$baCY}@VUTxXWVUTSRQPIHGkX
+@@task
+This normalized Malbolge program prints the letter `A`. Type it in exactly and run it: `*opoopoooop<v`
+@@sol
+*opoopoooop<v
+
+@@lesson v means stop
+`v` is the **stop** instruction. A Malbolge program must reach a `v`, or it runs forever. The smallest program that does nothing at all is just `v`.
+@@ex
+v
+@@task
+Write the shortest Malbolge program: one that stops straight away and prints nothing.
+@@sol
+v
+@@code
+v ;; Use v to stop.
+
+@@lesson < prints
+`<` prints the character whose number is in the **a** register. Printing doesn't change **a**, so two `<` in a row print the same letter twice.
+@@ex
+*opoopoooop<<v
+@@task
+Change the A program so it prints `AAA`.
+@@sol
+*opoopoooop<<<v
+
+@@lesson Normalized vs real Malbolge
+In **real** Malbolge, the instruction a character means depends on the character **and its position**: `(code + position) % 94` is looked up in a scrambled table. Normalized Malbolge hides that: each letter just *is* its instruction. These two programs are the same — the second is what the app really runs.
+@@ex
+*opoopoooop<v
+@@task
+Run the real (not normalized) version of the A program: `'C<A@9>=<;4XE`
+@@sol
+'C<A@9>=<;4XE
+
+@@lesson Spaces are ignored
+Malbolge has no comments, but it skips spaces and new lines, so you can split long programs into chunks to keep your place.
+@@ex
+*op oop
+oooo p<
+v
+@@task
+Write the AB program (`*opoopoooop<poop<v`) on three lines: `*opoopoooop<`, then `poop<`, then `v`.
+@@sol
+*opoopoooop<
+poop<
+v
+
+@@unit The crazy machine
+@@review
+What are Malbolge's three registers?
+* a, c and d
+- x, y and z
+- left, right and middle
+
+What does o do?
+* Nothing (it's a no-op)
+- Prints a zero
+- Stops the program
+
+What does / do?
+* Reads one character of input into a
+- Divides two numbers
+- Starts a comment
+
+@@lesson Registers: a, c and d
+Malbolge has three registers. **c** points at the instruction being run, **d** points at a data cell, and **a** is the accumulator that `<` prints. In these simple programs, c and d move forward together, so each instruction works on **its own cell** — the number of the character it was written as!
+@@ex
+*opoopoooop<poop<v
+@@task
+The A program can be stretched to print `AB`: after the first `<`, add `poop<` before the `v`. Try it!
+@@sol
+*opoopoooop<poop<v
+
+@@lesson o does nothing... or does it?
+`o` is a **no-op**: it does nothing. But because every instruction's data depends on its **position**, putting one extra `o` at the start shifts everything along by one — and the program prints something completely different!
+@@ex
+o*opoopoooop<v
+@@task
+Run `o*opoopoooop<v` and see what the A program prints now that everything moved one step.
+@@sol
+o*opoopoooop<v
+
+@@lesson * rotates
+`*` takes the number in the data cell, **rotates** its base-3 digits one step to the right, stores it back, and also puts it in **a**. Malbolge numbers have 10 trits (base-3 digits), so they go from 0 to 59048.
+@@ex
+*<v
+@@task
+Run `*<v`. (It prints a "carriage return" character — you might only see a blank line!)
+@@sol
+*<v
+
+@@lesson p is the crazy operation
+`p` does the **crazy operation** on a and the data cell, trit by trit, using this table (data trit down, a trit across). It's not adding, not subtracting — just crazy:
+```
+      a=0 a=1 a=2
+d=0:   1   0   0
+d=1:   1   0   2
+d=2:   2   2   1
+```
+@@ex
+p<v
+@@task
+Run `p<v` and see which letter the crazy operation makes.
+@@sol
+p<v
+
+@@lesson / reads input
+`/` reads **one character** from the input into **a**. So `/<` reads a character and prints it straight back — an echo!
+@@ex
+/<v
+@@stdin
+Q
+@@task
+Write a program that reads one character and prints it back. (The input is `Z`.)
+@@stdin
+Z
+@@sol
+/<v
+
+@@unit Real programs
+@@review
+What happens to an instruction after it runs?
+* It gets scrambled (encrypted) into a different character
+- It stays the same
+- It gets deleted
+
+What do i and j do?
+* i jumps to a new place; j moves the data pointer d
+- They print i and j
+- Nothing
+
+How was the first Malbolge Hello World found?
+* By a computer program searching for it
+- By guessing on paper
+- It came with the language
+
+@@lesson Echo three letters
+You can repeat `/<` to echo more characters.
+@@ex
+/</<v
+@@stdin
+Hi
+@@task
+Echo three characters of input. The input is `Cat`.
+@@stdin
+Cat
+@@sol
+/</</<v
+
+@@lesson Printing Hi
+To print a chosen letter, a computer search tried lots of `o`, `*` and `p` combinations until **a** held the right number. Here is what it found for `Hi`.
+@@ex
+oooooooopoooop<oooooooooppop<v
+@@task
+The search also found how to add a `!`: put `ooooo*<` just before the final `v` of the Hi program. Make it print `Hi!`.
+@@sol
+oooooooopoooop<oooooooooppop<ooooo*<v
+
+@@lesson The code scrambles itself
+After **every** instruction, Malbolge replaces that cell's character using a scrambling table — so the same code does something different the next time it runs. That's why loops in Malbolge are an absolute nightmare. Here is a search-made program that prints `Yes`.
+@@ex
+*oooooooooooop<ooooooooooooooooooooooooooooooooooooooooooooooooooo*ppop<o*ooop<v
+@@task
+Run the `Cat` program the search found: `ooooooo*op<ooo*poopooop<oooooooooooooooooooooooooooooooo*ppoop<v`
+@@sol
+ooooooo*op<ooo*poopooop<oooooooooooooooooooooooooooooooo*ppoop<v
+
+@@lesson Jumps: i and j
+`j` moves the data pointer: **d** becomes the number in the cell d points to. `i` jumps: **c** becomes the number in cell d. Because cells are scrambled after running, jumping back to make a loop means planning for code that has already changed itself. Real Malbolge experts build loops using these two — it took researchers years to work out how.
+@@ex
+j<v
+@@task
+Congratulations on surviving Malbolge! As a final task, run the real Hello World program from the first lesson again (copy it from that lesson's example).
+@@sol
+DCBA@?>=6;:981U543,10).-,+*)"F~%${"!~}|{tyxq76tsrqponmOkd*hgfedcba`B^W\[TYXWPOs6RQPOHMLEJIHA@dDCBA@?>=<;:9876543210/.-,+*j"F&%$#"!~}|{zyxwvutsrqponmOkd*ha`_^$baCY}@VUTxXWVUTSRQPIHGkX
