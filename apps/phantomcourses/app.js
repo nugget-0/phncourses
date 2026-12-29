@@ -3079,6 +3079,7 @@ function playground(lang) {
   let h = topbar('Playground', '<button id="files">📁 Files</button>');
   const curName = (PLAY.find(x => x[0] === lang) || [lang, lang])[1];
   h += '<div class="row" style="margin:6px 0;align-items:center"><span class="grow"></span>' +
+    (['sql', 'cpp', 'c', 'esp32'].indexOf(lang) >= 0 ? '<button id="notetog" class="small" style="padding:4px 10px">' + (P.hideNotes ? 'ℹ️ Show info' : 'ℹ️ Hide info') + '</button>' : '') +
     '<button id="langtog" class="small" style="padding:4px 10px">' + (P.hideLangs ? '🔽 Show languages' : '🔼 Hide languages') + '</button></div>';
   h += '<div id="langbox"' + (P.hideLangs ? ' style="display:none"' : '') + '><input id="lsearch" type="search" placeholder="🔍 Search ' + PLAY.length + ' languages..." value="' + esc(window.__lq || '') + '" ' +
     'style="width:100%;box-sizing:border-box;padding:9px 12px;margin:0 0 8px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.08);color:inherit;font-size:15px">' +
@@ -3088,10 +3089,13 @@ function playground(lang) {
     ' <span class="mut small" id="savedot">· ✓ autosaved</span></span><button id="saveas">💾 ' + (file ? 'Save copy' : 'Save as') +
     '</button><button id="newf">＋ New</button></div>';
   h += '<div class="row" id="namerow" style="display:none"><input id="fname" class="fname grow" maxlength="40" placeholder="File name, e.g. my game"><button class="btn-y" id="dosave">Save</button></div>';
+  const hasNotes = lang === 'sql' || lang === 'cpp' || lang === 'c' || lang === 'esp32';
+  h += '<div id="pnotes"' + (P.hideNotes ? ' style="display:none"' : '') + '>';
   if (lang === 'sql') h += '<p class="mut small" style="margin-top:10px">Tables you can use: <code>pets</code>, <code>students</code> and <code>scores</code> (the same ones as the SQL course). Changes reset each run.</p>';
   if (lang === 'cpp' || lang === 'c') h += '<p class="mut small" style="margin-top:10px">This runs on a small built-in interpreter: the basics work (variables, loops, functions, arrays, pointers, printf/scanf, cout/cin), but not strings, vectors or classes.</p>';
   if (lang === 'esp32') h += '<p class="mut small" style="margin-top:10px">Runs on a pretend ESP32 and shows the first 5 seconds. In the Input box: <code>run 10</code> runs longer, <code>at 1000 pin 4 = 0</code> presses a button, ' +
     '<code>pin 34 = 2000</code> sets a sensor, <code>at 3000 visit /</code> opens its web page, and other lines are typed into Serial. It knows WiFi, WebServer and Servo, but not other libraries.</p>';
+  h += '</div>';
   h += '<div id="ed"></div><div id="sym" class="symbar"></div>';
   if (!WEB[lang]) h += '<details class="input"><summary>Input (what your program reads)</summary><textarea id="stdin" rows="3" placeholder="One value per line"></textarea></details>';
   h += '<div class="row"><button class="btn-y" id="run">▶ Run</button><button id="aiPlay">👻 Review</button><button id="copy">📋 Copy</button><button id="reset">↺ Starter code</button></div><div id="ai"></div><div id="out"></div>';
@@ -3107,6 +3111,11 @@ function playground(lang) {
   };
   $('#lsearch').oninput = e => lfilter(e.target.value);
   if (window.__lq) lfilter(window.__lq);
+  if ($('#notetog')) $('#notetog').onclick = () => {
+    P.hideNotes = !P.hideNotes; save();
+    $('#pnotes').style.display = P.hideNotes ? 'none' : '';
+    $('#notetog').textContent = P.hideNotes ? 'ℹ️ Show info' : 'ℹ️ Hide info';
+  };
   $('#langtog').onclick = () => {
     P.hideLangs = !P.hideLangs; save();
     $('#langbox').style.display = P.hideLangs ? 'none' : '';
