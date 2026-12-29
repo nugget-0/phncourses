@@ -1684,8 +1684,22 @@ function reviewView(id, ui) {
   render();
 }
 
+// Course search on the home screen (kept while you move around the app)
+window.__courseFilter = function (q) {
+  window.__cq = q;
+  const words = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  let shownN = 0;
+  document.querySelectorAll('.card.course[data-q]').forEach(el => {
+    const ok = words.every(w => el.dataset.q.indexOf(w) >= 0);
+    el.style.display = ok ? '' : 'none';
+    if (ok) shownN++;
+  });
+  const none = document.getElementById('cnone');
+  if (none) none.style.display = words.length && !shownN ? '' : 'none';
+};
 function home() {
   checkBadges();
+  if (window.__cq) setTimeout(() => window.__courseFilter(window.__cq), 0);
   const shown = COURSES.filter(c => !c.hidden);
   const total = shown.reduce((a, c) => a + c.all.length, 0);
   const done = doneCount();
@@ -1718,10 +1732,13 @@ function home() {
     '<div class="mut small">Works offline, keeps writing AI courses in the background. Your account works in both.</div></div></a>';
   h += '<div class="card course" id="jam"><div class="badge" style="background:#ff5f5f">🏆</div><div class="grow"><b>Weekly Game Jam</b>' +
     '<div class="mut small">Make a game about this week\'s theme, then everyone votes on the weekend</div></div></div>';
-  h += '<h3 class="sec">Courses</h3>';
+  h += '<h3 class="sec">Courses <span class="mut small" style="font-weight:normal">· ' + shown.length + ' courses</span></h3>' +
+    '<input id="csearch" type="search" placeholder="🔍 Search ' + shown.length + ' courses (like python, games, web...)" value="' + esc(window.__cq || '') + '" oninput="__courseFilter(this.value)" ' +
+    'style="width:100%;box-sizing:border-box;padding:11px 14px;margin:0 0 10px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.08);color:inherit;font-size:15px">' +
+    '<div id="cnone" class="mut small" style="display:none;padding:6px 4px 12px">No courses match that search.</div>';
   shown.forEach(c => {
     const d = c.all.filter(l => P.done[l.key]).length;
-    h += '<div class="card course" data-id="' + esc(c.id) + '"><div class="badge" style="background:' + esc(c.color || '#E5232E') + '">' +
+    h += '<div class="card course" data-id="' + esc(c.id) + '" data-q="' + esc((c.name + ' ' + c.id + ' ' + (c.blurb || '') + ' ' + (c.lang || '')).toLowerCase()) + '"><div class="badge" style="background:' + esc(c.color || '#E5232E') + '">' +
       esc(c.icon || c.name.slice(0, 2)) + '</div><div class="grow"><b>' + esc(c.name) + '</b><div class="mut small">' + esc(c.blurb || '') +
       '</div><div class="bar"><i style="width:' + (d / c.all.length * 100) + '%"></i></div><div class="mut small">' + d + ' / ' +
       c.all.length + ' lessons</div></div></div>';
