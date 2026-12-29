@@ -7,6 +7,7 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+grawlix.js
 pixel.js
 inferno.js
 hdl.js
@@ -116,3 +117,4 @@ lessons/verilog.txt
 lessons/vhdl.txt
 lessons/inferno.txt
 lessons/pixel.txt
+lessons/grawlix.txt

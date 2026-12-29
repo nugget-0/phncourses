@@ -1,0 +1,228 @@
+@@course
+id: grawlix
+name: Grawlix
+lang: grawlix
+icon: #
+color: #FF6B35
+blurb: A language made only of symbols. No letters. No digits. Just @#$%!
+about: **Grawlix** was made just for this app. A *grawlix* is the row of symbols comics use instead of swear words, like `@#$%!`. In this language, every instruction is a symbol: **letters and digits aren't allowed anywhere**. It's a **stack** language: numbers get piled up on a stack, and symbols take numbers off the top, do something with them, and push the answer back. Numbers are made from bars: `|||` pushes 3. The symbols: `+ - * / %` maths · `.` print a number · `,` print a character · `;` new line · `:` copy the top · `\` swap the top two · `_` throw away the top · `$` copy the second one · `= < >` compare (1 = yes, 0 = no) · `!` not · `?` read a number · `~` read a character · `^` put the top in the box · `@` take a copy out of the box · `{ }` if · `[ ]` loop. Spaces and new lines are ignored, so use them to keep things readable.
+
+@@unit Symbols only
+@@review
+How do you make the number 4 in Grawlix?
+* ||||
+- 4
+- four
+
+What does . do?
+* Takes the top number off the stack and prints it
+- Ends the program
+- Adds two numbers
+
+What does ||| |||| + leave on the stack?
+* 7
+- 3 and 4
+- 34
+
+@@lesson Hello, Grawlix
+There are no digits, so numbers are made of bars: `|||||` pushes 5 onto the stack. `.` takes the top number off and prints it. This example prints `HI`: 9 × 8 = 72 is the code for `H`, and 72 + 1 = 73 is `I`. `,` prints a number as a character.
+@@ex
+||||||||| |||||||| * ,
+||||||||| |||||||| * | + ,
+@@task
+Print the number `5`.
+@@sol
+||||| .
+
+@@lesson Maths
+`+ - * / %` take the top two numbers and push the answer. The order is like writing it normally: `|||||||| ||| -` is 8 − 3. `/` rounds down and `%` is the remainder. `;` prints a new line.
+@@ex
+||| |||| + . ;
+|||||||| ||| - . ;
+||||||| || / . ;
+||||||| || % .
+@@task
+Print `42`, using `*` (6 × 7).
+@@sol
+|||||| ||||||| * .
+
+@@lesson Characters
+`,` prints the top number as a character. `A` is 65, `B` is 66 and so on, `a` is 97, a space is 32 and `!` is 33. Build the number with maths, then `,` it.
+@@ex
+|||| |||||||| * | + ,
+@@task
+Print `A` (65 = 8 × 8 + 1).
+@@sol
+|||||||| |||||||| * | + ,
+
+@@lesson Stack tricks
+`:` copies the top number, `\` swaps the top two, `_` throws the top one away, and `$` copies the second one onto the top. `||| : *` is 3 × 3.
+@@ex
+||| : * . ;
+|| ||||| \ - . ;
+||||| ||| _ .
+@@task
+Push 7 once, then use `:` to print it twice, on two lines: `7`, then `7`.
+@@code
+^[^|]*\|{7}[^|]*$ ;; Push 7 only once, and use : to copy it.
+@@sol
+||||||| : . ; .
+
+@@lesson Words
+To print a word, build each letter's code. Since you know the last code, `:` copy it and change it a bit to make the next letter. This prints `HI` with a copy: 72, copy, add 1.
+@@ex
+||||||||| |||||||| * : , | + ,
+@@task
+Print `OK`. `O` is 79 (8 × 10 − 1) and `K` is 75.
+@@sol
+|||||||| |||||||||| * | - , |||||||| ||||||||| * ||| + ,
+
+@@unit Logic and input
+@@review
+What does = push when the top two numbers are the same?
+* 1
+- 0
+- The number itself
+
+When does the code inside { } run?
+* When the number { takes off the stack isn't 0
+- Always
+- Only when it's 0
+
+What does ? do?
+* Reads the next number from the Input
+- Asks a question
+- Prints a question mark
+
+@@lesson Comparisons
+`=` `<` `>` compare the top two numbers and push **1** for yes or **0** for no. `!` flips it: 0 becomes 1, anything else becomes 0.
+@@ex
+||||||||| |||| > . ;
+||| ||| = . ;
+|| ||| > ! .
+@@task
+Print whether 7 is less than 3 (it isn't, so `0`), then on the next line whether 6 equals 6 (`1`).
+@@sol
+||||||| ||| < . ;
+|||||| |||||| = .
+
+@@lesson Reading numbers
+`?` reads the next number from the Input and pushes it. When the Input runs out, `?` gives 0.
+@@ex
+? ? + .
+@@stdin
+5 8
+@@task
+The Input has two numbers. Print them multiplied together.
+@@stdin
+6 7
+@@sol
+? ? * .
+
+@@lesson If
+`{` takes the top number off. If it's 0, everything up to the matching `}` is skipped. So `{ ... }` only runs when the number was "yes". This one prints `BIG` if the number is more than 10.
+@@ex
+? |||||||||| >
+{
+  |||||| ||||||||||| * , 
+  |||||||| ||||||||| * | + ,
+  |||||||| ||||||||| * | - ,
+}
+@@stdin
+15
+@@task
+Read a number. If it's more than 5, print `Y` (89 = 9 × 10 − 1).
+@@stdin
+7
+@@sol
+? ||||| >
+{ ||||||||| |||||||||| * | - , }
+
+@@lesson Reading characters
+`~` reads one character from the Input and pushes its code. When the Input runs out, it gives 0.
+@@ex
+~ , ~ ,
+@@stdin
+Hi
+@@task
+The Input is `Go`. Print its two characters backwards: `oG`.
+@@stdin
+Go
+@@sol
+~ ~ , ,
+
+@@lesson The box
+The stack gets messy, so Grawlix has one **box**. `^` takes the top number and puts it in the box. `@` pushes a copy of what's in the box (and leaves it there).
+@@ex
+||||||| ^
+@ . ;
+@ @ * .
+@@task
+Read a number and put it in the box. Print it, then on the next line print it doubled.
+@@stdin
+21
+@@sol
+? ^
+@ . ;
+@ @ + .
+
+@@unit Loops
+@@review
+When does [ ] loop again?
+* When the top of the stack isn't 0 at the ]
+- Forever
+- A fixed 10 times
+
+Does [ take the number off the stack?
+* No, it only looks at it
+- Yes, always
+- Only if it's 0
+
+How do you count down in a loop?
+* Take 1 away from the top each time round: | -
+- Use the count symbol
+- Write the numbers out
+
+@@lesson Countdown
+`[` looks at the top number (without taking it). If it's 0, it skips past `]`. At `]`, if the top isn't 0, it jumps back to just after `[`. So this counts down: copy and print, then take 1 away, until it hits 0.
+@@ex
+||| [ : . ; | - ]
+@@task
+Count down from 10 to 1, one number per line.
+@@sol
+|||||||||| [ : . ; | - ]
+
+@@lesson Repeat a character
+The number on the stack can just be a counter. This prints 5 stars (`*` is 42).
+@@ex
+||||| [ |||||| ||||||| * , | - ]
+@@task
+Read a number from the Input and print that many `#` (35 = 5 × 7).
+@@stdin
+8
+@@sol
+? [ ||||| ||||||| * , | - ]
+
+@@lesson Counting up
+Use the stack as the counter and the box for the number you print. This prints 1 to 5: each time round it prints the box, adds 1 to the box, and takes 1 off the counter.
+@@ex
+| ^
+||||| [ @ . ; @ | + ^ | - ]
+@@task
+Print the 7 times table: `7`, `14`, `21` ... up to `70`, one per line.
+@@sol
+||||||| ^
+|||||||||| [ @ . ; @ ||||||| + ^ | - ]
+
+@@lesson The final grawlix
+Last one! This reads numbers until it gets a 0, and adds them up. `| : -` makes a 0 to start the total (there's no digit 0!). Each time round, `+` adds the new number to the total and `?` reads the next one. When the loop ends, `_` throws away the 0 and `.` prints the total.
+@@ex
+| : - ? [ + ? ] _ .
+@@stdin
+5 10 20 7 0
+@@task
+Read numbers until you get a 0, and print all of them **multiplied** together.
+@@stdin
+2 3 7 0
+@@sol
+| ? [ * ? ] _ .

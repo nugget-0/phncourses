@@ -69,6 +69,7 @@ verilog
 vhdl
 inferno
 pixel
+grawlix
 whitespace
 esp32
 puzzles
