@@ -1,0 +1,438 @@
+@@course
+id: graphql
+name: GraphQL
+lang: graphql
+icon: ◈
+color: #E10098
+blurb: Ask an API for exactly the data you want, in one request.
+about: **GraphQL** (made at Facebook in 2012, public in 2015) is a way for apps to ask a server for data. Instead of getting a fixed bundle back, you write a **query** that describes exactly which fields you want, and the answer comes back in the same shape, as JSON. GitHub, Shopify and lots of games use it. In this course you talk to a pretend **game API** with players, teams and items. Here's its **schema** (the list of what you can ask for):
+
+```
+type Query {
+  hello: String
+  players(team: String): [Player]
+  player(name: String!): Player
+  teams: [Team]
+  items(type: String): [Item]
+  topPlayers(limit: Int = 3): [Player]
+}
+type Mutation {
+  addPlayer(name: String!, level: Int = 1, team: String): Player
+  levelUp(name: String!, by: Int = 1): Player
+  giveItem(player: String!, item: String!): Player
+}
+type Player { name, level, online, team: Team, items: [Item], friends: [Player] }
+type Team   { name, color, players: [Player] }
+type Item   { name, type, power }
+```
+The data starts fresh every time you press Run.
+
+@@unit Queries
+@@review
+What shape does a GraphQL answer have?
+* The same shape as the query
+- Always a flat list
+- A table with rows
+
+What does ! mean in String!?
+* It can't be null (it's required)
+- It's very important
+- It's an error
+
+How do you get a player's team name?
+* Ask for team and then { name } inside it
+- player.team.name
+- Use a second request
+
+@@lesson Hello, GraphQL
+A query is written in `{ }` and lists the **fields** you want. The answer is JSON with your data inside `"data"`.
+@@ex
+{
+  hello
+}
+@@task
+Ask for the list of `teams`, getting each team's `name`.
+@@sol
+{
+  teams {
+    name
+  }
+}
+@@code
+teams ;; Ask for teams.
+
+@@lesson Choosing fields
+For an object type like `Player` you must say which **fields** you want, in `{ }`. You only get what you ask for — that's the whole point!
+@@ex
+{
+  players {
+    name
+    level
+  }
+}
+@@task
+Ask for every item's `name` and `power`.
+@@sol
+{
+  items {
+    name
+    power
+  }
+}
+@@code
+items ;; Ask for items.
+power ;; Ask for the power field.
+
+@@lesson Arguments
+Some fields take **arguments** in `( )`, like a filter. `player(name: "Ava")` gets one player; `players(team: "Red")` gets only the red team.
+@@ex
+{
+  player(name: "Ava") {
+    name
+    level
+    online
+  }
+}
+@@task
+Get the `name` and `level` of only the players on the `"Blue"` team.
+@@sol
+{
+  players(team: "Blue") {
+    name
+    level
+  }
+}
+@@code
+team:\s*"Blue" ;; Use the argument team: "Blue".
+
+@@lesson Going deeper
+Fields can hold other objects, so you can follow them in **one** query: a player's team, their items, even their friends' items. With a normal API this would take many requests.
+@@ex
+{
+  player(name: "Ben") {
+    name
+    team {
+      name
+      color
+    }
+    friends {
+      name
+      level
+    }
+  }
+}
+@@task
+Get player `"Ava"`'s `name`, and the `name` and `power` of each of her `items`.
+@@sol
+{
+  player(name: "Ava") {
+    name
+    items {
+      name
+      power
+    }
+  }
+}
+@@code
+items\s*\{ ;; Ask for items with { } inside player.
+
+@@lesson Default arguments
+An argument can have a **default**: `topPlayers(limit: Int = 3)` gives 3 players if you don't say. You can ask for several top-level fields in one query too.
+@@ex
+{
+  topPlayers {
+    name
+    level
+  }
+  items(type: "weapon") {
+    name
+  }
+}
+@@task
+Get the top **2** players (`topPlayers(limit: 2)`) with their `name` and `level`.
+@@sol
+{
+  topPlayers(limit: 2) {
+    name
+    level
+  }
+}
+@@code
+limit:\s*2 ;; Use limit: 2.
+
+@@unit Shaping the answer
+@@review
+What is an alias, like best: topPlayers(limit: 1)?
+* A new name for that field in the answer
+- A second server
+- A comment
+
+Why use a fragment?
+* To reuse the same list of fields in many places
+- To split the answer into pieces
+- To make the query slower
+
+How do you send a variable to a query?
+* Declare it like ($name: String!) and use $name inside
+- Put it in quotes
+- Use a global variable
+
+@@lesson Errors
+If you ask for a field that doesn't exist, or forget the `{ }` for an object, the server answers with `"errors"` saying what's wrong. Run this to see, then fix the task.
+@@ex
+{
+  player(name: "Cy") {
+    name
+    score
+  }
+}
+@@task
+This query has two mistakes: `lvl` isn't a field (it's called `level`), and `team` needs `{ name }`. Fix it.
+@@start
+{
+  player(name: "Cy") {
+    name
+    lvl
+    team
+  }
+}
+@@sol
+{
+  player(name: "Cy") {
+    name
+    level
+    team {
+      name
+    }
+  }
+}
+@@code
+level ;; Use level instead of lvl.
+
+@@lesson Aliases
+You can't ask for the same field twice with different arguments... unless you give each one an **alias**: `red: players(team: "Red")`. The alias becomes the key in the answer.
+@@ex
+{
+  red: players(team: "Red") {
+    name
+  }
+  blue: players(team: "Blue") {
+    name
+  }
+}
+@@task
+Get player `"Ava"` as `hero` and player `"Ben"` as `sidekick`, each with their `name` and `level`.
+@@sol
+{
+  hero: player(name: "Ava") {
+    name
+    level
+  }
+  sidekick: player(name: "Ben") {
+    name
+    level
+  }
+}
+@@code
+hero: ;; Use the alias hero.
+sidekick: ;; Use the alias sidekick.
+
+@@lesson Fragments
+A **fragment** is a reusable list of fields: `fragment Basics on Player { name level }`. Use it with `...Basics`.
+@@ex
+{
+  player(name: "Ava") {
+    ...Basics
+    friends {
+      ...Basics
+    }
+  }
+}
+
+fragment Basics on Player {
+  name
+  level
+  online
+}
+@@task
+Make a fragment `ItemInfo on Item` with `name`, `type` and `power`, and use it to list all `items`.
+@@sol
+{
+  items {
+    ...ItemInfo
+  }
+}
+
+fragment ItemInfo on Item {
+  name
+  type
+  power
+}
+@@code
+fragment\s+ItemInfo\s+on\s+Item ;; Write the ItemInfo fragment.
+\.\.\.ItemInfo ;; Use it with ...ItemInfo.
+
+@@lesson Variables
+Real apps don't glue values into the query text. They write `query Name($team: String)` and send the values separately as JSON (put them in the **Input** box).
+@@ex
+query TeamPlayers($team: String) {
+  players(team: $team) {
+    name
+  }
+}
+@@stdin
+{"team": "Red"}
+@@task
+Write `query FindPlayer($name: String!)` that gets that player's `name` and `level`. The Input box sends `{"name": "Cy"}`.
+@@stdin
+{"name": "Cy"}
+@@sol
+query FindPlayer($name: String!) {
+  player(name: $name) {
+    name
+    level
+  }
+}
+@@code
+\$name:\s*String! ;; Declare $name: String!.
+
+@@lesson __typename and @include
+`__typename` tells you which type an object is. The `@include(if: $var)` and `@skip(if: $var)` **directives** turn fields on or off with a true/false variable.
+@@ex
+query Show($withItems: Boolean!) {
+  player(name: "Ava") {
+    __typename
+    name
+    items @include(if: $withItems) {
+      name
+    }
+  }
+}
+@@stdin
+{"withItems": true}
+@@task
+Write `query Profile($short: Boolean!)` that gets player `"Ben"`'s `name`, and their `friends { name }` only when `$short` is false (use `@skip(if: $short)`). The Input box sends `{"short": true}`.
+@@stdin
+{"short": true}
+@@sol
+query Profile($short: Boolean!) {
+  player(name: "Ben") {
+    name
+    friends @skip(if: $short) {
+      name
+    }
+  }
+}
+@@code
+@skip ;; Use @skip.
+
+@@unit Changing data
+@@review
+What is a mutation?
+* A request that changes data on the server
+- A broken query
+- A query that runs faster
+
+Can a mutation return data?
+* Yes, you choose fields from what it returns, like a query
+- No, never
+- Only true or false
+
+Are mutations in one request run in order?
+* Yes, one after another
+- No, all at the same time
+- Only the first one runs
+
+@@lesson Mutations
+To **change** data you send a `mutation`. It looks like a query, and you still pick which fields of the result you want back.
+@@ex
+mutation {
+  addPlayer(name: "Zed", team: "Blue") {
+    name
+    level
+    team {
+      name
+    }
+  }
+}
+@@task
+Add a player called `"Max"` with `level: 5` on the `"Red"` team, and get back their `name` and `level`.
+@@sol
+mutation {
+  addPlayer(name: "Max", level: 5, team: "Red") {
+    name
+    level
+  }
+}
+@@code
+mutation ;; Use a mutation.
+addPlayer ;; Use addPlayer.
+
+@@lesson Several changes
+A mutation can do several changes; they run **in order**, top to bottom. Use aliases if you call the same one twice.
+@@ex
+mutation {
+  first: levelUp(name: "Dee") {
+    level
+  }
+  second: levelUp(name: "Dee", by: 5) {
+    level
+  }
+}
+@@task
+Give `"Ben"` the item `"Sword"` with `giveItem`, then get back his `name` and the `name` of each of his `items`.
+@@sol
+mutation {
+  giveItem(player: "Ben", item: "Sword") {
+    name
+    items {
+      name
+    }
+  }
+}
+@@code
+giveItem ;; Use giveItem.
+
+@@lesson Putting it together
+Here's a realistic request from a game's profile screen: one named query with a variable, an alias, a fragment and nested data — all in **one** trip to the server.
+@@ex
+query ProfileScreen($me: String!) {
+  me: player(name: $me) {
+    ...Card
+    team {
+      name
+      players {
+        name
+      }
+    }
+    friends {
+      ...Card
+    }
+  }
+  leaderboard: topPlayers(limit: 2) {
+    ...Card
+  }
+}
+
+fragment Card on Player {
+  name
+  level
+  online
+}
+@@stdin
+{"me": "Ben"}
+@@task
+Write `query Shop($kind: String)` that gets `items(type: $kind)` as `shop` with each item's `name` and `power`, and also the `hello` message. The Input box sends `{"kind": "weapon"}`.
+@@stdin
+{"kind": "weapon"}
+@@sol
+query Shop($kind: String) {
+  hello
+  shop: items(type: $kind) {
+    name
+    power
+  }
+}
+@@code
+shop: ;; Use the alias shop.
+\$kind ;; Use the $kind variable.

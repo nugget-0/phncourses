@@ -1,0 +1,343 @@
+@@course
+id: sed
+name: sed
+lang: sed
+icon: s//
+color: #4B5563
+blurb: The stream editor: find, replace and delete text in one line of code.
+about: **sed** (the "stream editor", 1974) reads text line by line and edits it as it flows past, without opening anything. Programmers use it all the time to find-and-replace in files, clean up logs and rename things across a whole project. A sed **script** is a list of short commands, usually just one, like `s/cat/dog/`. Your script goes in the editor and the text it edits goes in the **Input** box. Normally sed prints every line after editing it; start your script with the line `#n` to turn that off (it's the same as `sed -n`).
+
+@@unit Substitute
+@@review
+What does s/cat/dog/ do?
+* Replaces the first "cat" on each line with "dog"
+- Deletes every cat
+- Prints only lines with cat
+
+What does the g at the end of s/a/b/g mean?
+* Replace every match on the line, not just the first
+- Go to the next line
+- Ignore capitals
+
+What does & mean in the replacement?
+* The whole text that matched
+- The word "and"
+- A new line
+
+@@lesson Hello, sed
+`s/old/new/` **s**ubstitutes the first `old` on each line with `new`. Every line is printed afterwards, changed or not.
+@@ex
+s/cat/dog/
+@@stdin
+the cat sat
+my cat is cute
+no pets here
+@@task
+Change `Hello` to `Goodbye` on every line.
+@@stdin
+Hello world
+Hello Nugget
+Hi there
+@@sol
+s/Hello/Goodbye/
+@@code
+s/Hello/Goodbye/ ;; Use s/Hello/Goodbye/.
+
+@@lesson The g flag
+`s/a/b/` only replaces the **first** match on each line. Add `g` (global) to replace them all: `s/a/b/g`. Add `I` to ignore capitals.
+@@ex
+s/o/0/g
+s/hello/HI/I
+@@stdin
+Hello, look at the moon
+hello zoo
+@@task
+Replace every space with an underscore `_`.
+@@stdin
+my cool file name
+another one here
+@@sol
+s/ /_/g
+@@code
+/g ;; Use the g flag to replace every space.
+
+@@lesson Special characters
+In the pattern, some characters are special:
+- `.` any one character, `*` "zero or more of the one before"
+- `^` the start of the line, `$` the end
+- `[abc]` one of these characters, `[0-9]` a digit
+- put `\` before one to match it for real: `\.`
+
+In the replacement, `&` means "the text that matched".
+@@ex
+s/^/> /
+s/[0-9]/#/g
+s/!$/!!!/
+s/c.t/[&]/g
+@@stdin
+I have 3 cats!
+cut the cot
+@@task
+Put `<` and `>` around every number (a run of digits). Tip: `[0-9][0-9]*` matches one or more digits, and `&` is the match.
+@@stdin
+I have 3 cats and 12 dogs
+room 404
+@@sol
+s/[0-9][0-9]*/<&>/g
+@@code
+& ;; Use & to put the match back.
+
+@@lesson Other delimiters
+The `/` in `s/a/b/` can be any character! That's handy when your text has slashes in it, like file paths or web links: `s|/home|/Users|`.
+@@ex
+s|http://|https://|
+s#/#\\#g
+@@stdin
+http://example.com/games/snake
+@@task
+Change every `/` to ` > ` (space, greater-than, space), using `|` as the delimiter.
+@@stdin
+home/games/snake
+docs/notes
+@@sol
+s|/| > |g
+@@code
+s\| ;; Use | as the delimiter.
+
+@@lesson Groups
+`\(` and `\)` capture part of the match into a **group**, and `\1`, `\2`... put it back in the replacement. That lets you swap and rearrange things.
+@@ex
+s/\([a-z]*\) \([a-z]*\)/\2 \1/
+s/^\(..\)/[\1]/
+@@stdin
+hello world
+@@task
+Each line is `First Last`. Change it to `Last, First`.
+@@stdin
+Ada Lovelace
+Alan Turing
+Grace Hopper
+@@sol
+s/\(.*\) \(.*\)/\2, \1/
+@@code
+\\1 ;; Use \1 and \2 to put the groups back.
+
+@@unit Choosing lines
+@@review
+What does the d command do?
+* Deletes the line (it isn't printed)
+- Doubles the line
+- Prints the line twice
+
+What does #n at the start do?
+* Stops sed printing every line, so only p prints
+- Adds line numbers
+- Makes a comment that does nothing
+
+What does 2,4d do?
+* Deletes lines 2 to 4
+- Deletes 2 and 4 only
+- Deletes the 24th line
+
+@@lesson Deleting lines
+`d` **d**eletes the line. Put an **address** before a command to choose which lines it works on:
+- a number: `3d` deletes line 3
+- `$` is the last line
+- `/text/d` deletes lines containing text
+@@ex
+/^#/d
+$d
+@@stdin
+# this is a comment
+apple
+# another comment
+pear
+last line
+@@task
+Delete every empty line. Tip: an empty line is `^$` (start, then straight away the end).
+@@stdin
+first
+
+second
+
+
+third
+@@sol
+/^$/d
+@@code
+d ;; Use the d command.
+
+@@lesson Printing only some lines
+Start with `#n` so sed doesn't print every line, then use `p` to **p**rint only the ones you want. It works like a search tool!
+@@ex
+#n
+/error/p
+@@stdin
+ok: started
+error: disk full
+ok: saved
+error: no internet
+@@task
+Print only the lines that contain `TODO`.
+@@stdin
+write code
+TODO test the game
+eat lunch
+TODO fix the bug
+@@sol
+#n
+/TODO/p
+@@code
+#n ;; Start with #n.
+p ;; Use p to print.
+
+@@lesson Ranges
+Two addresses with a comma make a **range**: `2,4` is lines 2 to 4, and `/start/,/end/` is from a line matching start to the next line matching end.
+@@ex
+#n
+/BEGIN/,/END/p
+@@stdin
+intro
+BEGIN
+secret 1
+secret 2
+END
+outro
+@@task
+Print only lines 2 to 3.
+@@stdin
+one
+two
+three
+four
+@@sol
+#n
+2,3p
+@@code
+2,3 ;; Use the range 2,3.
+
+@@lesson Not these lines
+Put `!` after an address to mean "every line **except** these". `/keep/!d` deletes every line that doesn't contain keep.
+@@ex
+/apple/!s/$/ (not an apple)/
+@@stdin
+apple pie
+banana split
+apple juice
+@@task
+Delete every line that does **not** start with a `+`.
+@@stdin
++ milk
+- old bread
++ eggs
+note to self
+@@sol
+/^+/!d
+@@code
+! ;; Use ! to choose the other lines.
+
+@@unit More commands
+@@review
+What does y/abc/xyz/ do?
+* Swaps each a for x, b for y and c for z
+- Deletes abc
+- Replaces the word abc with xyz
+
+What does a\ do?
+* Adds a line of text after the current line
+- Deletes after
+- Appends to the file name
+
+What does = print?
+* The line number
+- An equals sign
+- The line twice
+
+@@lesson Adding lines
+- `a text` adds a line **a**fter
+- `i text` adds a line before (**i**nsert)
+- `c text` **c**hanges (replaces) the whole line
+@@ex
+1i === My list ===
+/milk/a   (buy the big one)
+/bread/c bread (gluten free)
+$a === end ===
+@@stdin
+milk
+bread
+eggs
+@@task
+Insert the line `name,score` before line 1 (a CSV header).
+@@stdin
+Ava,42
+Ben,17
+@@sol
+1i name,score
+@@code
+1i ;; Use 1i to insert before line 1.
+
+@@lesson y: swap letters
+`y/abc/xyz/` swaps single characters: every `a` becomes `x`, `b` becomes `y`, `c` becomes `z`. Both lists must be the same length. It's great for simple codes!
+@@ex
+y/abcdefghijklmnopqrstuvwxyz/ABCDEFGHIJKLMNOPQRSTUVWXYZ/
+@@stdin
+shout this
+@@task
+Make a secret code: swap `a` for `4`, `e` for `3`, `o` for `0` and `s` for `5`.
+@@stdin
+hello sensei
+nugget is awesome
+@@sol
+y/aeos/4305/
+@@code
+y/ ;; Use the y command.
+
+@@lesson Several commands
+A script can have many commands, one per line (or separated by `;`). They run **in order** on each line. `=` prints the line number.
+@@ex
+s/^ *//
+s/ *$//
+s/  */ /g
+=
+@@stdin
+   too   many    spaces
+ ok
+@@task
+Clean up messy names: remove the spaces at the start of each line (`s/^ *//`), then replace every `-` with a space.
+@@stdin
+   ava-rose
+ ben-jo-lee
+@@sol
+s/^ *//
+s/-/ /g
+@@code
+s/\^ \*// ;; Remove the leading spaces with s/^ *//.
+
+@@lesson A real clean-up
+Let's put it all together. This script turns a messy shopping list into a neat Markdown list: it deletes comments and empty lines, adds `- ` at the start, squashes extra spaces, and prints what's left.
+@@ex
+#n
+/^#/d
+/^$/d
+s/^/- /
+s/ \{2,\}/ /g
+p
+@@stdin
+# shopping list
+
+eggs
+milk    and    honey
+# end
+@@task
+From a log, print only the `ERROR` lines, but without the `ERROR: ` part at the start. Tip: `s/^ERROR: //p` with `#n` substitutes and prints only when it worked.
+@@stdin
+INFO: started
+ERROR: disk full
+INFO: saved
+ERROR: no internet
+@@sol
+#n
+s/^ERROR: //p
+@@code
+#n ;; Start with #n.
+s/\^ERROR: //p ;; Use s/^ERROR: //p.

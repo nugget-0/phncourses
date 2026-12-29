@@ -48,6 +48,12 @@ haskell
 scheme
 prolog
 elixir
+awk
+sed
+make
+docker
+toml
+graphql
 whitespace
 esp32
 puzzles

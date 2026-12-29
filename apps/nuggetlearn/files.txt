@@ -7,6 +7,7 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+tools.js
 elixir.js
 prolog.js
 scheme.js
@@ -80,3 +81,9 @@ lessons/haskell.txt
 lessons/scheme.txt
 lessons/prolog.txt
 lessons/elixir.txt
+lessons/awk.txt
+lessons/sed.txt
+lessons/make.txt
+lessons/docker.txt
+lessons/toml.txt
+lessons/graphql.txt

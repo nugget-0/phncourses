@@ -1,0 +1,322 @@
+@@course
+id: docker
+name: Dockerfile
+lang: docker
+icon: 🐳
+color: #1D63ED
+blurb: Package an app with everything it needs, so it runs the same everywhere.
+about: **Docker** (2013) puts an app and everything it needs (the right Python, libraries, files...) into an **image**. Anyone can then run that image as a **container** and it works the same on every computer — no more "but it works on my machine!". Most websites and online games run in containers. A **Dockerfile** is the recipe for an image: each line is an instruction like `FROM`, `COPY` or `RUN`. When you press Run, the app pretends to do `docker build` and then `docker run`. Your pretend project folder has `app.py`, `app.js`, `index.html`, `requirements.txt`, `package.json`, `README.md`, `main.go` and `hello.sh`. Instructions are written in CAPITALS by habit, and comments start with `#`.
+
+@@unit Building images
+@@review
+What must the first instruction be?
+* FROM
+- RUN
+- START
+
+What is the difference between an image and a container?
+* An image is the packed-up app; a container is a running copy of it
+- They are the same thing
+- A container is a picture of the app
+
+When does RUN happen?
+* While the image is being built
+- Every time the container starts
+- Never
+
+@@lesson Hello, Docker
+Every Dockerfile starts **FROM** a base image (a tiny Linux, or one with Python already in it...). `CMD` says what the container does when it runs.
+@@ex
+# My first Dockerfile
+FROM alpine
+CMD ["echo", "Hello, Nugget!"]
+@@task
+Start `FROM alpine` and make the container print `Docker is ready`.
+@@sol
+FROM alpine
+CMD ["echo", "Docker is ready"]
+@@code
+FROM ;; Start with FROM.
+CMD ;; Use CMD to say what runs.
+
+@@lesson Tags
+After the image name, a **tag** picks the version: `python:3.12`, `node:20`. If you leave it out, Docker uses `:latest`, which can change without warning, so real projects always pick a tag. `-slim` and `-alpine` tags are smaller.
+@@ex
+FROM python:3.12-slim
+CMD ["python", "--version"]
+@@task
+Start from `node` version `20` with the `alpine` tag (`node:20-alpine`), and make the container print `Node image`.
+@@sol
+FROM node:20-alpine
+CMD ["echo", "Node image"]
+@@code
+node:20-alpine ;; Use the tag 20-alpine.
+
+@@lesson RUN
+`RUN` runs a command **while building** the image, like installing software or making folders. Its output appears in the build log, and its changes are saved into the image.
+@@ex
+FROM alpine
+RUN echo "This happens during the build"
+RUN mkdir /data
+RUN echo "saved in the image" > /data/note.txt
+CMD ["cat", "/data/note.txt"]
+@@task
+Make an image `FROM alpine` that, while building, saves `High score: 100` into the file `/score.txt`, and when it runs, prints that file with `cat`.
+@@sol
+FROM alpine
+RUN echo "High score: 100" > /score.txt
+CMD ["cat", "/score.txt"]
+@@code
+RUN ;; Use RUN to make the file while building.
+cat ;; Use cat to print it when the container runs.
+
+@@lesson COPY
+`COPY source destination` copies files from your project folder into the image. `COPY . .` copies everything.
+@@ex
+FROM python:3.12-slim
+COPY app.py /app.py
+CMD ["python", "/app.py"]
+@@task
+Copy `hello.sh` into the image as `/hello.sh` and make the container run it with `sh /hello.sh`.
+@@sol
+FROM alpine
+COPY hello.sh /hello.sh
+CMD ["sh", "/hello.sh"]
+@@code
+COPY ;; Use COPY.
+
+@@lesson WORKDIR
+`WORKDIR /app` makes a folder and moves into it, like `cd`. Every later `RUN`, `COPY` and `CMD` happens there, so you don't have to type the full path each time.
+@@ex
+FROM python:3.12-slim
+WORKDIR /app
+COPY app.py .
+RUN pwd
+RUN ls
+CMD ["python", "app.py"]
+@@task
+Use `WORKDIR /site`, copy `index.html` into it with `COPY index.html .`, and make the container run `ls`.
+@@sol
+FROM alpine
+WORKDIR /site
+COPY index.html .
+CMD ["ls"]
+@@code
+WORKDIR ;; Use WORKDIR.
+
+@@unit Running containers
+@@review
+How many CMD lines count?
+* Only the last one
+- All of them, in order
+- The first one
+
+What does ENV do?
+* Sets a variable that stays in the image and the running container
+- Makes a new environment file
+- Ends the Dockerfile
+
+What does EXPOSE 80 mean?
+* The app inside listens on port 80
+- Port 80 is blocked
+- It opens a website automatically
+
+@@lesson CMD vs RUN
+- `RUN` happens **once**, while building the image
+- `CMD` happens **every time** a container starts
+
+There can only be one CMD: if you write more, only the last one counts. `CMD ["a", "b"]` (with brackets) is the safest way to write it.
+@@ex
+FROM alpine
+RUN echo "I run while building"
+CMD ["echo", "I run when the container starts"]
+@@task
+Make an image where the build log shows `Installing game...` (with RUN) and the container prints `Game started!` (with CMD).
+@@sol
+FROM alpine
+RUN echo "Installing game..."
+CMD ["echo", "Game started!"]
+@@code
+RUN echo ;; Use RUN for the build message.
+CMD ;; Use CMD for the start message.
+
+@@lesson ENV
+`ENV NAME=value` sets an **environment variable** that's saved in the image and available when the container runs. Apps read settings like this. Use `$NAME` in a shell command (CMD written without brackets) to read it.
+@@ex
+FROM alpine
+ENV PLAYER=Ava
+ENV LEVEL=12
+CMD echo "$PLAYER is level $LEVEL"
+@@task
+Set `ENV GAME=Snake` and make the container print `Now playing: Snake` using `$GAME`.
+@@sol
+FROM alpine
+ENV GAME=Snake
+CMD echo "Now playing: $GAME"
+@@code
+ENV ;; Use ENV.
+\$GAME ;; Read it with $GAME.
+
+@@lesson ARG
+`ARG NAME=default` is a variable for **building only**. You can change it when building with `--build-arg NAME=value` (type that in the Input box). It's not kept in the running container, so use `ENV` for that.
+@@ex
+FROM alpine
+ARG VERSION=1.0
+RUN echo "Building version $VERSION"
+CMD ["echo", "done"]
+@@stdin
+--build-arg VERSION=2.5
+@@task
+Add `ARG TEAM=Red` and a `RUN` that prints `Building for team Red` (using `$TEAM`). The Input box changes the team to Blue.
+@@stdin
+--build-arg TEAM=Blue
+@@sol
+FROM alpine
+ARG TEAM=Red
+RUN echo "Building for team $TEAM"
+CMD ["echo", "done"]
+@@code
+ARG ;; Use ARG.
+
+@@lesson A website with nginx
+`nginx` is a web server. Its image already has a CMD that serves files from `/usr/share/nginx/html/`, so you just copy your page there. `EXPOSE 80` says the server inside listens on port 80.
+@@ex
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/
+EXPOSE 80
+@@task
+Make a website image: `FROM nginx:alpine`, copy `index.html` into `/usr/share/nginx/html/`, and `EXPOSE 80`.
+@@sol
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/
+EXPOSE 80
+@@code
+nginx ;; Start from nginx.
+EXPOSE ;; EXPOSE the port.
+
+@@lesson ENTRYPOINT
+`ENTRYPOINT` is the program the container always runs. `CMD` then becomes its **default arguments**, which you can replace when you start the container: `docker run app Ben` (try it in the Input box).
+@@ex
+FROM alpine
+ENTRYPOINT ["echo", "Hello,"]
+CMD ["Nugget"]
+@@stdin
+docker run app Ben
+@@task
+Make `ENTRYPOINT ["echo", "Score:"]` with a default `CMD ["0"]`. The Input box runs `docker run app 250`, so it should print `Score: 250`.
+@@stdin
+docker run app 250
+@@sol
+FROM alpine
+ENTRYPOINT ["echo", "Score:"]
+CMD ["0"]
+@@code
+ENTRYPOINT ;; Use ENTRYPOINT.
+
+@@unit Real apps
+@@review
+Why copy requirements.txt before the rest of the code?
+* So the slow install step is cached and doesn't rerun every time you change your code
+- Because Docker needs it in alphabetical order
+- It makes the image smaller
+
+What does RUN pip install -r requirements.txt do?
+* Installs all the Python libraries listed in that file, while building
+- Runs the app
+- Deletes old libraries
+
+What does docker build -t app . do?
+* Builds an image from the Dockerfile in this folder and names it app
+- Runs the app
+- Deletes the app
+
+@@lesson A Python app
+A typical Python app: start from a Python image, copy the list of libraries, install them, copy the code, and run it.
+@@ex
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]
+@@task
+Write that Dockerfile yourself: `python:3.12-slim`, `WORKDIR /app`, copy `requirements.txt`, `pip install -r requirements.txt`, copy everything, and run `python app.py`.
+@@sol
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]
+@@code
+pip install ;; Install the requirements with pip.
+app\.py ;; Run app.py.
+
+@@lesson A Node app
+The same idea for JavaScript with Node: copy `package.json`, run `npm install`, copy the code, run `node app.js`.
+@@ex
+FROM node:20-alpine
+WORKDIR /app
+COPY package.json .
+RUN npm install
+COPY . .
+CMD ["node", "app.js"]
+@@task
+Write a Node Dockerfile: `node:20-alpine`, `WORKDIR /app`, copy `package.json`, `npm install`, copy everything, and `CMD ["node", "app.js"]`.
+@@sol
+FROM node:20-alpine
+WORKDIR /app
+COPY package.json .
+RUN npm install
+COPY . .
+CMD ["node", "app.js"]
+@@code
+npm install ;; Use npm install.
+
+@@lesson Reading errors
+When something's wrong, the build stops with an error. The usual ones:
+- a typo in an instruction: `unknown instruction`
+- copying a file that isn't in your folder: `not found`
+- a command that fails: `did not complete successfully`
+
+Run this to see one, then fix it.
+@@ex
+FROM alpine
+COPY game.py /game.py
+CMD ["echo", "hi"]
+@@task
+This Dockerfile has a typo and copies a file that doesn't exist. Fix it so it copies `app.js` and runs `node /app.js` from the `node:20-alpine` image.
+@@start
+FORM node:20-alpine
+COPY game.js /app.js
+CMD ["node", "/app.js"]
+@@sol
+FROM node:20-alpine
+COPY app.js /app.js
+CMD ["node", "/app.js"]
+@@code
+^FROM ;; Fix the typo in FROM.
+
+@@lesson Making it smaller and safer
+Good habits for real images:
+- pick small base images (`-slim`, `-alpine`)
+- join RUN commands with `&&` so there are fewer layers
+- don't run as `root`: make a user and switch with `USER`
+@@ex
+FROM python:3.12-slim
+RUN adduser player && mkdir /game
+WORKDIR /game
+COPY app.py .
+USER player
+RUN whoami
+CMD ["python", "app.py"]
+@@task
+Make an image `FROM alpine` that runs `adduser nugget` and `mkdir /home/nugget/saves` in **one** RUN (joined with `&&`), switches to `USER nugget`, and runs `whoami` when the container starts.
+@@sol
+FROM alpine
+RUN adduser nugget && mkdir /home/nugget/saves
+USER nugget
+CMD ["whoami"]
+@@code
+&& ;; Join the commands with &&.
+USER ;; Switch user with USER.

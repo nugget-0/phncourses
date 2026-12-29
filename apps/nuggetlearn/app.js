@@ -150,7 +150,7 @@ function parseQuiz(text) {
 // A saved copy is used straight away (works offline); the newest courses load in the background.
 const CONTENT = 'https://raw.githubusercontent.com/nugget-0/phncourses/main/';
 const parseList = t => t.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
-const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir']);
+const CAN_RUN = new Set(['js', 'ts', 'python', 'lua', 'c', 'cpp', 'sql', 'html', 'css', 'xml', 'bm', 'ps', 'psg', 'three', 'ws', 'esp32', 'rust', 'kotlin', 'swift', 'matlab', 'julia', 'scratch', 'java', 'csharp', 'dart', 'go', 'luau', 'gdscript', 'bash', 'git', 'regex', 'json', 'yaml', 'md', 'php', 'ruby', 'r', 'bf', 'lol', 'emoji', 'asm', 'basic', 'pascal', 'cobol', 'fortran', 'haskell', 'scheme', 'prolog', 'elixir', 'awk', 'sed', 'make', 'docker', 'toml', 'graphql']);
 const buildCourses = texts => texts.filter(Boolean).map(t => { try { return parseCourse(t); } catch (e) { return null; } })
   .filter(c => c && c.id && c.all.length && (!c.lang || CAN_RUN.has(c.lang)));
 async function contentStore(data) {
@@ -279,6 +279,12 @@ KW["haskell"] = "module where import data type newtype class instance deriving l
 KW["scheme"] = "define lambda let let* letrec if cond case else and or not when unless begin set! quote do";
 KW["prolog"] = "is mod rem not true fail findall forall between member append length format write writeln nl initialization main halt";
 KW["elixir"] = "defmodule def defp do end fn if else unless case cond for when and or not in true false nil raise try rescue import alias";
+KW["awk"] = "BEGIN END function if else while for do break continue next exit return delete in getline print printf";
+KW["sed"] = "";
+KW["make"] = "ifeq ifneq ifdef ifndef else endif define endef include export override";
+KW["docker"] = "FROM RUN CMD COPY ADD WORKDIR ENV ARG EXPOSE ENTRYPOINT USER LABEL VOLUME HEALTHCHECK";
+KW["toml"] = "true false";
+KW["graphql"] = "query mutation fragment on true false null";
 KW.three = KW.js + ' THREE';
 const KWS = {};
 for (const k in KW) KWS[k] = new Set(KW[k].split(' '));
@@ -349,6 +355,12 @@ HL.psg = HL.ps;
 HL.rust = HL.kotlin = HL.swift = HL.js;
 HL.matlab = [/(%.*)|('(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g, ['c', 's', 'n', 'w']];
 HL.julia = [/(#=[\s\S]*?(?:=#|$)|#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\\n])')|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*!?|@\w+)/g, ['c', 's', 'n', 'w']];
+HL["awk"] = HL["python"];
+HL["sed"] = HL["none"];
+HL["make"] = HL["python"];
+HL["docker"] = HL["python"];
+HL["toml"] = HL["python"];
+HL["graphql"] = HL["python"];
 HL["haskell"] = HL["python"];
 HL["scheme"] = HL["python"];
 HL["prolog"] = HL["python"];
@@ -417,6 +429,12 @@ AC_WORDS.kotlin = 'fun main() val var println() print() readln() listOf() mutabl
 AC_WORDS.swift = 'func let var print() readLine() if else switch case default while repeat for in stride(from:to:by:) return .count .append() .isEmpty .map .filter .reduce() .sorted() .uppercased() .contains() Int() Double() String Bool';
 AC_WORDS.matlab = 'disp() fprintf() input() num2str() length() numel() sum() max() min() mean() sort() zeros() ones() linspace() mod() floor() round() abs() sqrt() upper() lower() strcat() strcmp() if elseif else end for while function switch case otherwise break return true false';
 AC_WORDS.julia = 'println() print() readline() parse(Int, ) string() length() push!() pop!() sum() maximum() minimum() sort() map() filter() join() split() uppercase() lowercase() occursin() Dict() haskey() if elseif else end for in while function return break continue true false nothing';
+AC_WORDS["awk"] = "BEGIN END print printf NR NF FS OFS $0 $1 $NF length substr index split sub gsub match sprintf toupper tolower int function return for while if else in delete next exit";
+AC_WORDS["sed"] = "";
+AC_WORDS["make"] = "all clean .PHONY $(CC) $(CFLAGS) $@ $< $^ wildcard patsubst addprefix addsuffix words sort filter ifeq else endif echo gcc";
+AC_WORDS["docker"] = "FROM RUN CMD COPY ADD WORKDIR ENV ARG EXPOSE ENTRYPOINT USER LABEL alpine python:3.12-slim node:20-alpine nginx:alpine pip install npm install requirements.txt app.py app.js";
+AC_WORDS["toml"] = "true false";
+AC_WORDS["graphql"] = "query mutation fragment on players player teams items topPlayers addPlayer levelUp giveItem name level online team friends color type power hello __typename @include @skip";
 AC_WORDS["haskell"] = "main putStrLn putStr print show read getLine let in where if then else case of do map filter foldr foldl sum product length head tail take drop zip zipWith reverse concat concatMap replicate words unwords lines unlines maximum minimum elem lookup fst snd otherwise mapM_ forM_ return data deriving Show Eq Ord Int Integer Double String Bool Maybe Just Nothing fromIntegral div mod";
 AC_WORDS["scheme"] = "define lambda let let* letrec if cond else and or not when unless begin set! display newline list cons car cdr null? map filter apply length append reverse string-append number->string string->number read-line equal? eq? zero? even? odd? quotient remainder modulo abs max min sqrt expt";
 AC_WORDS["prolog"] = ":- initialization(main). main write writeln nl format is findall forall between member append length reverse nth1 msort sort sum_list max_list atom_length atom_chars upcase_atom number_codes read_term assert retract fail true";
@@ -634,7 +652,7 @@ function editor(lang, value, onChange) {
   ta.addEventListener('click', () => ac.hide());
   ta.addEventListener('keydown', e => {
     if (ac.key(e)) return;
-    if (e.key === 'Tab') { e.preventDefault(); insertText(ta, lang === 'ws' ? 'T' : '  '); }
+    if (e.key === 'Tab') { e.preventDefault(); insertText(ta, lang === 'ws' ? 'T' : lang === 'make' ? '\t' : '  '); }
     else if (lang === 'ws') return;
     else if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) {
       e.preventDefault();
@@ -708,6 +726,12 @@ SYMS["haskell"] = ["->", "<-", "=", "::", "|", "\\", "$", ".", "++", ":", "(", "
 SYMS["scheme"] = ["(", ")", "'", "#t", "#f", "\"", "?", "!", "-", ">"];
 SYMS["prolog"] = [":-", ".", ",", ";", "(", ")", "[", "]", "|", "_", "\\+", "=", "is"];
 SYMS["elixir"] = ["|>", "->", "=", "%{", "}", "[", "]", "{", "(", ")", ":", "\"", "#{", "&"];
+SYMS["awk"] = ["$", "{", "}", "(", ")", "\"", "/", "~", "=", "+", ";", ",", "[", "]", "!"];
+SYMS["sed"] = ["s/", "/", "g", "^", "$", ".", "*", "[", "]", "\\", "&", "p", "d", "!", "#n"];
+SYMS["make"] = [":", "$(", ")", "$@", "$<", "$^", "%", "=", ":=", "?=", "@", "-"];
+SYMS["docker"] = ["[", "]", "\"", ",", ":", "/", ".", "$", "=", "&&", "\\"];
+SYMS["toml"] = ["=", "\"", "[", "]", "[[", "]]", "{", "}", ",", ".", "#"];
+SYMS["graphql"] = ["{", "}", "(", ")", ":", "\"", "$", "!", "...", "@"];
 SYMS.swift = ['(', ')', '{', '}', '[', ']', '"', '\\(', '=', '+', '-', '*', '/', '<', '>', '!', '?', ':', '.', ',', '...', '..<', '->', '$0'];
 SYMS.three = SYMS.js;
 function symbar(box, ed, lang) {
@@ -722,7 +746,7 @@ function symbar(box, ed, lang) {
     b.addEventListener('mousedown', e => e.preventDefault());
     b.addEventListener('click', () => {
       const ta = ed.ta;
-      if (act === 'tab') insertText(ta, '  ');
+      if (act === 'tab') insertText(ta, lang === 'make' ? '\t' : '  ');
       else if (act === 'left' || act === 'right') {
         ta.focus();
         const p = Math.max(0, Math.min(ta.value.length, ta.selectionStart + (act === 'left' ? -1 : 1)));
@@ -1434,7 +1458,7 @@ function shuffled(n) {
   return a;
 }
 const doneCount = () => COURSES.filter(c => !c.hidden).reduce((a, c) => a + c.all.filter(l => P.done[l.key]).length, 0);
-const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
+const langName = k => ({ js: 'JavaScript', ts: 'TypeScript', python: 'Python', html: 'HTML', css: 'CSS', sql: 'SQL', lua: 'Lua', ws: 'Whitespace', rust: 'Rust', kotlin: 'Kotlin', swift: 'Swift', matlab: 'MATLAB', julia: 'Julia', java: "Java", csharp: "C#", dart: "Dart", go: "Go", luau: "Luau", gdscript: "GDScript", bash: "Bash", git: "Git", regex: "Regex", json: "JSON", yaml: "YAML", md: "Markdown", php: "PHP", ruby: "Ruby", r: "R", bf: "Brainf**k", lol: "LOLCODE", emoji: "Emojicode", asm: "Assembly", basic: "BASIC", pascal: "Pascal", cobol: "COBOL", fortran: "Fortran", haskell: "Haskell", scheme: "Scheme", prolog: "Prolog", elixir: "Elixir", awk: "AWK", sed: "sed", make: "Makefile", docker: "Dockerfile", toml: "TOML", graphql: "GraphQL", scratch: 'Scratch', ps: 'PhantomScript', psg: 'PhantomScript Games', three: '3D JavaScript', c: 'C', cpp: 'C++', esp32: 'ESP32 (Arduino C++)', xml: 'XML', bm: 'Bookmarklet', ajava: 'Java (Android)', gradle: 'Gradle', ayaml: 'GitHub Actions (YAML)' }[k] || k);
 function dailyPuzzle() {
   const D = courseById('daily');
   if (!D || !D.all.length) return null;
@@ -2636,7 +2660,7 @@ function lessonView(id, i) {
   if ($('#next')) $('#next').onclick = () => swap(lessonView, id, i + 1);
 }
 
-const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
+const PLAY = [['js', 'JavaScript'], ['ps', 'PhantomScript'], ['psg', 'PhantomScript Games'], ['ws', 'Whitespace'], ['rust', 'Rust'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['matlab', 'MATLAB'], ['julia', 'Julia'], ["java", "Java"], ["csharp", "C#"], ["dart", "Dart"], ["go", "Go"], ["luau", "Luau"], ["gdscript", "GDScript"], ["bash", "Bash"], ["git", "Git"], ["regex", "Regex"], ["json", "JSON"], ["yaml", "YAML"], ["md", "Markdown"], ["php", "PHP"], ["ruby", "Ruby"], ["r", "R"], ["bf", "Brainf**k"], ["lol", "LOLCODE"], ["emoji", "Emojicode"], ["asm", "Assembly"], ["basic", "BASIC"], ["pascal", "Pascal"], ["cobol", "COBOL"], ["fortran", "Fortran"], ["haskell", "Haskell"], ["scheme", "Scheme"], ["prolog", "Prolog"], ["elixir", "Elixir"], ["awk", "AWK"], ["sed", "sed"], ["make", "Makefile"], ["docker", "Dockerfile"], ["toml", "TOML"], ["graphql", "GraphQL"], ['scratch', 'Scratch blocks'], ['three', '3D JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML / CSS'], ['bm', 'Bookmarklet'], ['sql', 'SQL'], ['lua', 'Lua'], ['c', 'C'], ['cpp', 'C++'], ['esp32', 'ESP32']];
 const STARTER = {
   js: 'const name = "Nugget";\nconsole.log(`Hello, ${name}!`);\n',
   ts: 'const name: string = "Nugget";\nconst level: number = 7;\nconsole.log(`${name} is on level ${level}`);\n',
@@ -2683,6 +2707,12 @@ const STARTER = {
   "scheme": "(define name \"Nugget\")\n(display (string-append \"Hello, \" name \"!\"))\n(newline)\n(for-each (lambda (i)\n            (display \"Round \")\n            (display i)\n            (newline))\n          '(1 2 3))\n",
   "prolog": ":- initialization(main).\n\nname('Nugget').\n\nmain :-\n    name(N),\n    format(\"Hello, ~w!~n\", [N]),\n    forall(between(1, 3, I), format(\"Round ~w~n\", [I])).\n",
   "elixir": "name = \"Nugget\"\nIO.puts(\"Hello, #{name}!\")\n\nfor i <- 1..3 do\n  IO.puts(\"Round #{i}\")\nend\n",
+  "awk": "BEGIN {\n  print \"Hello, Nugget!\"\n  for (i = 1; i <= 3; i++) print \"Round\", i\n}\n",
+  "sed": "s/world/Nugget/\n",
+  "make": ".PHONY: all\n\nall: hello\n\nhello:\n\t@echo \"Hello, Nugget!\"\n",
+  "docker": "FROM alpine\nRUN echo \"Building...\"\nCMD [\"echo\", \"Hello, Nugget!\"]\n",
+  "toml": "title = \"Nugget\"\n\n[player]\nname = \"Ava\"\nlevel = 3\n",
+  "graphql": "{\n  players {\n    name\n    level\n  }\n}\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Nugget"\nprint("Hello, " .. name .. "!")\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',

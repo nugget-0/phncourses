@@ -313,6 +313,7 @@
     case 'emoji': await load('esolangs.js'); return G.Emojicode.run(code, stdin);
     case 'asm': await load('asmbasic.js'); return G.ASM.run(code, stdin);
     case 'basic': await load('asmbasic.js'); return G.Basic.run(code, stdin);
+    case 'awk': case 'sed': case 'make': case 'docker': case 'toml': case 'graphql': await load('tools.js'); return G.Tools[job.lang](code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);
     case 'prolog': await load('prolog.js'); return G.Prolog.run(code, stdin);

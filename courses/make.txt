@@ -1,0 +1,401 @@
+@@course
+id: make
+name: Makefile
+lang: make
+icon: make
+color: #6D4C41
+blurb: Recipes that build your project, only redoing what changed.
+about: A **Makefile** tells the `make` tool how to build a project. It's a list of **rules**: a **target** (what to make), its **prerequisites** (what it needs) and a **recipe** (the commands to run). The clever part: make checks file times and only rebuilds things whose inputs changed, which saves loads of time on big projects. Make has been used since 1976 and still builds Linux, games and apps. **Important:** recipe lines must start with a **Tab** character (the ⇥ key inserts one). This app pretends to be a project folder that already has `main.c`, `util.c`, `util.h`, `notes.txt`, `style.css` and `app.py`. In the **Input** box you can type commands like `make`, `make clean` or `touch main.c` (one per line); if it's empty, the app just runs `make`.
+
+@@unit Rules
+@@review
+What are the 3 parts of a rule?
+* A target, its prerequisites and a recipe
+- A name, a type and a value
+- An if, a then and an else
+
+What must recipe lines start with?
+* A Tab character
+- Two spaces
+- A # sign
+
+Which target does plain make build?
+* The first one in the Makefile
+- All of them
+- The last one
+
+@@lesson Hello, make
+A rule is a **target**, a colon, and on the next lines its **recipe**, indented with a Tab. Make prints each command before running it.
+@@ex
+hello:
+	echo "Hello, Nugget!"
+	echo "make is from 1976"
+@@task
+Make a target `ready` whose recipe runs `echo "Ready."` and then `echo "Let's build"`.
+@@sol
+ready:
+	echo "Ready."
+	echo "Let's build"
+@@code
+ready: ;; Make a target called ready.
+echo ;; Use echo in the recipe.
+
+@@lesson Quiet commands with @
+Put `@` at the start of a command and make runs it **without** printing the command first. Most Makefiles do this for `echo`.
+@@ex
+hello:
+	@echo "Hello, Nugget!"
+	echo "This one is shown twice"
+@@task
+Make a target `greet` that prints `Hi there!` **once** (no command shown).
+@@sol
+greet:
+	@echo "Hi there!"
+@@code
+@echo ;; Use @ so the command isn't shown.
+
+@@lesson Choosing a target
+A Makefile can have many targets. `make` alone builds the **first** one; `make name` builds that one. Type the command in the **Input** box.
+@@ex
+hello:
+	@echo "Hello!"
+
+bye:
+	@echo "Goodbye!"
+@@stdin
+make bye
+@@task
+Make two targets: `morning` prints `Good morning` and `night` prints `Good night`. The Input box already runs `make night`.
+@@stdin
+make night
+@@sol
+morning:
+	@echo "Good morning"
+
+night:
+	@echo "Good night"
+@@code
+morning: ;; Make the morning target.
+night: ;; Make the night target.
+
+@@lesson Prerequisites
+After the colon, list what a target **needs**. Make builds those first, in order, then runs the target's recipe.
+@@ex
+breakfast: toast eggs
+	@echo "Breakfast is ready!"
+
+toast:
+	@echo "Making toast"
+
+eggs:
+	@echo "Cooking eggs"
+@@task
+Make a target `game` that needs `graphics` and `sounds`. `graphics` prints `Drawing sprites`, `sounds` prints `Recording sounds`, and `game` prints `Game finished!`.
+@@sol
+game: graphics sounds
+	@echo "Game finished!"
+
+graphics:
+	@echo "Drawing sprites"
+
+sounds:
+	@echo "Recording sounds"
+@@code
+game:\s*graphics\s+sounds ;; Give game the prerequisites graphics and sounds.
+
+@@lesson .PHONY, all and clean
+Make normally thinks a target is a **file** to create. Targets that are just names for a job (like `all` or `clean`) should be listed as `.PHONY`, so make always runs them. By habit, `all` is the first target and builds everything, and `clean` deletes what was built.
+@@ex
+.PHONY: all clean
+
+all: app
+	@echo "All done"
+
+app:
+	gcc main.c -o app
+
+clean:
+	rm -f app
+@@stdin
+make
+make clean
+@@task
+Make `.PHONY` targets `all` and `clean`: `all` needs `report.txt`; `report.txt` is made with `echo "Report" > report.txt`; `clean` runs `rm -f report.txt`. The Input box runs `make` then `make clean`.
+@@stdin
+make
+make clean
+@@sol
+.PHONY: all clean
+
+all: report.txt
+
+report.txt:
+	echo "Report" > report.txt
+
+clean:
+	rm -f report.txt
+@@code
+\.PHONY ;; List all and clean in .PHONY.
+clean: ;; Make a clean target.
+
+@@unit Files and variables
+@@review
+When does make rebuild a file?
+* When it doesn't exist or a prerequisite is newer than it
+- Every single time
+- Only when you delete it
+
+What does $@ mean in a recipe?
+* The name of the target
+- The first prerequisite
+- An email address
+
+What does %.o: %.c mean?
+* A pattern rule: any .o file can be made from the .c file with the same name
+- Percent signs in file names
+- Only files called %.o
+
+@@lesson Up to date
+The real power of make: if the target file already exists and is **newer** than everything it needs, make does nothing. `touch main.c` pretends you edited `main.c`, so make rebuilds.
+@@ex
+app: main.c
+	gcc main.c -o app
+@@stdin
+make
+make
+touch main.c
+make
+@@task
+Make a rule so `notes.html` is made from `notes.txt` with the command `pandoc notes.txt -o notes.html`. The Input box runs make twice: the second time it should say it's up to date.
+@@stdin
+make
+make
+@@sol
+notes.html: notes.txt
+	pandoc notes.txt -o notes.html
+@@code
+notes\.html:\s*notes\.txt ;; notes.html needs notes.txt.
+
+@@lesson Variables
+`NAME = value` makes a variable, and `$(NAME)` uses it. By habit `CC` is the C compiler and `CFLAGS` its options. Change a variable in one place and every recipe using it changes.
+@@ex
+CC = gcc
+CFLAGS = -Wall -O2
+NAME = game
+
+$(NAME): main.c
+	$(CC) $(CFLAGS) main.c -o $(NAME)
+@@task
+Make a variable `PY = python3` and a target `run` (no prerequisites) whose recipe is `$(PY) app.py`.
+@@sol
+PY = python3
+
+run:
+	$(PY) app.py
+@@code
+PY\s*= ;; Make the PY variable.
+\$\(PY\) ;; Use $(PY) in the recipe.
+
+@@lesson Automatic variables
+Inside a recipe, make fills in some special variables for you:
+- `$@` the target
+- `$<` the first prerequisite
+- `$^` all the prerequisites
+@@ex
+app: main.c util.c
+	gcc $^ -o $@
+	@echo "Built $@ (first file was $<)"
+@@task
+Make a rule `bundle.css: style.css notes.txt` whose recipe is `cat $^ > $@`, and then `@echo "Made $@"`.
+@@sol
+bundle.css: style.css notes.txt
+	cat $^ > $@
+	@echo "Made $@"
+@@code
+\$\^ ;; Use $^ for all the prerequisites.
+\$@ ;; Use $@ for the target.
+
+@@lesson Pattern rules
+Writing a rule for every file is boring. A **pattern rule** works for many files: `%.o: %.c` means "to make `something.o`, use `something.c`". Here `main.o` and `util.o` both use it.
+@@ex
+app: main.o util.o
+	gcc $^ -o $@
+
+%.o: %.c
+	gcc -c $< -o $@
+@@task
+Make a pattern rule `%.html: %.txt` with the recipe `pandoc $< -o $@`, and a first target `site` that needs `notes.html`.
+@@sol
+site: notes.html
+
+%.html: %.txt
+	pandoc $< -o $@
+@@code
+%\.html:\s*%\.txt ;; Write the pattern rule %.html: %.txt.
+
+@@lesson Building several things
+`all` can need several programs, and each has its own rule. Make builds each one it needs exactly once.
+@@ex
+.PHONY: all
+all: game editor
+
+game: main.c util.c
+	gcc main.c util.c -o game
+
+editor: main.c
+	gcc main.c -o editor
+@@task
+Make `all` (phony) that needs `hello` and `bye`. `hello` is built with `gcc main.c -o hello`, and `bye` with `gcc util.c -o bye`.
+@@sol
+.PHONY: all
+all: hello bye
+
+hello: main.c
+	gcc main.c -o hello
+
+bye: util.c
+	gcc util.c -o bye
+@@code
+all:\s*hello\s+bye ;; all needs hello and bye.
+
+@@unit Smarter Makefiles
+@@review
+What does $(wildcard *.c) give?
+* All the .c files in the folder
+- A random file
+- The text *.c
+
+What does $(SRC:.c=.o) do?
+* Takes the list in SRC and changes .c to .o at the end of each name
+- Deletes .c files
+- Compiles the files
+
+How do you set a variable from the command line?
+* make DEBUG=yes
+- make --DEBUG
+- set DEBUG yes
+
+@@lesson wildcard and patsubst
+Functions make lists for you:
+- `$(wildcard *.c)` every `.c` file in the folder
+- `$(patsubst %.c,%.o,$(SRC))` changes `.c` to `.o` in each name
+
+`:=` sets a variable right away (instead of every time it's used).
+@@ex
+SRC := $(wildcard *.c)
+OBJ := $(patsubst %.c,%.o,$(SRC))
+
+show:
+	@echo "Sources: $(SRC)"
+	@echo "Objects: $(OBJ)"
+@@task
+Make `TEXT := $(wildcard *.txt)` and a target `list` that prints `Text files: ` followed by `$(TEXT)`.
+@@sol
+TEXT := $(wildcard *.txt)
+
+list:
+	@echo "Text files: $(TEXT)"
+@@code
+wildcard ;; Use $(wildcard ...).
+
+@@lesson Substitution and more functions
+`$(SRC:.c=.o)` is a shortcut for patsubst. Other handy ones: `$(words $(SRC))` counts, `$(addprefix build/,$(OBJ))` adds to the front, `$(sort ...)` sorts.
+@@ex
+SRC = main.c util.c
+OBJ = $(SRC:.c=.o)
+
+info:
+	@echo "$(words $(SRC)) source files"
+	@echo "$(OBJ)"
+	@echo "$(addprefix build/,$(OBJ))"
+@@task
+With `FILES = b.txt a.txt c.txt`, make a target `show` that prints the files sorted with `$(sort $(FILES))`, and on the next line how many there are with `$(words $(FILES))`.
+@@sol
+FILES = b.txt a.txt c.txt
+
+show:
+	@echo "$(sort $(FILES))"
+	@echo "$(words $(FILES))"
+@@code
+\$\(sort ;; Use $(sort ...).
+\$\(words ;; Use $(words ...).
+
+@@lesson Conditionals
+`ifeq (a,b) ... else ... endif` chooses parts of the Makefile. `?=` sets a variable only if it isn't set yet, so you can change it from the command line: `make DEBUG=yes`.
+@@ex
+DEBUG ?= no
+
+ifeq ($(DEBUG),yes)
+  CFLAGS = -g
+else
+  CFLAGS = -O2
+endif
+
+app: main.c
+	gcc $(CFLAGS) main.c -o app
+@@stdin
+make DEBUG=yes
+@@task
+Make `MODE ?= easy`. If `MODE` is `hard`, set `LIVES = 1`, otherwise `LIVES = 3`. Make a target `play` that prints `Lives: $(LIVES)`. The Input box runs `make MODE=hard`.
+@@stdin
+make MODE=hard
+@@sol
+MODE ?= easy
+
+ifeq ($(MODE),hard)
+  LIVES = 1
+else
+  LIVES = 3
+endif
+
+play:
+	@echo "Lives: $(LIVES)"
+@@code
+ifeq ;; Use ifeq.
+\?= ;; Use ?= so the command line can change MODE.
+
+@@lesson A real C project
+Here's what a real small Makefile looks like, using everything from this course. Run it, then try typing `touch util.c` and `make` again in the Input box: only `util.o` and `app` are rebuilt!
+@@ex
+CC = gcc
+CFLAGS = -Wall
+SRC := $(wildcard *.c)
+OBJ := $(SRC:.c=.o)
+
+.PHONY: all clean
+all: app
+
+app: $(OBJ)
+	$(CC) $^ -o $@
+
+%.o: %.c util.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	rm -f app $(OBJ)
+@@stdin
+make
+touch util.c
+make
+@@task
+Write a Makefile with `CC = gcc`, a phony `all` that needs `app`, `app` built from `main.o util.o` with `$(CC) $^ -o $@`, a pattern rule `%.o: %.c` with `$(CC) -c $< -o $@`, and a phony `clean` that runs `rm -f app *.o`. The Input box runs `make` then `make clean`.
+@@stdin
+make
+make clean
+@@sol
+CC = gcc
+
+.PHONY: all clean
+all: app
+
+app: main.o util.o
+	$(CC) $^ -o $@
+
+%.o: %.c
+	$(CC) -c $< -o $@
+
+clean:
+	rm -f app *.o
+@@code
+%\.o:\s*%\.c ;; Write the pattern rule.
+clean: ;; Write the clean target.

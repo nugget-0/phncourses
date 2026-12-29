@@ -1,0 +1,353 @@
+@@course
+id: toml
+name: TOML
+lang: toml
+icon: ⚙️
+color: #9C4221
+blurb: The neat, easy-to-read format for settings files.
+about: **TOML** ("Tom's Obvious, Minimal Language", 2013) is a format for **settings files** that people can read and edit easily. Rust projects (`Cargo.toml`), Python projects (`pyproject.toml`), Hugo websites and lots of game mods use it. It's like a simpler, stricter YAML: `key = value` lines, grouped into `[tables]`. Press Run and the app checks your TOML: if it's valid you'll see the data it makes (written like JSON), and if not you'll see the line that's wrong. Comments start with `#`.
+
+@@unit Keys and values
+@@review
+How do you write a key and value in TOML?
+* name = "Ava"
+- name: "Ava"
+- "name" => "Ava"
+
+Does text need quotes in TOML?
+* Yes, always
+- No, never
+- Only if it has spaces
+
+How do you write true in TOML?
+* true
+- True
+- yes
+
+@@lesson Your first TOML
+Each line is `key = value`. Text (a **string**) always goes in "double quotes" (or 'single quotes'), and numbers don't.
+@@ex
+# My game settings
+title = "Snake"
+players = 2
+@@task
+Write two settings: `game` set to `"Pong"` and `lives` set to `3`.
+@@sol
+game = "Pong"
+lives = 3
+@@code
+game\s*= ;; Add the game key.
+lives\s*= ;; Add the lives key.
+
+@@lesson Value types
+- strings: `"hello"`
+- integers: `42`, `-7`, `1_000_000` (underscores make big numbers readable)
+- floats: `3.14`, `2.0`
+- booleans: `true` / `false` (small letters)
+- dates: `2026-12-29` (no quotes!)
+@@ex
+name = "Ava"
+level = 12
+speed = 2.5
+online = true
+coins = 1_250_000
+joined = 2024-06-01
+@@task
+Make a player: `name` is `"Kai"`, `hp` is `100`, `speed` is `2.5`, `alive` is `true`.
+@@sol
+name = "Kai"
+hp = 100
+speed = 2.5
+alive = true
+@@code
+alive\s*=\s*true ;; alive should be true (small letters).
+
+@@lesson Arrays
+An **array** is a list in `[ ]`, with commas between the items. It can go over several lines, and a comma after the last item is allowed.
+@@ex
+colors = ["red", "green", "blue"]
+scores = [10, 25, 40]
+levels = [
+  "forest",
+  "cave",
+  "castle",
+]
+@@task
+Make `pets` with `"cat"`, `"dog"` and `"fish"`, and `ages` with `3`, `5` and `1`.
+@@sol
+pets = ["cat", "dog", "fish"]
+ages = [3, 5, 1]
+@@code
+\[ ;; Use [ ] for the arrays.
+
+@@lesson Strings
+- `"double quotes"` understand escapes like `\n` (new line) and `\"`
+- `'single quotes'` are **literal**: backslashes stay as they are (great for Windows paths)
+- `"""three quotes"""` can go over several lines
+@@ex
+greeting = "Hi!\nWelcome."
+path = 'C:\Games\Snake'
+poem = """
+Roses are red,
+TOML is neat."""
+@@task
+Make `folder` set to the Windows path `C:\Users\Nugget` using single quotes.
+@@sol
+folder = 'C:\Users\Nugget'
+@@code
+' ;; Use 'single quotes' so the backslashes stay.
+
+@@lesson Bare and quoted keys
+Keys can be **bare** (letters, numbers, `_` and `-`) like `max-speed`, or quoted if they need other characters: `"high score" = 10`. Each key can only be set **once** in the same table.
+@@ex
+max-speed = 12
+player_1 = "Ava"
+"high score" = 9001
+@@task
+Make the keys `screen-width` = `800`, `screen-height` = `600` and `"window title"` = `"My Game"`.
+@@sol
+screen-width = 800
+screen-height = 600
+"window title" = "My Game"
+@@code
+"window title" ;; Quote the key with a space in it.
+
+@@unit Tables
+@@review
+What does [player] start?
+* A table (a group of keys) called player
+- An array of players
+- A comment
+
+What does [[enemy]] make?
+* One more item in an array of tables called enemy
+- A table inside a table
+- An error
+
+What is a dotted key like player.name = "Ava"?
+* A shorter way to put name inside the player table
+- A file name
+- A decimal number
+
+@@lesson Tables
+`[name]` starts a **table** (a group of settings). Every key after it, until the next table, goes inside it.
+@@ex
+title = "Snake"
+
+[window]
+width = 800
+height = 600
+
+[sound]
+music = true
+volume = 0.7
+@@task
+Make a `[player]` table with `name = "Ava"` and `level = 12`, and a `[controls]` table with `jump = "space"`.
+@@sol
+[player]
+name = "Ava"
+level = 12
+
+[controls]
+jump = "space"
+@@code
+\[player\] ;; Make the [player] table.
+\[controls\] ;; Make the [controls] table.
+
+@@lesson Nested tables and dotted keys
+`[a.b]` is a table **inside** a table. A dotted key like `colors.background = "black"` is a shortcut for the same thing.
+@@ex
+[game]
+name = "Snake"
+
+[game.window]
+width = 800
+
+[game.colors]
+snake = "green"
+food = "red"
+
+[stats]
+best.score = 42
+best.player = "Ava"
+@@task
+Make `[server]` with `name = "Main"`, and `[server.limits]` with `players = 20`.
+@@sol
+[server]
+name = "Main"
+
+[server.limits]
+players = 20
+@@code
+\[server\.limits\] ;; Make the [server.limits] table.
+
+@@lesson Inline tables
+A small table can go on **one line** with `{ }`: `pos = { x = 3, y = 5 }`. Inline tables must stay on one line.
+@@ex
+start = { x = 0, y = 0 }
+goal = { x = 10, y = 4 }
+player = { name = "Ava", lives = 3 }
+@@task
+Make `size` as an inline table with `w = 64` and `h = 32`.
+@@sol
+size = { w = 64, h = 32 }
+@@code
+\{ ;; Use { } for an inline table.
+
+@@lesson Arrays of tables
+`[[name]]` adds a new table to an **array of tables**. Write it once for each item — perfect for lists of enemies, levels or items.
+@@ex
+[[enemy]]
+name = "Slime"
+hp = 10
+
+[[enemy]]
+name = "Bat"
+hp = 6
+
+[[enemy]]
+name = "Dragon"
+hp = 200
+@@task
+Make an array of tables `[[level]]` with two levels: the first has `name = "Forest"` and `stars = 3`, the second `name = "Cave"` and `stars = 1`.
+@@sol
+[[level]]
+name = "Forest"
+stars = 3
+
+[[level]]
+name = "Cave"
+stars = 1
+@@code
+\[\[level\]\] ;; Use [[level]] for each level.
+
+@@lesson Common mistakes
+These all break TOML:
+- text without quotes: `name = Ava`
+- the same key twice in one table
+- the same `[table]` written twice
+- `True` instead of `true`
+
+Run this to see the error, then fix it.
+@@ex
+name = Ava
+@@task
+Fix this file: the text needs quotes, `True` should be lowercase, and `level` is set twice (keep `12`).
+@@start
+name = Ava
+online = True
+level = 5
+level = 12
+@@sol
+name = "Ava"
+online = true
+level = 12
+@@code
+"Ava" ;; Put quotes around Ava.
+
+@@unit Real files
+@@review
+Which file sets up a Rust project?
+* Cargo.toml
+- package.json
+- rust.yaml
+
+What's better for settings people edit by hand?
+* TOML, because it's simple and clear
+- Raw binary
+- A screenshot
+
+Do comments in TOML change the data?
+* No, they are just notes for people
+- Yes, they become keys
+- They make errors
+
+@@lesson Cargo.toml
+Every **Rust** project has a `Cargo.toml` that names the project and lists the libraries (crates) it uses.
+@@ex
+[package]
+name = "snake"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rand = "0.8"
+macroquad = "0.4"
+@@task
+Write a `Cargo.toml` with `[package]` (`name = "pong"`, `version = "1.0.0"`, `edition = "2021"`) and `[dependencies]` with `serde = "1.0"`.
+@@sol
+[package]
+name = "pong"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+serde = "1.0"
+@@code
+\[dependencies\] ;; Add the [dependencies] table.
+
+@@lesson pyproject.toml
+Python projects describe themselves in `pyproject.toml`. Notice the array of strings for dependencies.
+@@ex
+[project]
+name = "nugget-bot"
+version = "0.2.0"
+requires-python = ">=3.10"
+dependencies = [
+  "requests>=2.31",
+  "rich",
+]
+
+[project.scripts]
+nugget = "nugget_bot:main"
+@@task
+Write a `[project]` table with `name = "quiz-game"`, `version = "0.1.0"` and `dependencies` with `"pygame"` and `"numpy"`.
+@@sol
+[project]
+name = "quiz-game"
+version = "0.1.0"
+dependencies = ["pygame", "numpy"]
+@@code
+dependencies ;; Add the dependencies array.
+
+@@lesson A game config
+Let's use everything: values, tables, inline tables and arrays of tables, for a full game settings file.
+@@ex
+# Nugget Dash settings
+title = "Nugget Dash"
+version = "1.2.0"
+
+[window]
+width = 1280
+height = 720
+fullscreen = false
+
+[player]
+speed = 6.5
+jump = 12
+spawn = { x = 2, y = 0 }
+
+[[level]]
+name = "Grasslands"
+music = "happy.ogg"
+
+[[level]]
+name = "Lava Lake"
+music = "danger.ogg"
+@@task
+Write a config with `title = "Space Race"`, a `[ship]` table with `speed = 9.5` and `color = "silver"`, and two `[[planet]]` tables named `"Mars"` and `"Neptune"`.
+@@sol
+title = "Space Race"
+
+[ship]
+speed = 9.5
+color = "silver"
+
+[[planet]]
+name = "Mars"
+
+[[planet]]
+name = "Neptune"
+@@code
+\[ship\] ;; Make the [ship] table.
+\[\[planet\]\] ;; Use [[planet]] for each planet.

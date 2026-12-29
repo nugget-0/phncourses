@@ -1,0 +1,406 @@
+@@course
+id: awk
+name: AWK
+lang: awk
+icon: awk
+color: #3F6E3A
+blurb: A tiny language for chewing through text, line by line.
+about: **AWK** (1977, named after its makers Aho, Weinberger and Kernighan) reads text **one line at a time**, splits each line into **fields** (words), and runs your code on every line. It's perfect for quick reports from logs, CSV files and lists, and it's on every Linux and Mac computer. An AWK program is made of `pattern { action }` pairs: when a line matches the pattern, the action runs. Put the text your program reads in the **Input** box.
+
+@@unit Lines and fields
+@@review
+What does $1 mean in AWK?
+* The first field (word) of the current line
+- The first line of the input
+- The number 1
+
+When does a BEGIN block run?
+* Once, before any input line is read
+- For every line
+- After the last line
+
+What is $0?
+* The whole current line
+- Nothing
+- The last field
+
+@@lesson Hello, AWK
+`BEGIN { ... }` runs once before any input is read, so it works even with no input. `print` prints its arguments separated by spaces (when you use commas), then a new line. Comments start with `#`.
+@@ex
+# My first AWK program
+BEGIN {
+  print "Hello, Nugget!"
+  print "AWK is from", 1977
+  print 6 * 7
+}
+@@task
+In a `BEGIN` block, print `Ready.` and then `AWK reads text` on the next line.
+@@sol
+BEGIN {
+  print "Ready."
+  print "AWK reads text"
+}
+@@code
+BEGIN ;; Use a BEGIN block.
+print ;; Use print.
+
+@@lesson Fields
+Without BEGIN, the action runs **for every line** of the input. AWK splits each line on spaces: `$1` is the first field, `$2` the second, `$NF` the last one, and `$0` the whole line.
+@@ex
+{ print $1, "is", $2 }
+@@stdin
+Ava 12 Red
+Ben 9 Blue
+Cy 14 Red
+@@task
+Each input line is `name level team`. Print just the team and then the name of each player, like `Red Ava`.
+@@stdin
+Ava 12 Red
+Ben 9 Blue
+Cy 14 Red
+@@sol
+{ print $3, $1 }
+@@code
+\$3 ;; Use $3 for the team.
+
+@@lesson Patterns
+Put a **pattern** before the `{ }` to choose which lines run the action:
+- `/text/` matches lines that contain that text (it's a regular expression)
+- `$2 > 10` compares a field
+- if you leave out the action, the whole line is printed
+@@ex
+/Red/ { print $1, "is on the red team" }
+$2 >= 12 { print $1, "is level 12 or more" }
+$1 == "Ben"
+@@stdin
+Ava 12 Red
+Ben 9 Blue
+Cy 14 Red
+@@task
+Print the name of every player whose level (`$2`) is less than 10.
+@@stdin
+Ava 12 Red
+Ben 9 Blue
+Cy 14 Red
+Dee 3 Blue
+@@sol
+$2 < 10 { print $1 }
+@@code
+\$2\s*<\s*10 ;; Use the pattern $2 < 10.
+
+@@lesson Variables and END
+Variables don't need declaring: they start as `0` (or empty text). `END { ... }` runs once **after** the last line, so it's the place to print totals.
+@@ex
+{ total = total + $2; count++ }
+END {
+  print "Players:", count
+  print "Total level:", total
+  print "Average:", total / count
+}
+@@stdin
+Ava 12 Red
+Ben 9 Blue
+Cy 14 Red
+@@task
+Each line is `item price`. Print the total of all the prices.
+@@stdin
+apple 3
+bread 5
+milk 2
+cake 10
+@@sol
+{ sum += $2 }
+END { print sum }
+@@code
+END ;; Print the total in an END block.
+
+@@lesson printf
+`printf` prints with a format, like in C: `%s` text, `%d` whole number, `%.2f` decimal with 2 places, `%5d` padded to 5 wide, `%-8s` padded on the right. It does **not** add a new line, so end with `\n`.
+@@ex
+{ printf "%-6s level %3d\n", $1, $2 }
+END { printf "Pi is about %.2f\n", 3.14159 }
+@@stdin
+Ava 12
+Ben 9
+Cy 140
+@@task
+Each line is `item price`. Print each one like `apple    $3.00` using `printf "%-8s $%.2f\n"`.
+@@stdin
+apple 3
+bread 5.5
+milk 2.25
+@@sol
+{ printf "%-8s $%.2f\n", $1, $2 }
+@@code
+printf ;; Use printf.
+
+@@unit Built-in tools
+@@review
+What does NR hold?
+* The number of the current line (record)
+- The number of fields
+- The last field
+
+How do you make AWK split lines on commas?
+* BEGIN { FS = "," }
+- split = ","
+- $FS = ","
+
+What does length($1) give?
+* How many characters are in the first field
+- How many fields there are
+- How many lines there are
+
+@@lesson NR and NF
+- `NR` is the line number (Number of Records so far)
+- `NF` is the Number of Fields on this line, so `$NF` is the last field
+@@ex
+{ print NR ": " $0, "(" NF " words)" }
+END { print "Lines:", NR }
+@@stdin
+the cat sat
+on the mat
+hi
+@@task
+Print each line's number and its **last** word, like `1 sat`.
+@@stdin
+the cat sat
+on the mat
+hi
+@@sol
+{ print NR, $NF }
+@@code
+NR ;; Use NR for the line number.
+\$NF ;; Use $NF for the last word.
+
+@@lesson CSV and FS
+`FS` is the Field Separator. Set it in `BEGIN` to split on something else, like commas for CSV files. `NR > 1` skips the header line.
+@@ex
+BEGIN { FS = "," }
+NR > 1 { print $1, "scored", $3 }
+@@stdin
+name,team,score
+Ava,Red,42
+Ben,Blue,17
+Cy,Red,35
+@@task
+The input is CSV with a header. Print the total of the `score` column (the 3rd one).
+@@stdin
+name,team,score
+Ava,Red,42
+Ben,Blue,17
+Cy,Red,35
+@@sol
+BEGIN { FS = "," }
+NR > 1 { total += $3 }
+END { print total }
+@@code
+FS ;; Set FS to a comma.
+
+@@lesson if and else
+Inside an action you can use `if (...) { } else { }` like in C or JavaScript, with `&&` (and), `||` (or) and `!` (not). `~` checks a regex: `$1 ~ /^A/` means "the first field starts with A".
+@@ex
+{
+  if ($2 >= 10) print $1, "is a pro"
+  else if ($2 >= 5) print $1, "is getting good"
+  else print $1, "is new"
+  if ($1 ~ /^C/) print "  (name starts with C)"
+}
+@@stdin
+Ava 12
+Ben 7
+Cy 2
+@@task
+Each line is `name score`. Print `name PASS` if the score is 50 or more, otherwise `name FAIL`.
+@@stdin
+Ava 72
+Ben 49
+Cy 50
+@@sol
+{
+  if ($2 >= 50) print $1, "PASS"
+  else print $1, "FAIL"
+}
+@@code
+if ;; Use if.
+else ;; Use else.
+
+@@lesson Loops
+`for (i = 1; i <= NF; i++)` goes through every field of a line. `while` works too. `$i` means "the field number i".
+@@ex
+{
+  sum = 0
+  for (i = 1; i <= NF; i++) sum += $i
+  print "Line", NR, "adds up to", sum
+}
+BEGIN { for (i = 3; i >= 1; i--) print i; print "Go!" }
+@@stdin
+1 2 3
+10 20
+5
+@@task
+Print each input line **backwards** word by word (the last word first), with spaces between, like `sat cat the`.
+@@stdin
+the cat sat
+on the mat
+@@sol
+{
+  line = $NF
+  for (i = NF - 1; i >= 1; i--) line = line " " $i
+  print line
+}
+@@code
+for ;; Use a for loop.
+
+@@lesson String functions
+- `length(s)` number of characters
+- `toupper(s)`, `tolower(s)`
+- `substr(s, start, count)` part of a string (starting at 1)
+- `index(s, "x")` where `x` is (0 = not there)
+- `gsub(/old/, "new")` replaces in the whole line
+- putting values next to each other joins them: `a "-" b`
+@@ex
+{
+  print toupper($1), length($1)
+  print substr($1, 1, 3) "..."
+  gsub(/a/, "4")
+  print $0
+}
+@@stdin
+banana split
+@@task
+For each word on a line by itself, print it in capitals followed by its length, like `CODING 6`.
+@@stdin
+coding
+awk
+nugget
+@@sol
+{ print toupper($1), length($1) }
+@@code
+toupper ;; Use toupper.
+length ;; Use length.
+
+@@unit Arrays and reports
+@@review
+What kind of arrays does AWK have?
+* Associative: any text can be the key
+- Only numbered from 0
+- It has no arrays
+
+How do you loop over all keys of an array a?
+* for (k in a)
+- foreach a as k
+- for k = each a
+
+Where do you usually print a report?
+* In an END block
+- In BEGIN
+- In every line's action
+
+@@lesson Arrays
+AWK arrays are **associative**: the key can be any text. `count[$3]++` adds 1 to the counter for that team. `for (k in arr)` goes through every key. (In real AWK the order of `for (k in ...)` isn't fixed; in this app it's the order the keys were added.)
+@@ex
+{ count[$3]++; levels[$3] += $2 }
+END {
+  for (team in count) print team, count[team], "players, total level", levels[team]
+  print "Red has", count["Red"]
+}
+@@stdin
+Ava 12 Red
+Ben 9 Blue
+Cy 14 Red
+Dee 3 Blue
+Eli 8 Green
+@@task
+Each input line is a fruit name. Count how many times each fruit appears, then in `END` print the counts for `apple`, then `pear`, then `kiwi`, like `apple 3`.
+@@stdin
+apple
+pear
+apple
+kiwi
+apple
+pear
+@@sol
+{ n[$1]++ }
+END {
+  print "apple", n["apple"]
+  print "pear", n["pear"]
+  print "kiwi", n["kiwi"]
+}
+@@code
+\[\$1\]\s*\+\+ ;; Count with an array, like n[$1]++.
+
+@@lesson Biggest and smallest
+A common trick: remember the best value so far. On the first line (`NR == 1`) start with that line's value, then compare every next line.
+@@ex
+NR == 1 || $2 > best { best = $2; who = $1 }
+END { print "Top player:", who, "with", best }
+@@stdin
+Ava 12
+Ben 9
+Cy 14
+Dee 3
+@@task
+Each line is `city temperature`. Print the **coldest** city and its temperature, like `Oslo -4`.
+@@stdin
+Paris 11
+Oslo -4
+Cairo 28
+Lima 18
+@@sol
+NR == 1 || $2 < low { low = $2; city = $1 }
+END { print city, low }
+@@code
+< ;; Compare with < to find the smallest.
+
+@@lesson Functions
+Make your own function with `function name(args) { ... return ... }`, usually at the top or bottom of the program.
+@@ex
+function grade(score) {
+  if (score >= 90) return "A"
+  if (score >= 70) return "B"
+  return "C"
+}
+function stars(n,   s, i) {
+  s = ""
+  for (i = 0; i < n; i++) s = s "*"
+  return s
+}
+{ print $1, grade($2), stars(int($2 / 20)) }
+@@stdin
+Ava 95
+Ben 71
+Cy 40
+@@task
+Write a function `double(x)` that returns `x * 2`, and print `double($1)` for every input line.
+@@stdin
+4
+10
+21
+@@sol
+function double(x) {
+  return x * 2
+}
+{ print double($1) }
+@@code
+function\s+double ;; Write a function called double.
+
+@@lesson Changing fields
+You can change a field: `$2 = $2 * 2`. Then `$0` is rebuilt using `OFS` (the Output Field Separator, a space unless you change it). Set `OFS = ","` to make CSV.
+@@ex
+BEGIN { OFS = "," }
+{ $2 = $2 * 2; print }
+@@stdin
+Ava 12 Red
+Ben 9 Blue
+@@task
+The input is `name price`. Give everything a 10% discount: change `$2` to `$2 * 0.9` and print the line with `OFS` set to ` | `.
+@@stdin
+apple 10
+cake 20
+@@sol
+BEGIN { OFS = " | " }
+{ $2 = $2 * 0.9; print }
+@@code
+OFS ;; Set OFS.
+\$2\s*= ;; Change $2.
