@@ -1,0 +1,189 @@
+@@course
+id: unlambda
+name: Unlambda
+lang: unlambda
+icon: λ
+color: #3D405B
+blurb: No variables, no loops, no numbers. Only functions applied to functions.
+about: **Unlambda** (1999) is a "functional" language taken to the extreme: **everything is a function** that takes one function and gives back a function. There are no variables, numbers or loops. A backtick `` ` `` means **apply**: `` `FG `` applies F to G. The built-in functions: `.x` prints the character x (and gives back what it was applied to) · `r` prints a new line · `i` gives back its argument · `k` makes a function that always gives back the same thing (`` ``kXY `` is X) · `s` shares an argument (`` ```sXYZ `` is `` ``XZ`YZ ``) · `v` swallows everything · `d` delays working something out · `e` ends the program · `@` reads a character · `|` prints the last character read. `#` starts a comment, and spaces and new lines are ignored.
+
+@@unit Applying
+@@review
+What does `` `.Hi `` do?
+* Applies .H to i, which prints H
+- Defines a variable called H
+- Nothing, it's a comment
+
+What does `i` give back?
+* Exactly what it was applied to
+- Nothing
+- The letter i
+
+In `` `FG ``, which is worked out first?
+* F, then G, then F is applied to G
+- G, then F
+- Both at the same time
+
+@@lesson Hello, Unlambda
+`` ` `` applies one function to another. `.H` is the function "print H and give back what I was applied to". So `` `.Hi `` prints `H`. And `` ``.H.ii `` works like this: `` `.H.i `` prints `H` and gives back `.i`, then that is applied to `i`, printing `i`.
+@@ex
+``.H.ii
+@@task
+Print `OK`.
+@@sol
+``.O.Ki
+
+@@lesson New lines
+`r` is a function that prints a new line (and gives back its argument).
+@@ex
+```.Ar.Bi
+@@task
+Print `X`, then a new line, then `Y`.
+@@sol
+```.Xr.Yi
+
+@@lesson Identity
+`i` gives back whatever you apply it to. So `` `ii `` is just `i`, and `` `i.H `` is just `.H`.
+@@ex
+```ii.Hi
+@@task
+Print `Z`, using `` `ii `` somewhere so the `i` gets used.
+@@sol
+```ii.Zi
+
+@@lesson Constant
+`k` takes two arguments and keeps only the first: `` ``kXY `` is X. Here `.B` gets thrown away, so only `A` is printed.
+@@ex
+```k.A.Bi
+@@task
+Use `k` to print only `B`, throwing away an `.A`.
+@@sol
+```k.B.Ai
+
+@@lesson Order
+In `` `FG ``, F is worked out first, then G, and then F is applied to G. So in `` ``.1`.2ii ``, the `` `.2i `` gets worked out (printing `2`) **before** `.1` is applied (printing `1`).
+@@ex
+``.1`.2ii
+@@task
+Print `AB` where the `A` is printed by the argument, like the example.
+@@sol
+``.B`.Aii
+
+@@unit Strange functions
+@@review
+What is ```sXYZ the same as?
+* ``XZ`YZ (Z is shared with both)
+- XYZ in any order
+- Nothing
+
+What does v do?
+* Swallows its argument and gives back v, forever
+- Prints a v
+- Gives back its argument
+
+What does d do?
+* Delays working out its argument until it's needed
+- Deletes the program
+- Doubles a number
+
+@@lesson Sharing with s
+`` ```sXYZ `` is the same as `` ``XZ`YZ ``: Z gets given to both X and Y. Here `` `.Ai `` prints `A`, then `` `.Bi `` prints `B`.
+@@ex
+```s.A.Bi
+@@task
+Use `s` to print `XY`.
+@@sol
+```s.X.Yi
+
+@@lesson The black hole
+`v` swallows whatever it's applied to and gives back `v` again. So `` `v.B `` never prints `B`: the `.B` just disappears.
+@@ex
+``.A`v.Bi
+@@task
+Print just `H` from a program that also contains `.I`, using `v` to swallow the `.I`.
+@@sol
+``.H`v.Ii
+
+@@lesson Delay
+Normally an argument is worked out right away. But `` `dX `` doesn't work out X: it makes a "promise" that only works X out if the promise is used. Compare these two: the first prints `AH`, the second only `H`.
+@@ex
+`.H`.Ai
+@@task
+Print only `X` from `` `.X`d`.Yi ``.
+@@sol
+`.X`d`.Yi
+
+@@lesson Counting with functions
+There are no numbers, but you can make them from functions! The number 2 is "apply something twice": `` ``s``s`kski ``. Applied to `.*` and then `i`, it prints `*` twice. Adding `` `s``s`ksk `` in front adds 1.
+@@ex
+````s``s`kski.*i
+@@task
+Print `***` using the number 3: `` `s``s`ksk `` applied to the number 2, then to `.*` and `i`.
+@@sol
+````s``s`ksk``s``s`kski.*i
+
+@@lesson Multiplying
+`` ``s`kMN `` multiplies the numbers M and N (it's "do N, M times"). Here 2 × 3 prints 6 stars.
+@@ex
+````s`k``s``s`kski``s``s`ksk``s``s`kski.*i
+@@task
+Print 9 stars with 3 × 3.
+@@sol
+````s`k``s``s`ksk``s``s`kski``s``s`ksk``s``s`kski.*i
+
+@@unit The edge of sanity
+@@review
+What does @ do?
+* Reads a character from the Input
+- Prints an @
+- Ends the program
+
+What does e do?
+* Ends the program right away
+- Prints an e
+- Means "else"
+
+How do you write a long message?
+* Lots of backticks, then the .x functions, then an i
+- With quotes
+- One letter at a time on separate lines
+
+@@lesson Reading input
+`@` reads one character from the Input. `|` makes a printing function for the last character read. So `` ``@|i `` reads a character and prints it.
+@@ex
+``@|i
+@@stdin
+q
+@@task
+The Input is `Z`. Read it and print it.
+@@stdin
+Z
+@@sol
+``@|i
+
+@@lesson Stopping early
+`e` ends the program right away. Here `A` is printed, then `e` is applied, so the `.B` never happens.
+@@ex
+``.Ae.B
+@@task
+Print `Hi` but use `e` to stop before a `.!` can print.
+@@sol
+```.H.ie.!
+
+@@lesson Long messages
+To print a long message, put one backtick for each character in front, then all the `.x` functions, then an `i`. Each one prints its character and gives back the next. A space is `.` followed by a space.
+@@ex
+`r```````````.H.e.l.l.o. .w.o.r.l.di
+@@task
+Print `Unlambda!`.
+@@sol
+`````````.U.n.l.a.m.b.d.a.!i
+
+@@lesson Final: powers
+Last one. Applying the number M to the number N gives N to the power of M! Here 2 is applied to 3, which is 3 × 3 = 9 stars.
+@@ex
+`````s``s`kski``s``s`ksk``s``s`kski.*i
+@@task
+Print 8 stars with 2 to the power of 3: the number 3 applied to the number 2.
+@@sol
+`````s``s`ksk``s``s`kski``s``s`kski.*i

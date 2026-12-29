@@ -326,6 +326,10 @@
     case 'vhdl': await load('hdl.js'); return G.HDL.vhdl(code, stdin);
     case 'inferno': await load('inferno.js'); return G.Inferno.run(code, stdin);
     case 'grawlix': await load('grawlix.js'); return G.Grawlix.run(code, stdin);
+    case 'ook': await load('esolangs.js'); await load('esolangs2.js'); return G.Ook.run(code, stdin);
+    case 'befunge': await load('esolangs2.js'); return G.Befunge.run(code, stdin);
+    case 'brainflak': await load('esolangs2.js'); return G.BrainFlak.run(code, stdin);
+    case 'unlambda': await load('esolangs2.js'); return G.Unlambda.run(code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);
     case 'prolog': await load('prolog.js'); return G.Prolog.run(code, stdin);

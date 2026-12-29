@@ -1,0 +1,295 @@
+@@course
+id: ook
+name: Ook!
+lang: ook
+icon: 🦧
+color: #A0522D
+blurb: Brainf**k for orangutans. Every instruction is Ook. Ook? or Ook!
+about: **Ook!** (2001) is a joke language designed so orangutans could code. It's exactly **Brainf**k**, but every instruction is a **pair of Ook words**. There's a row of memory cells (all starting at 0) and a pointer on cell 0. The 8 instructions: `Ook. Ook.` add 1 · `Ook! Ook!` take 1 · `Ook. Ook?` move right · `Ook? Ook.` move left · `Ook! Ook.` print the cell as a character · `Ook. Ook!` read a character · `Ook! Ook?` start a loop (skip it if the cell is 0) · `Ook? Ook!` end of loop (go back if the cell isn't 0). Anything that isn't an Ook word is ignored, so you can write notes in between.
+
+@@unit Ook basics
+@@review
+Which pair adds 1 to the current cell?
+* Ook. Ook.
+- Ook! Ook!
+- Ook? Ook?
+
+What does Ook! Ook. do?
+* Prints the current cell as a character
+- Ends the program
+- Reads a character
+
+Which language is Ook! secretly the same as?
+* Brainf**k
+- Python
+- Malbolge
+
+@@lesson Hello, orangutan
+This program prints `HI`. It uses a loop to make 72 (`H`) quickly, then adds 1 for `I`. Don't try to read it yet, just run it and enjoy the orangutan noises.
+@@ex
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook? Ook! Ook.
+Ook. Ook. Ook! Ook.
+@@task
+Print `!`, which is character 33. `Ook. Ook.` adds 1 and `Ook! Ook.` prints, so that's 33 × `Ook. Ook.` and then one `Ook! Ook.`. (Or use a loop, if you're a clever orangutan.)
+@@sol
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook! Ook.
+
+@@lesson Notes between the Ooks
+Anything that isn't `Ook.`, `Ook?` or `Ook!` is ignored. So you can write notes between the instructions to remember what they do. This prints `!` too, with notes.
+@@ex
+start Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook.
+print Ook! Ook.
+@@task
+Print `!` and then `"` (34): print, add 1, print. Write a note to yourself somewhere in the code.
+@@sol
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook! Ook. Ook. Ook. Ook! Ook.
+
+@@lesson Moving the pointer
+`Ook. Ook?` moves to the next cell and `Ook? Ook.` moves back. Each cell remembers its own number.
+@@ex
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook.
+Ook. Ook? Ook! Ook.
+@@task
+Put 35 (`#`) in cell 0 and 36 (`$`) in cell 1. Then print cell 1, then cell 0: `$#`.
+@@sol
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook. Ook? Ook. Ook! Ook.
+
+@@lesson Loops
+`Ook! Ook?` and `Ook? Ook!` make a loop: it repeats while the current cell isn't 0. Put a counter in cell 0, and each time round add to cell 1 and take 1 from the counter. This makes 6 × 11 = 66, which is `B`.
+@@ex
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook! Ook? Ook. Ook?
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook? Ook! Ook.
+@@task
+Use a loop to make 8 × 8 + 1 = 65 and print `A`.
+@@sol
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook? Ook. Ook. Ook! Ook.
+
+@@lesson New lines
+Character 10 is a new line. Print a letter, go to another cell, make 10, print it, then come back.
+@@ex
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook? Ook! Ook.
+Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook! Ook. Ook? Ook. Ook. Ook. Ook! Ook.
+@@task
+Print `A`, then a new line, then `B`.
+@@sol
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook? Ook. Ook. Ook! Ook.
+Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook! Ook. Ook? Ook. Ook. Ook. Ook! Ook.
+
+@@unit Moving numbers
+@@review
+What does Ook! Ook! do?
+* Takes 1 from the current cell
+- Prints the cell
+- Moves left
+
+What does Ook. Ook! do?
+* Reads one character from the Input into the cell
+- Prints a dot
+- Adds 1
+
+How do you set a cell back to 0, whatever it holds?
+* A loop that only takes 1: Ook! Ook? Ook! Ook! Ook? Ook!
+- Ook? Ook?
+- You can't
+
+@@lesson Taking away
+`Ook! Ook!` takes 1. Start high and go down.
+@@ex
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook?
+Ook. Ook. Ook. Ook. Ook! Ook. Ook! Ook! Ook! Ook. Ook! Ook! Ook! Ook.
+@@task
+Make `Z` (90) and print it, then take 1 and print `Y`, then take 1 and print `X`.
+@@sol
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook!
+Ook. Ook? Ook! Ook. Ook! Ook! Ook! Ook. Ook! Ook! Ook! Ook.
+
+@@lesson Reading input
+`Ook. Ook!` reads one character from the Input into the current cell.
+@@ex
+Ook. Ook! Ook! Ook. Ook. Ook! Ook! Ook.
+@@stdin
+ok
+@@task
+The Input is `hi`. Read both characters and print them backwards: `ih`.
+@@stdin
+hi
+@@sol
+Ook. Ook! Ook. Ook? Ook. Ook! Ook! Ook. Ook? Ook. Ook! Ook.
+
+@@lesson Changing input
+Once a character is in a cell, it's just a number. Lowercase letters are 32 more than uppercase ones, so take away 32 to shout!
+@@ex
+Ook. Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook!
+Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook!
+Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook!
+Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook!
+Ook! Ook! Ook! Ook.
+@@stdin
+a
+@@task
+Read one character and print the **next** letter (so `c` becomes `d`).
+@@stdin
+c
+@@sol
+Ook. Ook! Ook. Ook. Ook! Ook.
+
+@@lesson Clearing a cell
+`Ook! Ook? Ook! Ook! Ook? Ook!` is a loop that takes 1 until the cell is 0. It's the orangutan way to reset a cell.
+@@ex
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook? Ook! Ook.
+Ook! Ook? Ook! Ook! Ook? Ook! Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook! Ook.
+@@task
+Make `A` (65) and print it. Clear the cell, then make `!` (33) in the same cell and print it.
+@@sol
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook? Ook. Ook. Ook! Ook.
+Ook! Ook? Ook! Ook! Ook? Ook! Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook! Ook.
+
+@@lesson Moving a number
+To move a number to the next cell: loop, taking 1 here and adding 1 there. This reads a character, moves it one cell right, and prints it from there.
+@@ex
+Ook. Ook! Ook! Ook? Ook! Ook! Ook. Ook? Ook. Ook. Ook? Ook. Ook? Ook! Ook. Ook?
+Ook! Ook.
+@@stdin
+Q
+@@task
+Read a character, move it **two** cells to the right, go there and print it.
+@@stdin
+W
+@@sol
+Ook. Ook! Ook! Ook? Ook! Ook! Ook. Ook? Ook. Ook? Ook. Ook. Ook? Ook. Ook? Ook.
+Ook? Ook! Ook. Ook? Ook. Ook? Ook! Ook.
+
+@@unit Orangutan projects
+@@review
+What's the character code of the digit 0?
+* 48
+- 0
+- 30
+
+How do you echo every character of the Input?
+* Read, then loop: print and read again (it stops at the end, when it reads 0)
+- Read once
+- Ook? Ook? forever
+
+What do you need to make a 3-letter word?
+* Three characters' worth of maths and three prints
+- A word instruction
+- One Ook
+
+@@lesson Digits
+The digits `0` to `9` are characters 48 to 57. So to print a number, add 48 to it. This prints `7`.
+@@ex
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook?
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook! Ook? Ook? Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook? Ook! Ook! Ook? Ook! Ook? Ook. Ook! Ook.
+@@task
+Print the digit `5`.
+@@sol
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook! Ook? Ook. Ook?
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook! Ook.
+
+@@lesson Adding digits
+The Input is two digits. Read both, take 48 from one, add it to the other, and print the sum (it works while the answer is below 10).
+@@ex
+Ook. Ook! Ook. Ook? Ook. Ook! Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook! Ook? Ook? Ook. Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook!
+Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook. Ook? Ook! Ook! Ook? Ook! Ook? Ook.
+Ook! Ook? Ook! Ook! Ook? Ook. Ook. Ook. Ook. Ook? Ook? Ook! Ook? Ook. Ook! Ook.
+@@stdin
+34
+@@task
+The Input is `25`. Print their sum: `7`.
+@@stdin
+25
+@@sol
+Ook. Ook! Ook. Ook? Ook. Ook! Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook! Ook? Ook? Ook. Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook!
+Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook. Ook? Ook! Ook! Ook? Ook! Ook? Ook.
+Ook! Ook? Ook! Ook! Ook? Ook. Ook. Ook. Ook. Ook? Ook? Ook! Ook? Ook. Ook! Ook.
+
+@@lesson Echo everything
+When the Input runs out, reading gives 0, which stops a loop. So "read, then loop: print, read" echoes everything.
+@@ex
+Ook. Ook! Ook! Ook? Ook! Ook. Ook. Ook! Ook? Ook!
+@@stdin
+Ook Ook!
+@@task
+Echo the whole Input, but with every character one higher (`HAL` becomes `IBM`).
+@@stdin
+HAL
+@@sol
+Ook. Ook! Ook! Ook? Ook. Ook. Ook! Ook. Ook. Ook! Ook? Ook!
+
+@@lesson Project: OOK
+The final orangutan test. Print the word `OOK`.
+@@ex
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook? Ook. Ook. Ook! Ook.
+Ook. Ook. Ook! Ook. Ook. Ook. Ook! Ook.
+@@task
+Print `OOK`. `O` is 79 and `K` is 75.
+@@sol
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook! Ook? Ook. Ook? Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook.
+Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook. Ook? Ook. Ook! Ook! Ook? Ook! Ook. Ook?
+Ook! Ook! Ook! Ook. Ook! Ook. Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook! Ook.

@@ -70,6 +70,10 @@ vhdl
 inferno
 pixel
 grawlix
+ook
+befunge
+brainflak
+unlambda
 whitespace
 esp32
 puzzles

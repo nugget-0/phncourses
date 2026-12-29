@@ -1,0 +1,219 @@
+@@course
+id: brainflak
+name: Brain-Flak
+lang: brainflak
+icon: 🧠
+color: #7B2CBF
+blurb: Only brackets: () [] {} <>. And every single one has to match.
+about: **Brain-Flak** (2016) is a language made only of brackets, and they all have to match up. Everything else is ignored. There are **two stacks** of numbers (you start on the left one). When the program ends, the current stack is printed, **top first**, one number per line. Input numbers start on the stack, with the first one on top. An empty pair is a **nilad**: `()` is 1 · `[]` is how many numbers are on the stack · `{}` pops the top number · `<>` switches stacks. A pair with stuff inside is a **monad**: `(...)` pushes the total of what's inside · `[...]` is minus what's inside · `{...}` repeats while the top isn't 0 · `<...>` runs what's inside but counts as 0. Put `-A` anywhere in your code to print characters instead of numbers.
+
+@@unit Pushing numbers
+@@review
+What does ()()() count as?
+* 3
+- 1
+- Nothing
+
+What does (()()) do?
+* Pushes 2 onto the stack
+- Prints 2
+- Pops 2 numbers
+
+What is [()()] worth?
+* -2
+- 2
+- 0
+
+@@lesson Hello, brackets
+`()` is worth 1, and things next to each other add up. `( ... )` **pushes** the total of what's inside. So `(()()())` pushes 3. At the end, the stack is printed, top first.
+@@ex
+(()()())(()())
+@@task
+Push the number 5.
+@@sol
+(()()()()())
+
+@@lesson Popping and adding
+`{}` pops the top number and is worth what it popped. So `({}{})` pops two numbers and pushes their total.
+@@ex
+(()()())(()()())({}{})
+@@task
+Push 4, push 3, then add them together. The stack should end up with just `7`.
+@@sol
+(()()()())(()()())({}{})
+
+@@lesson Minus
+`[ ... ]` is worth **minus** whatever is inside. So `(()()()()()[()()])` is 5 − 2 = 3.
+@@ex
+(()()()()()[()()])
+@@task
+Push 10 − 3.
+@@sol
+(()()()()()()()()()()[()()()])
+
+@@lesson Doubling
+`( ... )` pushes a number **and** is worth that number. So in `((()()()){})`, the inner part pushes 3 (worth 3), then `{}` pops it (worth 3 more), and the outside pushes 6. That doubles the number.
+@@ex
+((()()()){})
+@@task
+Push 20 by pushing 5 and doubling it twice.
+@@sol
+(((()()()()()){}){})
+
+@@lesson Input
+Input numbers start on the stack, first one on top. This pops the top two and pushes their total.
+@@ex
+({}{})
+@@stdin
+5 7
+@@task
+The Input is two numbers. Push the first minus the second.
+@@stdin
+8 9
+@@sol
+({}[{}])
+
+@@unit Two stacks
+@@review
+What does [] count as?
+* How many numbers are on the current stack
+- 0
+- Minus 1
+
+What does <> do?
+* Switches to the other stack
+- Prints the stack
+- Compares two numbers
+
+Which stack gets printed at the end?
+* The one you're on
+- Always the left one
+- Both
+
+@@lesson Stack height
+`[]` is worth how many numbers are on the stack. `([])` pushes that count on top.
+@@ex
+([])
+@@stdin
+4 5 6
+@@task
+The Input is 5 numbers. Push how many numbers there are on top of them.
+@@stdin
+1 2 3 4 5
+@@sol
+([])
+
+@@lesson Throwing away
+A `{}` on its own pops a number and doesn't push it anywhere, so it's just gone.
+@@ex
+{}{}
+@@stdin
+1 2 3
+@@task
+The Input is `7 8 9`. Throw away the top number.
+@@stdin
+7 8 9
+@@sol
+{}
+
+@@lesson The other stack
+`<>` switches to the other stack (worth 0). So `({}<>)` pops a number, switches stacks, and pushes it there. The stack you're on at the end is the one that gets printed.
+@@ex
+({}<>)
+@@stdin
+1 2
+@@task
+The Input is `1 2`. Move the top number to the other stack, then switch **back**, so only `2` gets printed.
+@@stdin
+1 2
+@@sol
+({}<>)<>
+
+@@lesson Hidden work
+`< ... >` runs what's inside but is worth 0. So `(()<(()()())>)` pushes 3 inside, but the outside only pushes 1. It's handy for doing two things at once.
+@@ex
+(()<(()()())>)
+@@task
+Push 5, and then push 2 using `< >` around the 5: `(()()<(()()()()())>)`.
+@@sol
+(()()<(()()()()())>)
+
+@@lesson Loops
+`{ ... }` repeats what's inside while the top of the stack isn't 0. `({}[()])` pops the top and pushes it minus 1, so `{({}[()])}` counts the top down to 0. This version also keeps a copy each time, so you see every number.
+@@ex
+{(({})[()])}
+@@stdin
+3
+@@task
+The Input is `5`. Count down from 5 to 0, keeping every number (the stack should print `0 1 2 3 4 5`, one per line).
+@@stdin
+5
+@@sol
+{(({})[()])}
+
+@@unit Brain-Flak projects
+@@review
+What does -A do?
+* Prints characters instead of numbers
+- Adds all the numbers
+- Nothing, it's ignored
+
+How do you add up all the numbers on the stack?
+* ({{}}): pop them in a loop and push the total
+- (+)
+- [all]
+
+Why does every bracket have to match?
+* Because the whole language is just nested pairs of brackets
+- It doesn't matter
+- For decoration
+
+@@lesson Adding everything
+`{{}}` pops numbers in a loop until it reaches a 0 or runs out, and is worth the total of everything it popped. Wrap it in `( )` to push the total.
+@@ex
+({{}})
+@@stdin
+1 2 3 4
+@@task
+The Input is `10 20 30 40`. Push their total.
+@@stdin
+10 20 30 40
+@@sol
+({{}})
+
+@@lesson Adding up to n
+This one adds 1 + 2 + ... + n. It copies n, then counts it down to 0 in a loop, and the outer `( )` pushes the total of everything along the way.
+@@ex
+(({}){({}[()])}{})
+@@stdin
+4
+@@task
+The Input is `10`. Push 1 + 2 + ... + 10.
+@@stdin
+10
+@@sol
+(({}){({}[()])}{})
+
+@@lesson Letters
+With `-A` in your code, the stack is printed as **characters** instead of numbers. `H` is 72: push 9, double it twice to get 36, then add a copy of that with `{}`. The stack prints top first, so push the **last** letter first.
+@@ex
+-A
+((((()()()()()()()()()){}){}){}())((((()()()()()()()()()){}){}){})
+@@task
+Print `!`, which is 33. (33 = 32 + 1. Push 2, double it to 16, and use `{}` to add a copy to get 32. Make sure only 33 is left on the stack!)
+@@sol
+-A
+(((((()()){}){}){}){}())
+
+@@lesson Final: reverse
+Last one: this moves every number to the other stack one at a time, which reverses them, then switches over to print it. `{ ... }` keeps going while there are numbers left.
+@@ex
+{({}<>)<>}<>
+@@stdin
+1 2 3
+@@task
+The Input is `5 6 7 8 9`. Print it reversed.
+@@stdin
+5 6 7 8 9
+@@sol
+{({}<>)<>}<>

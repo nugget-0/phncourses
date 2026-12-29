@@ -1,0 +1,214 @@
+@@course
+id: befunge
+name: Befunge
+lang: befunge
+icon: 🧭
+color: #2E86AB
+blurb: Code on a 2D grid. The program walks around it in four directions.
+about: **Befunge** (1993) was made to be as hard as possible to compile. The code is a **grid** (80 wide, 25 tall), and an instruction pointer walks across it, starting at the top-left going **right**. Arrows `> < ^ v` change its direction, and walking off one edge brings it back on the opposite edge. Like Grawlix it uses a **stack**: digits `0`–`9` push themselves, `+ - * / %` do maths, `.` prints a number (and a space) and `,` prints a character. `"` turns string mode on and off: everything in between gets pushed as character codes. `:` copies the top, `\` swaps the top two, `$` throws the top away. `!` is not, `` ` `` is greater than. `_` goes right if the top is 0 and left otherwise, and `|` goes down if it's 0 and up otherwise. `#` jumps over the next cell. `&` reads a number, `~` reads a character. `p` and `g` write and read cells of the grid itself. `@` ends the program.
+
+@@unit The grid
+@@review
+Which way does a Befunge program start moving?
+* Right, from the top-left corner
+- Down, from the top-left corner
+- Left, from the top-right corner
+
+What does . print after a number?
+* A space
+- A new line
+- Nothing
+
+What happens when the pointer walks off the right edge?
+* It comes back on the left edge of the same row
+- The program crashes
+- It stops
+
+@@lesson Hello, grid
+`"` starts string mode: every character until the next `"` is pushed onto the stack. They come off the stack in reverse, so write the text backwards. `,` prints the top as a character, and `@` ends the program.
+@@ex
+"!iH",,,@
+@@task
+Print `Hey`.
+@@sol
+"yeH",,,@
+
+@@lesson Numbers
+Digits push themselves, but only one digit at a time: `42` pushes 4 then 2. Maths symbols take the top two and push the answer. `.` prints a number followed by a space.
+@@ex
+34+.92-.@
+@@task
+Print `42` (6 × 7).
+@@sol
+67*.@
+
+@@lesson Changing direction
+`> v < ^` turn the pointer. This program snakes down the grid, pushing 1, 2 and 3, then prints them (the top first, so `3 2 1`).
+@@ex
+1v
+ >2v
+   >3...@
+@@task
+Write a program that pushes 9 on the top row, turns **down**, then goes **left** along the second row to print it and end. It should print `9 `.
+@@sol
+9 v
+@.<
+
+@@lesson Stack tricks
+`:` copies the top, `\` swaps the top two, and `$` throws the top away.
+@@ex
+3:..12\..9$@
+@@task
+Print `25` by pushing 5 once and using `:` to multiply it by itself.
+@@sol
+5:*.@
+
+@@lesson Wrapping around
+Walking off an edge brings you back on the other side. Start with `<`: the pointer goes left, wraps to the end of the row and reads the text **backwards**, so you can write strings the normal way round!
+@@ex
+<@,,"Hi"
+@@task
+Print `Yo` the same way, starting with `<`.
+@@sol
+<@,,"Yo"
+
+@@unit Decisions and loops
+@@review
+Where does _ send the pointer when the top is 0?
+* Right
+- Left
+- Down
+
+What does ` (backtick) push for 5 ` 2?
+* 1, because 5 is greater than 2
+- 0
+- 3
+
+How do you make a loop in Befunge?
+* Use arrows to send the pointer back around to an earlier cell
+- Write loop
+- You can't
+
+@@lesson Comparing
+`` ` `` takes two numbers and pushes 1 if the first is greater, otherwise 0. `!` turns 0 into 1 and anything else into 0.
+@@ex
+52`.25`.0!.@
+@@task
+Print whether 7 is greater than 3, then whether 3 is greater than 7: `1 0 `.
+@@sol
+73`.37`.@
+
+@@lesson Left or right
+`_` takes the top number. If it's 0 it sends the pointer **right**, otherwise **left**. This reads a number and prints `yes` if it's 0 and `no` if it isn't. (Notice the left side's text is written the normal way, because it's read going left!)
+@@ex
+&      v
+v,,"no"_"sey",,,@
+>@
+@@stdin
+0
+@@task
+Read a number. Print `odd` if it's odd and `even` if it's even. (`2%` gives 1 for odd numbers and 0 for even ones.)
+@@stdin
+7
+@@sol
+&2%      v
+v,,,"odd"_"neve",,,,@
+>@
+
+@@lesson Up or down
+`|` is the same, but vertical: 0 sends the pointer **down**, anything else sends it **up**.
+@@ex
+v   >"pu",,@
+>1  |
+    >"nwod",,,,@
+@@task
+Change the program so it prints `down`.
+@@sol
+v   >"pu",,@
+>0  |
+    >"nwod",,,,@
+
+@@lesson Input
+`&` reads a number from the Input and `~` reads one character (it gives -1 when the Input runs out).
+@@ex
+&&*.@
+@@stdin
+6 7
+@@task
+Read one character and print it twice.
+@@stdin
+Z
+@@sol
+~:,,@
+
+@@lesson Countdown
+A loop is a path that comes back on itself. This one prints the number, takes 1 away, and goes back round the loop with `^` until `_` sees a 0.
+@@ex
+5>:.1-:v
+ ^     _@
+@@task
+Count down from 9 to 1.
+@@sol
+9>:.1-:v
+ ^     _@
+
+@@unit Clever tricks
+@@review
+What does # do?
+* Jumps over the next cell
+- Starts a comment
+- Prints a number
+
+What does g do?
+* Reads a character from the grid itself and pushes it
+- Goes to a line
+- Pushes the letter g
+
+What does p let a program do?
+* Change its own code while it runs
+- Print
+- Pause
+
+@@lesson Printing strings
+Here's the classic Befunge trick for printing a whole string: push a 0 first, then the text, then loop "copy, stop if 0, print". `#` jumps over the next cell, so the loop goes `:` `_` going right and `,` going left.
+@@ex
+0"!olleH">:#,_@
+@@task
+Print `Befunge!` the same way.
+@@sol
+0"!egnufeB">:#,_@
+
+@@lesson Reading the grid
+`g` takes an x and a y and pushes the character at that spot in the grid. The grid is the program, so the program can read itself! This reads the `X` at x = 5, y = 0 and prints it.
+@@ex
+50g,@X
+@@task
+Write `"@"80p7.` to make the program write its own `@` at x = 8, y = 0 with `p`, then walk into it. It should print `7 `.
+@@sol
+"@"80p7.
+
+@@lesson Counting up
+To count up, check whether the number got too big: `` ` `` then `!` gives 1 while it's still small enough, which keeps the loop going.
+@@ex
+1>:.1+:55+`!v
+ ^          _@
+@@task
+Print the 3 times table: `3 6 9 ... 30`. (30 is `65*`.)
+@@sol
+3>:.3+:65*`!v
+ ^          _@
+
+@@lesson Final: stars
+Last one! This reads a number and prints that many stars. Follow the pointer: down at `v`, left along the bottom row (printing a `*` and taking 1), up at `^`, and round again until `_` sees 0.
+@@ex
+&>:      v
+ ^ -1,"*"_@
+@@stdin
+5
+@@task
+Read a number and print that many `#`.
+@@stdin
+8
+@@sol
+&>:      v
+ ^ -1,"#"_@
