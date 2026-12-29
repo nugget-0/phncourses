@@ -112,6 +112,23 @@ screen-height = 600
 @@code
 "window title" ;; Quote the key with a space in it.
 
+@@lesson Comments and numbers
+`#` starts a comment, which TOML ignores — use them to explain settings. Numbers can also be written in hex (`0xFF`), octal (`0o755`) or binary (`0b1010`), and floats can use exponents (`5e3`).
+@@ex
+# Colors are often written in hex
+red = 0xFF0000   # this is 16711680
+permissions = 0o755
+flags = 0b1010
+distance = 5e3
+@@task
+Write `max_players = 8` with a comment after it saying `# more makes it laggy`, and `mask = 0b1111`.
+@@sol
+max_players = 8 # more makes it laggy
+mask = 0b1111
+@@code
+# ;; Add a comment with #.
+0b1111 ;; Write mask in binary.
+
 @@unit Tables
 @@review
 What does [player] start?

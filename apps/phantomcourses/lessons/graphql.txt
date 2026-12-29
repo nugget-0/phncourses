@@ -160,6 +160,36 @@ Get the top **2** players (`topPlayers(limit: 2)`) with their `name` and `level`
 @@code
 limit:\s*2 ;; Use limit: 2.
 
+@@lesson Lists inside lists
+A field can return a list, and each item in it can have its own lists. Here each team lists its players, and each player lists their items.
+@@ex
+{
+  teams {
+    name
+    players {
+      name
+      items {
+        name
+      }
+    }
+  }
+}
+@@task
+Get every team's `name` and `color`, and for each team the `name` and `level` of its `players`.
+@@sol
+{
+  teams {
+    name
+    color
+    players {
+      name
+      level
+    }
+  }
+}
+@@code
+players\s*\{ ;; Ask for players inside teams.
+
 @@unit Shaping the answer
 @@review
 What is an alias, like best: topPlayers(limit: 1)?

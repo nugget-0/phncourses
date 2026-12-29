@@ -236,6 +236,31 @@ note to self
 @@code
 ! ;; Use ! to choose the other lines.
 
+@@lesson Quitting early
+`q` **q**uits: sed prints the current line and stops reading. `3q` prints the first 3 lines and stops, like the `head` command. `=` prints the line number.
+@@ex
+#n
+/needle/=
+5q
+@@stdin
+hay
+hay
+needle
+hay
+hay
+needle
+@@task
+Print only the first 2 lines of the input, using `q`.
+@@stdin
+one
+two
+three
+four
+@@sol
+2q
+@@code
+q ;; Use q to stop.
+
 @@unit More commands
 @@review
 What does y/abc/xyz/ do?
