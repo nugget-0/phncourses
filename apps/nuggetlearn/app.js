@@ -53,7 +53,7 @@ const CHEST_ITEMS = [
 // name, colour, % chance, bonus XP for a duplicate
 const RARITY = { mythical: ['Mythical', '#ff2255', 0.5, 300], common: ['Common', '#9aa4b2', 59.5, 20], rare: ['Rare', '#4fa3ff', 27, 40], epic: ['Epic', '#c792ea', 10, 80], legendary: ['Legendary', '#ffcc33', 3, 150] };
 // Pity: the PITY-th chest without a Legendary or Mythical is guaranteed to give one.
-const PITY = 20;
+const PITY = 90;
 const pityLeft = () => PITY - (P.pity || 0);
 const keysNow = () => Math.max(0, Object.keys(P.keyGot || {}).length - 3 * (P.chests || 0));
 const itemsOwned = () => CHEST_ITEMS.filter(it => P.items[it[0]]).length;
