@@ -1,0 +1,216 @@
+@@course
+id: apl
+name: APL
+lang: apl
+icon: ⍴
+color: #2D6A4F
+blurb: Whole programs in one line of strange symbols. Banks still use it.
+about: **APL** (1966) stands for "A Programming Language". It uses its own special symbols, like `⍳ ⍴ ⌽ ×`, and works on **whole lists of numbers at once**: `1 2 3 + 10` adds 10 to every number. APL reads **right to left** with no "times before plus" rule, so `2×3+4` is `2×7` = 14. Each line's answer is printed automatically (lines that store something with `←` aren't). `⎕←` prints in the middle of things, and `⍝` starts a comment. Negative numbers use a high minus: `¯3`. Tap the symbol buttons above the keyboard to type the APL symbols.
+
+@@unit Thinking in APL
+@@review
+What is 2×3+4 in APL?
+* 14, because APL works right to left
+- 10
+- 24
+
+What does 1 2 3+10 give?
+* 11 12 13
+- 16
+- An error
+
+How does APL write minus three?
+* ¯3
+- -3
+- (minus 3)
+
+@@lesson Hello, APL
+Type an expression and its answer is printed. Text goes in single quotes.
+@@ex
+2+3
+'Hello, APL!'
+@@task
+Print `I speak APL`.
+@@sol
+'I speak APL'
+
+@@lesson Right to left
+APL has no "times first" rule: it always works from **right to left**. So `2×3+4` does `3+4` first, then `2×7`. Use brackets when you want something done first.
+@@ex
+2×3+4
+(2×3)+4
+@@task
+Print `10-2×3` (the `2×3` happens first, because it's on the right), then on the next line `(10-2)×3`.
+@@sol
+10-2×3
+(10-2)×3
+
+@@lesson Whole lists at once
+A list of numbers is just numbers with spaces between them. Maths works on every item at once, so there are no loops needed!
+@@ex
+1 2 3+10
+1 2 3×4 5 6
+@@task
+Multiply every number in `5 10 15` by 2.
+@@sol
+5 10 15×2
+
+@@lesson Counting and adding
+`⍳5` makes the numbers 1 to 5. `+/` puts `+` between every item, so `+/⍳5` is 1+2+3+4+5. `×/` multiplies them all.
+@@ex
+⍳5
++/⍳5
+×/⍳5
+@@task
+Add up all the numbers from 1 to 100.
+@@sol
++/⍳100
+
+@@lesson Minus and divide
+`-` on its own makes a number negative, and APL shows that with a high minus `¯`. Dividing is `÷`, and `*` is "to the power of".
+@@ex
+-5
+10÷4
+2*10
+@@task
+Print 1 ÷ 8, then on the next line 3 to the power of 4.
+@@sol
+1÷8
+3*4
+
+@@unit Arrays
+@@review
+What does 2 3⍴⍳6 make?
+* A table with 2 rows and 3 columns, holding 1 to 6
+- The numbers 2 and 3
+- 6 copies of 2
+
+What does ⌽ do to a list?
+* Reverses it
+- Sorts it
+- Adds it up
+
+What does 1 0 1/'abc' give?
+* ac
+- abc
+- b
+
+@@lesson Tables
+`⍴` (rho) **reshapes**: `3 4⍴⍳12` puts 1 to 12 into 3 rows of 4. On its own, `⍴` tells you the shape.
+@@ex
+3 4⍴⍳12
+⍴3 4⍴⍳12
+@@task
+Make a table with 2 rows and 5 columns, holding the numbers 1 to 10.
+@@sol
+2 5⍴⍳10
+
+@@lesson Reversing
+`⌽` reverses a list. Text is just a list of characters, so it works on text too.
+@@ex
+⌽⍳5
+⌽'stressed'
+@@task
+Reverse the text `racecar` (it's a palindrome!) and then `drawer`.
+@@sol
+⌽'racecar'
+⌽'drawer'
+
+@@lesson Filtering
+A list of 1s and 0s on the left of `/` keeps the items where there's a 1. `2|x` gives the remainder after dividing by 2, so `2|⍳10` marks the odd numbers.
+@@ex
+1 0 1/'abc'
+(2|⍳10)/⍳10
+@@task
+Print just the **even** numbers from 1 to 10. (Even numbers have remainder 0, so try `0=2|⍳10`.)
+@@sol
+(0=2|⍳10)/⍳10
+
+@@lesson Take and drop
+`3↑x` takes the first 3 items, `¯3↑x` takes the last 3, and `2↓x` drops the first 2.
+@@ex
+3↑⍳10
+¯3↑⍳10
+2↓'Hello'
+@@task
+Print the first 4 letters of `APL rocks`, then on the next line the last 5 letters.
+@@sol
+4↑'APL rocks'
+¯5↑'APL rocks'
+
+@@lesson Sorting
+`⍋x` gives the positions of the items in sorted order, and `x[positions]` picks those items out. So `x[⍋x]` sorts x. `⍒` sorts biggest first.
+@@ex
+v←3 1 4 1 5 9 2 6
+v[⍋v]
+v[⍒v]
+@@task
+Sort `40 10 30 20` from smallest to biggest.
+@@sol
+v←40 10 30 20
+v[⍋v]
+
+@@unit Functions
+@@review
+Inside a { } function, what is ⍵?
+* The argument on its right
+- A variable called omega that's always 0
+- The result
+
+What does (⍳3)∘.×⍳3 make?
+* A 3 by 3 times table
+- 1 4 9
+- 6
+
+What does ∇ mean inside a { } function?
+* The function itself, so it can call itself
+- Delete
+- The end of the function
+
+@@lesson Variables
+`←` stores a value in a name. Storing doesn't print anything, so use the name on its own line to see it.
+@@ex
+price←4 10 2
+qty←3 1 5
+price×qty
++/price×qty
+@@task
+Store `12 7 30` in `a`, then print the biggest number with `⌈/a`.
+@@sol
+a←12 7 30
+⌈/a
+
+@@lesson Your own functions
+A function goes in `{ }`. Inside, `⍵` (omega) is the argument on its right, and `⍺` (alpha) is the one on its left.
+@@ex
+square←{⍵×⍵}
+square 7
+square ⍳5
+avg←{(+/⍵)÷≢⍵}
+avg 2 4 9
+@@task
+Make a function `double` that doubles its argument, and use it on `⍳4`.
+@@sol
+double←{⍵×2}
+double ⍳4
+
+@@lesson Times table
+`∘.×` (outer product) does `×` between **every** pair from two lists. That makes a whole times table in one go.
+@@ex
+(⍳5)∘.×⍳5
+@@task
+Make an addition table: `(⍳4)∘.+⍳4`.
+@@sol
+(⍳4)∘.+⍳4
+
+@@lesson Final: calling yourself
+Inside `{ }`, `condition: result` gives back the result if the condition is 1, and `∇` is the function itself. So this is factorial in one line: 1 for 1 or less, otherwise ⍵ × factorial of ⍵ − 1. `¨` (each) runs it on every number of a list.
+@@ex
+fact←{⍵≤1:1 ⋄ ⍵×∇ ⍵-1}
+fact 5
+fact¨⍳6
+@@task
+Make `fib` for the Fibonacci numbers (1 for ⍵ ≤ 2, otherwise the two before added together), and print the first 10 with `fib¨⍳10`.
+@@sol
+fib←{⍵≤2:1 ⋄ (∇ ⍵-1)+∇ ⍵-2}
+fib¨⍳10

@@ -330,6 +330,9 @@
     case 'befunge': await load('esolangs2.js'); return G.Befunge.run(code, stdin);
     case 'brainflak': await load('esolangs2.js'); return G.BrainFlak.run(code, stdin);
     case 'unlambda': await load('esolangs2.js'); return G.Unlambda.run(code, stdin);
+    case 'apl': await load('apl.js'); return G.APL.run(code, stdin);
+    case 'intercal': await load('intercal.js'); return G.Intercal.run(code, stdin);
+    case 'hexagony': await load('hexagony.js'); return G.Hexagony.run(code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);
     case 'prolog': await load('prolog.js'); return G.Prolog.run(code, stdin);

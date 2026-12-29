@@ -74,6 +74,9 @@ ook
 befunge
 brainflak
 unlambda
+apl
+intercal
+hexagony
 whitespace
 esp32
 puzzles

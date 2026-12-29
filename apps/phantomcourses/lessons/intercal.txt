@@ -1,0 +1,306 @@
+@@course
+id: intercal
+name: INTERCAL
+lang: intercal
+icon: 🎩
+color: #8D6E63
+blurb: The 1972 joke language. Say PLEASE, but not too often. Prints in Roman numerals.
+about: **INTERCAL** (1972) was made to be unlike every other language, as a joke. Every statement starts with `DO`, `PLEASE` or `PLEASE DO`. But be careful: if fewer than **1 in 5** statements say PLEASE, it refuses to run because you're **insufficiently polite**, and if more than **1 in 3** do, you're **overly polite**, so it refuses too! Variables are `.1`, `.2` ... (16-bit) and `:1`, `:2` ... (32-bit), and numbers are written `#5`. `<-` stores a value. `READ OUT` prints numbers in **Roman numerals**, and `WRITE IN` reads numbers written as words (`ONE TWO` is 12). Every program must end with `GIVE UP`. There's no `+`: you add with the system library, and you `NEXT` to jump and `COME FROM` (yes, really) to loop.
+
+@@unit Being polite
+@@review
+What happens if not enough statements say PLEASE?
+* It refuses to run: PROGRAMMER IS INSUFFICIENTLY POLITE
+- Nothing, PLEASE is optional
+- It runs slower
+
+How does INTERCAL print 9?
+* IX (Roman numerals)
+- 9
+- NINE
+
+What must every INTERCAL program end with?
+* GIVE UP
+- END
+- PLEASE STOP
+
+@@lesson Hello, INTERCAL
+`DO .1 <- #7` stores 7 in `.1`. `READ OUT` prints it, in Roman numerals. `GIVE UP` ends the program. One of these three statements says PLEASE, which is exactly polite enough.
+@@ex
+DO .1 <- #7
+PLEASE READ OUT .1
+DO GIVE UP
+@@task
+Print 42 (it'll come out as `XLII`).
+@@sol
+DO .1 <- #42
+PLEASE READ OUT .1
+DO GIVE UP
+
+@@lesson Politeness
+Between 1 in 5 and 1 in 3 of your statements must say PLEASE. Try deleting the PLEASE here and running it: INTERCAL gets offended. Add more PLEASEs and it gets suspicious.
+@@ex
+DO .1 <- #1
+DO .2 <- #2
+DO .3 <- #3
+PLEASE READ OUT .1 + .2 + .3
+DO GIVE UP
+@@task
+Store 10, 20 and 30 in `.1`, `.2` and `.3` and print all three with one `READ OUT .1 + .2 + .3`, while staying politely between 1 in 5 and 1 in 3.
+@@sol
+DO .1 <- #10
+DO .2 <- #20
+DO .3 <- #30
+PLEASE READ OUT .1 + .2 + .3
+DO GIVE UP
+
+@@lesson Roman numerals
+`READ OUT` always prints Roman numerals: I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000. A smaller one before a bigger one is taken away, like IV = 4.
+@@ex
+DO .1 <- #2026
+PLEASE READ OUT .1
+DO GIVE UP
+@@task
+Print the year 1999.
+@@sol
+DO .1 <- #1999
+PLEASE READ OUT .1
+DO GIVE UP
+
+@@lesson Spots and twospots
+`.1` (a "spot") holds a 16-bit number, up to 65535. `:1` (a "twospot") holds a 32-bit number. You can copy one into the other.
+@@ex
+DO .1 <- #3000
+DO :1 <- .1
+PLEASE READ OUT .1 + :1
+DO GIVE UP
+@@task
+Store 500 in `.5`, copy it into `:9`, and print `:9`.
+@@sol
+DO .5 <- #500
+DO :9 <- .5
+PLEASE READ OUT :9
+DO GIVE UP
+
+@@lesson NOT and NOTE
+`DO NOT` makes a statement that gets skipped. And `PLEASE NOTE` is how INTERCAL people write comments: it's really `PLEASE NOT E...`, a skipped statement!
+@@ex
+PLEASE NOTE THIS LINE IS A COMMENT
+DO .1 <- #1
+DO NOT READ OUT .1
+DO .2 <- #2
+PLEASE READ OUT .2
+DO GIVE UP
+@@task
+Store 5 in `.1` and 6 in `.2`. Read out both, but use `DO NOT` so only the 6 (`VI`) gets printed.
+@@sol
+DO .1 <- #5
+DO .2 <- #6
+DO NOT READ OUT .1
+PLEASE READ OUT .2
+DO GIVE UP
+
+@@unit Strange operators
+@@review
+What does the mingle $ do?
+* Interleaves the bits of two numbers
+- Adds two numbers
+- Prints money
+
+How do you add two numbers in INTERCAL?
+* Put them in .1 and .2, then DO (1000) NEXT, and the answer is in .3
+- .1 + .2
+- ADD .1 TO .2
+
+What does ABSTAIN FROM do?
+* Turns statements off so they get skipped
+- Deletes the program
+- Pauses for a second
+
+@@lesson Mingle
+There's no `+` in INTERCAL. Instead there's **mingle** `$`: it interleaves the bits of two numbers, taking turns. `#1$#1` is binary `11`, which is 3.
+@@ex
+DO .1 <- #1$#1
+PLEASE READ OUT .1
+DO GIVE UP
+@@task
+Print `#2$#1`. (2 is binary `10` and 1 is `01`, so mingled it's `1001`, which is 9.)
+@@sol
+DO .1 <- #2$#1
+PLEASE READ OUT .1
+DO GIVE UP
+
+@@lesson Select
+**Select** `~` picks out the bits of the left number wherever the right number has a 1, and squashes them together. `#10~#3` takes the last two bits of 10 (binary `1010`), which are `10`, which is 2.
+@@ex
+DO .1 <- #10~#3
+PLEASE READ OUT .1
+DO GIVE UP
+@@task
+Print `#12~#12`. (12 is `1100`; selecting where `1100` has 1s gives `11`.)
+@@sol
+DO .1 <- #12~#12
+PLEASE READ OUT .1
+DO GIVE UP
+
+@@lesson Abstaining
+`ABSTAIN FROM (5)` turns off the statement with label `(5)`, and `REINSTATE (5)` turns it back on. You can even abstain from a whole kind of statement, like `ABSTAIN FROM READING OUT`.
+@@ex
+DO .1 <- #4
+DO ABSTAIN FROM (5)
+(5) DO READ OUT .1
+DO .1 <- #8
+PLEASE READ OUT .1
+PLEASE GIVE UP
+@@task
+Store 1 in `.1`. Label a `READ OUT .1` as `(9)`, `ABSTAIN FROM (9)` before it, then store 2 and read it out, so only `II` prints.
+@@sol
+DO .1 <- #1
+DO ABSTAIN FROM (9)
+(9) DO READ OUT .1
+DO .1 <- #2
+PLEASE READ OUT .1
+PLEASE GIVE UP
+
+@@lesson Adding
+The system library does maths for you. Put numbers in `.1` and `.2`, then `DO (1000) NEXT`, and `.3` holds `.1` + `.2`.
+@@ex
+DO .1 <- #300
+DO .2 <- #33
+PLEASE DO (1000) NEXT
+DO READ OUT .3
+DO GIVE UP
+@@task
+Add 1234 and 4321 and print the answer.
+@@sol
+DO .1 <- #1234
+DO .2 <- #4321
+PLEASE DO (1000) NEXT
+DO READ OUT .3
+DO GIVE UP
+
+@@lesson More maths
+`(1010)` subtracts (`.3` = `.1` − `.2`), `(1030)` multiplies and `(1040)` divides. `(1020)` adds 1 to `.1` itself.
+@@ex
+DO .1 <- #50
+DO .2 <- #8
+PLEASE DO (1010) NEXT
+DO READ OUT .3
+DO GIVE UP
+@@task
+Multiply 12 by 12 and print it.
+@@sol
+DO .1 <- #12
+DO .2 <- #12
+PLEASE DO (1030) NEXT
+DO READ OUT .3
+DO GIVE UP
+
+@@unit Jumping around
+@@review
+How do you write 25 for WRITE IN?
+* TWO FIVE
+- 25
+- XXV
+
+What does RESUME #1 do?
+* Goes back to just after the last NEXT
+- Restarts the program
+- Prints 1
+
+What does COME FROM (5) do?
+* After the statement labelled (5) runs, jumps to the COME FROM
+- Goes to line 5
+- Comes back from a holiday
+
+@@lesson Reading numbers
+`WRITE IN .1` reads a number from the Input. INTERCAL wants it spelled out as digit words: `ONE TWO` is 12, `FOUR OH FOUR` is 404.
+@@ex
+DO WRITE IN .1
+PLEASE READ OUT .1
+DO GIVE UP
+@@stdin
+ONE TWO
+@@task
+Read a number and print it doubled (put 2 in `.2` and use `(1030)`).
+@@stdin
+TWO ONE
+@@sol
+DO WRITE IN .1
+DO .2 <- #2
+PLEASE DO (1030) NEXT
+DO READ OUT .3
+DO GIVE UP
+
+@@lesson NEXT and RESUME
+`(10) NEXT` jumps to the statement labelled `(10)` and remembers where it was. `RESUME #1` goes back there. That's how INTERCAL does functions.
+@@ex
+DO (10) NEXT
+DO READ OUT #2
+PLEASE GIVE UP
+(10) DO READ OUT #1
+DO RESUME #1
+@@task
+Make `(10)` read out 5 and `RESUME #1`. Call it twice, so it prints `V` twice, then give up.
+@@sol
+DO (10) NEXT
+DO (10) NEXT
+PLEASE GIVE UP
+(10) DO READ OUT #5
+DO RESUME #1
+
+@@lesson COME FROM
+Other languages have GOTO. INTERCAL has the opposite: **COME FROM**. `DO COME FROM (5)` means "after the statement labelled (5) runs, jump here". It works from anywhere, even further down.
+@@ex
+PLEASE READ OUT #1
+(5) DO READ OUT #2
+DO READ OUT #3
+DO COME FROM (5)
+DO READ OUT #4
+PLEASE GIVE UP
+@@task
+Read out 1, 2 and 3, but use COME FROM to jump over the 2 so only `I` and `III` print.
+@@sol
+PLEASE NOTE SKIP THE TWO
+(1) DO READ OUT #1
+DO READ OUT #2
+DO COME FROM (1)
+DO READ OUT #3
+PLEASE GIVE UP
+
+@@lesson Final: a countdown
+This is the classic way to loop in INTERCAL, and it's as mad as it looks. It reads out `.9`, takes 1 away with `(1010)`, then uses `.9~.9` (0 only if `.9` is 0) to work out whether to `RESUME #1` (go round again, thanks to `COME FROM (40)`) or `RESUME #2` (fall into GIVE UP). Count the PLEASEs: exactly polite enough.
+@@ex
+DO .9 <- #5
+DO COME FROM (40)
+DO READ OUT .9
+DO .1 <- .9
+DO .2 <- #1
+PLEASE DO (1010) NEXT
+DO .9 <- .3
+DO (20) NEXT
+PLEASE GIVE UP
+(20) DO (30) NEXT
+(40) DO FORGET #1
+(30) DO .2 <- '.9~.9'~#1
+DO .1 <- #2
+PLEASE DO (1010) NEXT
+DO RESUME .3
+@@task
+Change the countdown so it counts down from 10 instead.
+@@sol
+DO .9 <- #10
+DO COME FROM (40)
+DO READ OUT .9
+DO .1 <- .9
+DO .2 <- #1
+PLEASE DO (1010) NEXT
+DO .9 <- .3
+DO (20) NEXT
+PLEASE GIVE UP
+(20) DO (30) NEXT
+(40) DO FORGET #1
+(30) DO .2 <- '.9~.9'~#1
+DO .1 <- #2
+PLEASE DO (1010) NEXT
+DO RESUME .3

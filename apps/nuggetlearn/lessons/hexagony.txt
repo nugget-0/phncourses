@@ -1,0 +1,243 @@
+@@course
+id: hexagony
+name: Hexagony
+lang: hexagony
+icon: ⬡
+color: #E07A1F
+blurb: Your code gets folded onto a hexagon. Memory is a honeycomb.
+about: **Hexagony** (2015) folds your code onto a **hexagon**. Spaces and new lines are ignored: the characters just fill the hexagon row by row, and empty spots become `.` (do nothing). A hexagon with sides of 2 holds 7 characters, 3 holds 19, and 4 holds 37. The pointer starts at the top-left corner going right, and when it walks off an edge it comes back on another one. Memory is a **honeycomb** of numbers, and the memory pointer sits on one edge. Letters set the current edge to their character code, and digits build up a number. `;` prints the edge as a character, `!` prints it as a number, `,` reads a character, `?` reads a number, `)` adds 1, `(` takes 1, `~` makes it negative. `{` and `}` move to the left and right neighbouring edges, and `+ - * : %` set the edge from its two neighbours. `$` skips the next cell, `_ | / \` are mirrors, `<` and `>` branch, and `@` ends the program. (Our simulator follows Hexagony's main rules, so some programs from the internet may wander differently.)
+
+@@unit The hexagon
+@@review
+How many characters fit in a hexagon with sides of 2?
+* 7
+- 6
+- 12
+
+What does ; do?
+* Prints the current memory edge as a character
+- Ends a line
+- Nothing
+
+Where does the pointer start?
+* The top-left corner, moving right
+- The middle, moving up
+- The bottom row
+
+@@lesson Hello, hexagon
+`H` sets the memory to 72 (the code for H), `;` prints it, `i` sets it to 105, `;` prints that, and `@` ends the program. Those 5 characters get folded onto a hexagon with sides of 2, like this:
+```
+ H ;
+i ; @
+ . .
+```
+@@ex
+H;i;@
+@@task
+Print `OK`.
+@@sol
+O;K;@
+
+@@lesson Around the small hexagon
+On the 7-cell hexagon, a pointer going right visits the cells in reading order: the top 2, the middle 3, the bottom 2, then back to the top. So up to 7 characters just run in order.
+@@ex
+A;B;C;@
+@@task
+Print `Yes`.
+@@sol
+Y;e;s;@
+
+@@lesson Numbers
+Each digit multiplies the memory by 10 and adds itself, so `42` makes 42. `!` prints it as a number.
+@@ex
+42!@
+@@task
+Print `2026`.
+@@sol
+2026!@
+
+@@lesson Changing numbers
+`)` adds 1, `(` takes 1 away and `~` turns a number negative (or back).
+@@ex
+9)!@
+@@task
+Print `-5`.
+@@sol
+5~!@
+
+@@lesson Input
+`?` reads a number from the Input and `,` reads one character.
+@@ex
+?!@
+@@stdin
+123
+@@task
+Read a number and print it plus 1.
+@@stdin
+41
+@@sol
+?)!@
+
+@@unit The honeycomb
+@@review
+Where are numbers stored in Hexagony?
+* On the edges of a honeycomb grid
+- In variables with names
+- On a stack
+
+What does + do?
+* Sets the current edge to its left neighbour plus its right neighbour
+- Adds 1
+- Prints a plus sign
+
+What does $ do?
+* Skips the next cell
+- Prints a dollar sign
+- Ends the program
+
+@@lesson Neighbours
+Memory is a honeycomb, and the memory pointer sits on one edge. `{` moves to the left neighbouring edge. `'` moves back the other way, onto a new edge that has both of the earlier edges as neighbours. Then `+` sets this edge to left neighbour + right neighbour. So this reads two numbers into two edges and adds them.
+@@ex
+?{?'+!@
+@@stdin
+3 4
+@@task
+Read two numbers and print them **multiplied**.
+@@stdin
+6 7
+@@sol
+?{?'*!@
+
+@@lesson Taking away
+`-` sets the edge to left neighbour minus right neighbour. Which one is "left" depends on how you got there, so try it and see!
+@@ex
+?{?'-!@
+@@stdin
+10 3
+@@task
+Read two numbers and print the first one **minus** the second one. (Try the example's order first, and swap the reading around if it comes out wrong.)
+@@stdin
+50 8
+@@sol
+?{?'-!@
+
+@@lesson Letters are numbers
+A letter sets the memory to its code, so you can do maths on it: `a` is 97, and `)` makes it 98, which prints as `b`.
+@@ex
+a;);@
+@@task
+Print `xy` using `x` and `)`.
+@@sol
+x;);@
+
+@@lesson Skipping
+`$` jumps over the next cell. Here it jumps over the first `@`, so the program keeps going and prints `i` before it stops.
+@@ex
+H;$@i;@
+@@task
+Print `OK` with a `$` jumping over an `@` in the middle.
+@@sol
+O;$@K;@
+
+@@lesson Bigger hexagons
+More than 7 characters makes a hexagon with sides of 3 (19 cells), and now the path is twisty! Going right, the pointer visits the **top** row, then the **middle** row, then the **bottom** row, then row 2, then row 4. You have to put your characters along that path:
+@@ex
+  H ; e
+ . . . .
+; l ; l ;
+ . . . .
+  o ; @
+@@task
+Print `Hexagony` on a 19-cell hexagon. Follow the path: top row, middle row, bottom row, then row 2, then row 4.
+@@sol
+  H ; e
+ ; n ; y
+; x ; a ;
+ ; @ . .
+  g ; o
+
+@@unit Branching out
+@@review
+What does < do when the pointer arrives moving right?
+* Turns it down-right if the memory is positive, otherwise up-right
+- Prints a <
+- Always turns left
+
+How does the echo loop know when to stop?
+* , gives -1 at the end of the Input, which isn't positive, so < sends the pointer to @
+- It counts the letters
+- It stops after 10
+
+Why is Hexagony hard?
+* The code is folded onto a hexagon and the path twists around it
+- It has no output
+- You can only use one character
+
+@@lesson Branching
+`<` is a branch: if the pointer arrives moving right, it turns **down-right** when the memory is positive and **up-right** otherwise. This program prints the number only if it's positive. Follow it: `?` reads, `<` branches, and the positive path goes through `!`.
+@@ex
+?<!!_@\
+@@stdin
+5
+@@task
+Now do the opposite: print the number only if it's **negative**. (Hint: `~` flips the sign before the branch, so the negative numbers take the positive path.)
+@@stdin
+-3
+@@sol
+?.~<@!.
+
+@@lesson A loop
+This echoes the whole Input. `,` reads a character (or -1 at the end). If it's positive, `<` sends the pointer round through `;` to print it and back to `,`. At the end, -1 isn't positive, so the pointer goes to `@`.
+```
+ , .
+< @ >
+ / ;
+```
+@@ex
+,.<@>/;
+@@stdin
+Hexagony!
+@@task
+Echo the Input `honeycomb`.
+@@stdin
+honeycomb
+@@sol
+,.<@>/;
+
+@@lesson Your own path
+Put a message along the 19-cell path yourself.
+@@ex
+  H ; e
+ . . . .
+; l ; l ;
+ . . . .
+  o ; @
+@@task
+Print `Hiyes` on a 19-cell hexagon. Follow the path: top row, middle row, bottom row, then row 2, then row 4.
+@@sol
+  H ; i
+ . . . .
+; y ; e ;
+ . . . .
+  s ; @
+
+@@lesson Final: Hello World
+The final boss: a 37-cell hexagon (sides of 4). The path goes through the rows in this order: 1, 3, 4, 7, then 2, 5, 6. This one prints `HelloWorld`.
+@@ex
+   H ; e ;
+  . . . . .
+ ; l ; d ; @
+l ; l ; o ; W
+ . . . . . .
+  . . . . .
+   ; o ; r
+@@task
+Print `Hexagon` on the 37-cell hexagon.
+@@sol
+   H ; e ;
+  . . . . .
+ . . . . . .
+x ; a ; g ; o
+ . . . . . .
+  . . . . .
+   ; n ; @
