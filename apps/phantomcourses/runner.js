@@ -339,6 +339,9 @@
     case 'chef': await load('plays.js'); return G.Chef.run(code, stdin);
     case 'ocaml': await load('ml.js'); return G.ML.ocaml(code, stdin);
     case 'fsharp': await load('ml.js'); return G.ML.fsharp(code, stdin);
+    case 'wasm': await load('wat.js'); return G.WAT.run(code, stdin);
+    case 'arnoldc': await load('memes.js'); return G.ArnoldC.run(code, stdin);
+    case 'rockstar': await load('memes.js'); return G.Rockstar.run(code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);
     case 'prolog': await load('prolog.js'); return G.Prolog.run(code, stdin);

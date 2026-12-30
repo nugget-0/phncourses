@@ -85,6 +85,9 @@ starlark
 micropython
 ocaml
 fsharp
+wasm
+arnoldc
+rockstar
 whitespace
 esp32
 puzzles

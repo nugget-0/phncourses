@@ -1,0 +1,443 @@
+@@course
+id: arnoldc
+name: ArnoldC
+lang: arnoldc
+icon: 💪
+color: #5D4037
+blurb: Every instruction is a famous action-movie line. IN CAPITAL LETTERS.
+about: **ArnoldC** (2013) is a joke language where every instruction is a famous line from Arnold Schwarzenegger action movies, written in CAPITALS. The program starts with `IT'S SHOWTIME` and ends with `YOU HAVE BEEN TERMINATED`. `TALK TO THE HAND` prints. `HEY CHRISTMAS TREE x` makes a variable and `YOU SET US UP 5` gives it a value. Maths happens in a "chopper": `GET TO THE CHOPPER x`, then `HERE IS MY INVITATION` with the starting value, then steps like `GET UP 3` (add), `GET DOWN` (subtract), `YOU'RE FIRED` (multiply) and `HE HAD TO SPLIT` (divide), and finally `ENOUGH TALK`. True is `@NO PROBLEMO` (1) and false is `@I LIED` (0).
+
+@@unit It's showtime
+@@review
+How does every ArnoldC program start?
+* IT'S SHOWTIME
+- HELLO WORLD
+- I'LL BE BACK
+
+What does TALK TO THE HAND do?
+* Prints something
+- Ends the program
+- Makes a variable
+
+What is @NO PROBLEMO?
+* 1 (true)
+- 0 (false)
+- An error
+
+@@lesson Hello, ArnoldC
+Everything goes between `IT'S SHOWTIME` and `YOU HAVE BEEN TERMINATED`. `TALK TO THE HAND` prints text in quotes.
+@@ex
+IT'S SHOWTIME
+TALK TO THE HAND "hello world"
+YOU HAVE BEEN TERMINATED
+@@task
+Print `I am a coding machine`.
+@@sol
+IT'S SHOWTIME
+TALK TO THE HAND "I am a coding machine"
+YOU HAVE BEEN TERMINATED
+
+@@lesson Variables
+`HEY CHRISTMAS TREE` makes a variable, and the next line, `YOU SET US UP`, gives it a starting value. Print it with `TALK TO THE HAND` and its name.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE muscles
+YOU SET US UP 100
+TALK TO THE HAND muscles
+YOU HAVE BEEN TERMINATED
+@@task
+Make a variable `reps` set to 50 and print it.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE reps
+YOU SET US UP 50
+TALK TO THE HAND reps
+YOU HAVE BEEN TERMINATED
+
+@@lesson The chopper
+Maths happens in the chopper. `GET TO THE CHOPPER x` says which variable gets the answer, `HERE IS MY INVITATION` gives the first value, `GET UP` adds, and `ENOUGH TALK` finishes.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE total
+YOU SET US UP 0
+GET TO THE CHOPPER total
+HERE IS MY INVITATION 20
+GET UP 22
+ENOUGH TALK
+TALK TO THE HAND total
+YOU HAVE BEEN TERMINATED
+@@task
+Work out 100 + 50 + 7 in a chopper and print it.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE total
+YOU SET US UP 0
+GET TO THE CHOPPER total
+HERE IS MY INVITATION 100
+GET UP 50
+GET UP 7
+ENOUGH TALK
+TALK TO THE HAND total
+YOU HAVE BEEN TERMINATED
+
+@@lesson More maths
+`GET DOWN` subtracts, `YOU'RE FIRED` multiplies, `HE HAD TO SPLIT` divides and `I LET HIM GO` gives the remainder. They happen in order, top to bottom.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE x
+YOU SET US UP 0
+GET TO THE CHOPPER x
+HERE IS MY INVITATION 10
+GET DOWN 4
+YOU'RE FIRED 7
+ENOUGH TALK
+TALK TO THE HAND x
+YOU HAVE BEEN TERMINATED
+@@task
+Work out (8 × 6) ÷ 2 and print it.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE x
+YOU SET US UP 0
+GET TO THE CHOPPER x
+HERE IS MY INVITATION 8
+YOU'RE FIRED 6
+HE HAD TO SPLIT 2
+ENOUGH TALK
+TALK TO THE HAND x
+YOU HAVE BEEN TERMINATED
+
+@@lesson Using variables
+Chopper values can be variables too, even the same variable you're changing.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE power
+YOU SET US UP 10
+GET TO THE CHOPPER power
+HERE IS MY INVITATION power
+YOU'RE FIRED power
+ENOUGH TALK
+TALK TO THE HAND power
+YOU HAVE BEEN TERMINATED
+@@task
+Make `a` = 12 and `b` = 30, then put a + b into a new variable `sum` and print it.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE a
+YOU SET US UP 12
+HEY CHRISTMAS TREE b
+YOU SET US UP 30
+HEY CHRISTMAS TREE sum
+YOU SET US UP 0
+GET TO THE CHOPPER sum
+HERE IS MY INVITATION a
+GET UP b
+ENOUGH TALK
+TALK TO THE HAND sum
+YOU HAVE BEEN TERMINATED
+
+@@unit Decisions
+@@review
+How does an if end in ArnoldC?
+* YOU HAVE NO RESPECT FOR LOGIC
+- END IF
+- HASTA LA VISTA, BABY
+
+What does LET OFF SOME STEAM BENNET do in a chopper?
+* Checks if the value is bigger (greater than)
+- Adds steam
+- Ends the loop
+
+What does YOU ARE NOT YOU YOU ARE ME check?
+* Whether two values are equal
+- Whether a value is negative
+- Nothing
+
+@@lesson If
+`BECAUSE I'M GOING TO SAY PLEASE x` runs the lines below it if x isn't 0. `YOU HAVE NO RESPECT FOR LOGIC` ends the if.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE ready
+YOU SET US UP @NO PROBLEMO
+BECAUSE I'M GOING TO SAY PLEASE ready
+TALK TO THE HAND "lets go"
+YOU HAVE NO RESPECT FOR LOGIC
+YOU HAVE BEEN TERMINATED
+@@task
+Make a variable `calm` set to @NO PROBLEMO, and print `relax` if it's true.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE calm
+YOU SET US UP @NO PROBLEMO
+BECAUSE I'M GOING TO SAY PLEASE calm
+TALK TO THE HAND "relax"
+YOU HAVE NO RESPECT FOR LOGIC
+YOU HAVE BEEN TERMINATED
+
+@@lesson Comparing
+In a chopper, `LET OFF SOME STEAM BENNET y` turns the value into 1 if it's bigger than y, otherwise 0. Then use it in an if.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE speed
+YOU SET US UP 120
+HEY CHRISTMAS TREE fast
+YOU SET US UP 0
+GET TO THE CHOPPER fast
+HERE IS MY INVITATION speed
+LET OFF SOME STEAM BENNET 100
+ENOUGH TALK
+BECAUSE I'M GOING TO SAY PLEASE fast
+TALK TO THE HAND "too fast"
+YOU HAVE NO RESPECT FOR LOGIC
+YOU HAVE BEEN TERMINATED
+@@task
+Make `score` = 80. Print `you win` if the score is bigger than 50.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE score
+YOU SET US UP 80
+HEY CHRISTMAS TREE won
+YOU SET US UP 0
+GET TO THE CHOPPER won
+HERE IS MY INVITATION score
+LET OFF SOME STEAM BENNET 50
+ENOUGH TALK
+BECAUSE I'M GOING TO SAY PLEASE won
+TALK TO THE HAND "you win"
+YOU HAVE NO RESPECT FOR LOGIC
+YOU HAVE BEEN TERMINATED
+
+@@lesson Equal
+`YOU ARE NOT YOU YOU ARE ME y` turns the value into 1 if it equals y.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE code
+YOU SET US UP 1234
+HEY CHRISTMAS TREE right
+YOU SET US UP 0
+GET TO THE CHOPPER right
+HERE IS MY INVITATION code
+YOU ARE NOT YOU YOU ARE ME 1234
+ENOUGH TALK
+BECAUSE I'M GOING TO SAY PLEASE right
+TALK TO THE HAND "access granted"
+YOU HAVE NO RESPECT FOR LOGIC
+YOU HAVE BEEN TERMINATED
+@@task
+Make `lives` = 0. Print `game over` if lives equals 0.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE lives
+YOU SET US UP 0
+HEY CHRISTMAS TREE dead
+YOU SET US UP 0
+GET TO THE CHOPPER dead
+HERE IS MY INVITATION lives
+YOU ARE NOT YOU YOU ARE ME 0
+ENOUGH TALK
+BECAUSE I'M GOING TO SAY PLEASE dead
+TALK TO THE HAND "game over"
+YOU HAVE NO RESPECT FOR LOGIC
+YOU HAVE BEEN TERMINATED
+
+@@lesson Remainders
+`I LET HIM GO 2` gives the remainder after dividing by 2: 0 for even numbers and 1 for odd ones.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE odd
+YOU SET US UP 0
+GET TO THE CHOPPER odd
+HERE IS MY INVITATION 7
+I LET HIM GO 2
+ENOUGH TALK
+TALK TO THE HAND odd
+YOU HAVE BEEN TERMINATED
+@@task
+Print the remainder of 100 divided by 7.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE r
+YOU SET US UP 0
+GET TO THE CHOPPER r
+HERE IS MY INVITATION 100
+I LET HIM GO 7
+ENOUGH TALK
+TALK TO THE HAND r
+YOU HAVE BEEN TERMINATED
+
+@@lesson Both at once
+`KNOCK KNOCK y` is AND (1 only if both are non-zero), and `CONSIDER THAT A DIVORCE y` is OR.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE both
+YOU SET US UP 0
+GET TO THE CHOPPER both
+HERE IS MY INVITATION @NO PROBLEMO
+KNOCK KNOCK @I LIED
+ENOUGH TALK
+TALK TO THE HAND both
+YOU HAVE BEEN TERMINATED
+@@task
+Print `@I LIED` OR `@NO PROBLEMO` (it should print 1).
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE either
+YOU SET US UP 0
+GET TO THE CHOPPER either
+HERE IS MY INVITATION @I LIED
+CONSIDER THAT A DIVORCE @NO PROBLEMO
+ENOUGH TALK
+TALK TO THE HAND either
+YOU HAVE BEEN TERMINATED
+
+@@unit I'll be back
+@@review
+How do you loop in ArnoldC?
+* STICK AROUND x ... CHILL, while x isn't 0
+- I'LL BE BACK
+- DO IT AGAIN
+
+How does a method end?
+* HASTA LA VISTA, BABY
+- CHILL
+- ENOUGH TALK
+
+How do you call a method called greet?
+* DO IT NOW greet
+- CALL greet
+- greet()
+
+@@lesson Loops
+`STICK AROUND x` repeats everything up to `CHILL` while x isn't 0. Don't forget to change x, or it sticks around forever!
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE count
+YOU SET US UP 3
+STICK AROUND count
+TALK TO THE HAND count
+GET TO THE CHOPPER count
+HERE IS MY INVITATION count
+GET DOWN 1
+ENOUGH TALK
+CHILL
+TALK TO THE HAND "liftoff"
+YOU HAVE BEEN TERMINATED
+@@task
+Count down from 5 to 1 and then print `boom`.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE count
+YOU SET US UP 5
+STICK AROUND count
+TALK TO THE HAND count
+GET TO THE CHOPPER count
+HERE IS MY INVITATION count
+GET DOWN 1
+ENOUGH TALK
+CHILL
+TALK TO THE HAND "boom"
+YOU HAVE BEEN TERMINATED
+
+@@lesson Methods
+A method goes **before** `IT'S SHOWTIME`: it starts with `LISTEN TO ME VERY CAREFULLY name` and ends with `HASTA LA VISTA, BABY`. `DO IT NOW name` runs it.
+@@ex
+LISTEN TO ME VERY CAREFULLY warcry
+TALK TO THE HAND "come on"
+HASTA LA VISTA, BABY
+IT'S SHOWTIME
+DO IT NOW warcry
+DO IT NOW warcry
+YOU HAVE BEEN TERMINATED
+@@task
+Make a method `cheer` that prints `yeah`, and call it three times.
+@@sol
+LISTEN TO ME VERY CAREFULLY cheer
+TALK TO THE HAND "yeah"
+HASTA LA VISTA, BABY
+IT'S SHOWTIME
+DO IT NOW cheer
+DO IT NOW cheer
+DO IT NOW cheer
+YOU HAVE BEEN TERMINATED
+
+@@lesson Methods with values
+`I NEED YOUR CLOTHES YOUR BOOTS AND YOUR MOTORCYCLE x` gives a method a parameter. Pass it with `DO IT NOW name value`.
+@@ex
+LISTEN TO ME VERY CAREFULLY double
+I NEED YOUR CLOTHES YOUR BOOTS AND YOUR MOTORCYCLE n
+GET TO THE CHOPPER n
+HERE IS MY INVITATION n
+YOU'RE FIRED 2
+ENOUGH TALK
+TALK TO THE HAND n
+HASTA LA VISTA, BABY
+IT'S SHOWTIME
+DO IT NOW double 21
+YOU HAVE BEEN TERMINATED
+@@task
+Make a method `square` that prints n × n, and call it with 9.
+@@sol
+LISTEN TO ME VERY CAREFULLY square
+I NEED YOUR CLOTHES YOUR BOOTS AND YOUR MOTORCYCLE n
+GET TO THE CHOPPER n
+HERE IS MY INVITATION n
+YOU'RE FIRED n
+ENOUGH TALK
+TALK TO THE HAND n
+HASTA LA VISTA, BABY
+IT'S SHOWTIME
+DO IT NOW square 9
+YOU HAVE BEEN TERMINATED
+
+@@lesson Final: times table
+Put it all together: a loop that prints the 3 times table up to 15.
+@@ex
+IT'S SHOWTIME
+HEY CHRISTMAS TREE i
+YOU SET US UP 1
+HEY CHRISTMAS TREE going
+YOU SET US UP 1
+HEY CHRISTMAS TREE result
+YOU SET US UP 0
+STICK AROUND going
+GET TO THE CHOPPER result
+HERE IS MY INVITATION i
+YOU'RE FIRED 3
+ENOUGH TALK
+TALK TO THE HAND result
+GET TO THE CHOPPER i
+HERE IS MY INVITATION i
+GET UP 1
+ENOUGH TALK
+GET TO THE CHOPPER going
+HERE IS MY INVITATION 6
+LET OFF SOME STEAM BENNET i
+ENOUGH TALK
+CHILL
+YOU HAVE BEEN TERMINATED
+@@task
+Print the 7 times table from 7 to 70.
+@@sol
+IT'S SHOWTIME
+HEY CHRISTMAS TREE i
+YOU SET US UP 1
+HEY CHRISTMAS TREE going
+YOU SET US UP 1
+HEY CHRISTMAS TREE result
+YOU SET US UP 0
+STICK AROUND going
+GET TO THE CHOPPER result
+HERE IS MY INVITATION i
+YOU'RE FIRED 7
+ENOUGH TALK
+TALK TO THE HAND result
+GET TO THE CHOPPER i
+HERE IS MY INVITATION i
+GET UP 1
+ENOUGH TALK
+GET TO THE CHOPPER going
+HERE IS MY INVITATION 11
+LET OFF SOME STEAM BENNET i
+ENOUGH TALK
+CHILL
+YOU HAVE BEEN TERMINATED

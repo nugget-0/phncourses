@@ -1,0 +1,262 @@
+@@course
+id: rockstar
+name: Rockstar
+lang: rockstar
+icon: 🎸
+color: #C2185B
+blurb: Code that reads like a rock song. Numbers hide in the lengths of words.
+about: **Rockstar** (2018) makes programs look like **rock song lyrics**. Variables can be single words (`love`), "common" names with a/the/my/your (`my heart`), or Proper Names (`Doctor Feelgood`). `Say`, `Shout`, `Whisper` or `Scream` prints. `Put 5 into my heart` and `Let my heart be 5` set variables. The coolest part is **poetic numbers**: `My dream is a burning fire` sets my dream to the **lengths of the words** after "is": a (1), burning (7), fire (4) = 174. `My song says hello` stores the text "hello". Maths uses words: plus/with, minus/without, times, over. `Build it up` adds 1 and `Knock it down` takes 1. Blocks (if, while, functions) end with an **empty line**, and `it`/`he`/`she` mean the last variable you used.
+
+@@unit Write a song
+@@review
+What does Shout do?
+* Prints, just like Say
+- Makes it louder
+- Ends the song
+
+What number is "My dream is a burning fire"?
+* 174 (the word lengths 1, 7 and 4)
+- 3
+- 0
+
+What does "My song says hello" do?
+* Stores the text "hello" in my song
+- Prints hello
+- Plays music
+
+@@lesson Hello, Rockstar
+`Say` (or `Shout`, `Whisper`, `Scream`) prints. Text goes in quotes.
+@@ex
+Say "Hello, world"
+Shout "Rock and roll"
+@@task
+Shout `We will code you`.
+@@sol
+Shout "We will code you"
+
+@@lesson Variables
+`Put ... into ...` and `Let ... be ...` set a variable. A name with a/the/my/your in front is one variable: `my guitar`.
+@@ex
+Put 12 into my guitar
+Let your drum be 30
+Say my guitar plus your drum
+@@task
+Put 6 into the strings, let my band be 4, and say the strings times my band.
+@@sol
+Put 6 into the strings
+Let my band be 4
+Say the strings times my band
+
+@@lesson Poetic numbers
+After "is", each word's **length** is a digit. "a lovely day" → a (1), lovely (6), day (3) → 163. A 10-letter word counts as 0.
+@@ex
+My heart is a lovely day
+Say my heart
+@@task
+Make a variable that equals **42** with a poetic number (a 4-letter word, then a 2-letter word), and say it.
+@@sol
+My hope is rock on
+Say my hope
+
+@@lesson Poetic text
+`says` stores the rest of the line as text, word for word.
+@@ex
+The night says the stars are bright tonight
+Say the night
+@@task
+Make `my chorus` say `code is life` and shout it.
+@@sol
+My chorus says code is life
+Shout my chorus
+
+@@lesson Song maths
+Maths words: plus/with, minus/without, times/of, over. "nothing" is 0.
+@@ex
+Put 100 into the crowd
+Put 25 into the pit
+Say the crowd without the pit
+Say the crowd over the pit
+@@task
+Put 7 into the beat and say the beat times the beat.
+@@sol
+Put 7 into the beat
+Say the beat times the beat
+
+@@unit Verses and choruses
+@@review
+How does an If block end in Rockstar?
+* With an empty line
+- With END
+- With a full stop
+
+What does "Build my love up" do?
+* Adds 1 to my love
+- Builds a house
+- Prints love
+
+What does "it" mean?
+* The last variable you used
+- The program
+- Nothing
+
+@@lesson If
+`If ...` runs the lines below it if it's true, until an **empty line**. `Else` gives another choice. Comparisons: is, is greater/higher than, is less/lower than.
+@@ex
+Let the volume be 11
+If the volume is greater than 10
+Shout "Too loud"
+Else
+Whisper "Just right"
+@@task
+Let the crowd be 50. If it's greater than 20, say `Encore`, otherwise say `Go home`.
+@@sol
+Let the crowd be 50
+If the crowd is greater than 20
+Say "Encore"
+Else
+Say "Go home"
+
+@@lesson Building up
+`Build my love up` adds 1 and `Knock my love down` takes 1. `it` means the last variable you used.
+@@ex
+Let my love be 10
+Build my love up
+Build it up
+Say it
+Knock it down
+Say it
+@@task
+Let the score be 0, build it up three times, and say it.
+@@sol
+Let the score be 0
+Build the score up
+Build it up
+Build it up
+Say it
+
+@@lesson While
+`While ...` repeats the lines below it while it's true, until an empty line.
+@@ex
+Put 3 into the countdown
+While the countdown is greater than nothing
+Say the countdown
+Knock the countdown down
+
+Shout "Liftoff"
+@@task
+Count down from 5 to 1, then whisper `boom`.
+@@sol
+Put 5 into the countdown
+While the countdown is greater than nothing
+Say the countdown
+Knock the countdown down
+
+Whisper "boom"
+
+@@lesson Until
+`Until` is the opposite of While: it repeats until something becomes true.
+@@ex
+Let my step be 1
+Until my step is greater than 3
+Say my step
+Build my step up
+@@task
+Count up from 2 to 10 in twos with Until (use `Let my step be my step plus 2`).
+@@sol
+Let my step be 2
+Until my step is greater than 10
+Say my step
+Let my step be my step plus 2
+
+@@lesson Listening
+`Listen to ...` reads a line from the Input.
+@@ex
+Listen to your name
+Say "Hello " plus your name
+@@stdin
+Ava
+@@task
+Listen to a number and say it times 2.
+@@stdin
+21
+@@sol
+Listen to the number
+Say the number times 2
+
+@@unit Rock functions
+@@review
+How do you make a function called Midnight?
+* Midnight takes your heart, then the lines, then an empty line
+- function Midnight()
+- Midnight is a function
+
+How do you give back a value?
+* Give back ... (or Return ...)
+- Say ...
+- Stop
+
+How do you call a function?
+* Midnight taking 5
+- Call Midnight 5
+- Midnight(5)
+
+@@lesson Functions
+`Name takes x` makes a function, until an empty line. `Give back` returns a value. Call it with `Name taking ...`.
+@@ex
+Midnight takes your heart
+Give back your heart times 2
+
+Say Midnight taking 21
+@@task
+Make `Thunder` that takes the storm and gives back the storm plus 100, and say Thunder taking 5.
+@@sol
+Thunder takes the storm
+Give back the storm plus 100
+
+Say Thunder taking 5
+
+@@lesson Two arguments
+Use "and" between arguments when you make the function, and commas when you call it.
+@@ex
+Mix takes the bass and the drums
+Give back the bass plus the drums
+
+Say Mix taking 30, 12
+@@task
+Make `Solo` that takes the speed and the time and gives back the speed times the time, and say Solo taking 6, 7.
+@@sol
+Solo takes the speed and the time
+Give back the speed times the time
+
+Say Solo taking 6, 7
+
+@@lesson Comments
+Anything in (brackets) is a comment, so you can explain your song.
+@@ex
+(this is the intro)
+My guitar is a loud electric dream (1 4 8 5 = 1485)
+Say my guitar
+@@task
+Make my drum a poetic 333 (three 3-letter words) and add a comment explaining it, then say it.
+@@sol
+My drum is the big bad (3 3 3 = 333)
+Say my drum
+
+@@lesson Final: the encore
+The grand finale: a loop, a counter and a big shout at the end, all in one song.
+@@ex
+Let the crowd be 1
+While the crowd is less than 4
+Say the crowd
+Build the crowd up
+
+Shout "Thank you, good night!"
+@@task
+Print the numbers 1 to 5, then shout `Encore!` at the end.
+@@sol
+Let my number be 1
+While my number is less than 6
+Say my number
+Build my number up
+
+Shout "Encore!"

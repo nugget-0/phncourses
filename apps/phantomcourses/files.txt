@@ -7,6 +7,8 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+memes.js
+wat.js
 ml.js
 langs5.js
 piet.js
@@ -144,3 +146,6 @@ lessons/starlark.txt
 lessons/micropython.txt
 lessons/ocaml.txt
 lessons/fsharp.txt
+lessons/wasm.txt
+lessons/arnoldc.txt
+lessons/rockstar.txt

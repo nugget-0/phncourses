@@ -1,0 +1,388 @@
+@@course
+id: wasm
+name: WebAssembly
+lang: wasm
+icon: 🧩
+color: #654FF0
+blurb: The low-level code browsers run right next to JavaScript. Very fast, very bare.
+about: **WebAssembly** (Wasm, 2017) is a low-level language that runs in every browser, almost as fast as real machine code. Games, video editors and Figma use it. People usually compile other languages (C, Rust, Zig) **to** Wasm, but you can write it by hand in its text format, **WAT**. Everything lives in a `(module ...)`. Code is a **stack machine**: `i32.const 5` pushes 5, and `i32.add` pops two numbers and pushes the sum. You can also write it nested: `(i32.add (i32.const 2) (i32.const 3))`. `i32` is a 32-bit whole number and `f64` is a decimal. Wasm can't print by itself, so here you **import** helpers: `"console" "log"` prints a number. The function exported as `"main"` runs first. `;;` starts a comment.
+
+@@unit The stack machine
+@@review
+What does i32.const 5 do?
+* Pushes 5 onto the stack
+- Makes a variable called 5
+- Prints 5
+
+Why do we import console.log?
+* Wasm can't print by itself; the host (here, the app) gives it a printing function
+- To make it faster
+- It's a comment
+
+What is (i32.add (i32.const 2) (i32.const 3)) the same as?
+* i32.const 2  i32.const 3  i32.add
+- i32.add 2 3
+- 2 + 3 = i32
+
+@@lesson Hello, Wasm
+A module imports `log` from the host, then exports a function called `main`. `(call $log (i32.const 42))` pushes 42 and calls log with it.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (call $log (i32.const 42)))
+)
+@@task
+Print `2027`.
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (call $log (i32.const 2027)))
+)
+
+@@lesson The stack
+Instructions can also be written flat, one after another. `i32.const` pushes a number, `i32.add` pops two and pushes their sum, and `call $log` pops one and prints it.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    i32.const 2
+    i32.const 3
+    i32.add
+    call $log)
+)
+@@task
+Work out (6 + 4) × 5 in the flat style (`i32.mul` multiplies) and log it.
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    i32.const 6
+    i32.const 4
+    i32.add
+    i32.const 5
+    i32.mul
+    call $log)
+)
+
+@@lesson Nested style
+The nested (folded) style does the same thing: the inner brackets run first and push their results.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (call $log (i32.mul (i32.add (i32.const 6) (i32.const 4)) (i32.const 5))))
+)
+@@task
+Log 100 − 58 in the nested style (`i32.sub`).
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (call $log (i32.sub (i32.const 100) (i32.const 58))))
+)
+
+@@lesson Functions
+A function says its parameters and result types. `local.get` pushes a parameter. Whatever is left on the stack at the end is the result.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func $double (param $x i32) (result i32)
+    (i32.mul (local.get $x) (i32.const 2)))
+
+  (func (export "main")
+    (call $log (call $double (i32.const 21))))
+)
+@@task
+Make `$add` with two i32 parameters that gives back their sum, and log `$add` of 20 and 22.
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func $add (param $a i32) (param $b i32) (result i32)
+    (i32.add (local.get $a) (local.get $b)))
+
+  (func (export "main")
+    (call $log (call $add (i32.const 20) (i32.const 22))))
+)
+
+@@lesson Local variables
+`(local $name i32)` makes a variable inside a function. `local.set` stores the top of the stack in it.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (local $score i32)
+    (local.set $score (i32.const 10))
+    (local.set $score (i32.add (local.get $score) (i32.const 5)))
+    (call $log (local.get $score)))
+)
+@@task
+Make a local `$lives` that starts at 3, take 1 away, and log it.
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (local $lives i32)
+    (local.set $lives (i32.const 3))
+    (local.set $lives (i32.sub (local.get $lives) (i32.const 1)))
+    (call $log (local.get $lives)))
+)
+
+@@unit Control flow
+@@review
+What does br_if $done do?
+* Jumps out of the block called $done if the top of the stack isn't 0
+- Breaks the program
+- Logs a number
+
+How does a Wasm loop repeat?
+* br to the loop's label jumps back to its start
+- It repeats automatically
+- With a while keyword
+
+What happens when an i32 goes past 2147483647?
+* It wraps round to a big negative number
+- It becomes a float
+- The program crashes
+
+@@lesson If and else
+`(if (condition) (then ...) (else ...))`. Comparisons like `i32.gt_s` (greater than) push 1 for true and 0 for false.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (local $temp i32)
+    (local.set $temp (i32.const 31))
+    (if (i32.gt_s (local.get $temp) (i32.const 30))
+      (then (call $log (i32.const 1)))
+      (else (call $log (i32.const 0)))))
+)
+@@task
+Make a local `$n` of 7. Log 1 if it's even (`i32.rem_s` by 2 equals 0, use `i32.eqz`), otherwise log 0.
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (local $n i32)
+    (local.set $n (i32.const 7))
+    (if (i32.eqz (i32.rem_s (local.get $n) (i32.const 2)))
+      (then (call $log (i32.const 1)))
+      (else (call $log (i32.const 0)))))
+)
+
+@@lesson Loops
+Wasm loops are a `block` with a `loop` inside. `br_if $done` jumps out of the block, and `br $top` jumps back to the start of the loop.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (local $i i32)
+    (local.set $i (i32.const 3))
+    (block $done
+      (loop $top
+        (call $log (local.get $i))
+        (local.set $i (i32.sub (local.get $i) (i32.const 1)))
+        (br_if $done (i32.eqz (local.get $i)))
+        (br $top))))
+)
+@@task
+Count **up** from 1 to 5, logging each number.
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (local $i i32)
+    (local.set $i (i32.const 1))
+    (block $done
+      (loop $top
+        (call $log (local.get $i))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br_if $done (i32.gt_s (local.get $i) (i32.const 5)))
+        (br $top))))
+)
+
+@@lesson Globals
+A `global` lives outside every function. `(mut i32)` means it can change.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (global $count (mut i32) (i32.const 0))
+
+  (func $inc
+    (global.set $count (i32.add (global.get $count) (i32.const 1))))
+
+  (func (export "main")
+    (call $inc)
+    (call $inc)
+    (call $log (global.get $count)))
+)
+@@task
+Make a global `$total` and a function `$add_ten` that adds 10 to it. Call it 3 times and log the total.
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (global $total (mut i32) (i32.const 0))
+
+  (func $add_ten
+    (global.set $total (i32.add (global.get $total) (i32.const 10))))
+
+  (func (export "main")
+    (call $add_ten)
+    (call $add_ten)
+    (call $add_ten)
+    (call $log (global.get $total)))
+)
+
+@@lesson Overflow
+An i32 can only go up to 2147483647. One more and it **wraps round** to −2147483648, just like a car's distance counter going back to 0.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (call $log (i32.add (i32.const 2147483647) (i32.const 1))))
+)
+@@task
+Log −2147483648 minus 1 (it wraps the other way).
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func (export "main")
+    (call $log (i32.sub (i32.const -2147483648) (i32.const 1))))
+)
+
+@@lesson Reading input
+The host can give Wasm input too: import `"console" "read"` with an i32 result.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (import "console" "read" (func $read (result i32)))
+  (func (export "main")
+    (call $log (i32.mul (call $read) (i32.const 2)))))
+@@stdin
+21
+@@task
+Read two numbers and log their sum.
+@@stdin
+40 2
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (import "console" "read" (func $read (result i32)))
+  (func (export "main")
+    (call $log (i32.add (call $read) (call $read)))))
+
+@@unit Memory
+@@review
+What is Wasm memory?
+* One big row of bytes the program can read and write
+- A list of variables
+- The stack
+
+How does Wasm print text?
+* The text sits in memory and the host prints bytes from it
+- With a string type
+- It can't
+
+What does (data (i32.const 0) "Hi") do?
+* Puts the bytes of "Hi" into memory at address 0
+- Prints Hi
+- Makes a variable called data
+
+@@lesson Text in memory
+Wasm has no strings! Text goes into **memory** as bytes with `data`, and the `"console" "write"` import prints a number of bytes starting at an address.
+@@ex
+(module
+  (import "console" "write" (func $write (param i32 i32)))
+  (memory 1)
+  (data (i32.const 0) "Hello, Wasm!\n")
+  (func (export "main")
+    (call $write (i32.const 0) (i32.const 13))))
+@@task
+Print `I compile things!` and a new line (that's 18 bytes with the `\n`).
+@@sol
+(module
+  (import "console" "write" (func $write (param i32 i32)))
+  (memory 1)
+  (data (i32.const 0) "I compile things!\n")
+  (func (export "main")
+    (call $write (i32.const 0) (i32.const 18))))
+
+@@lesson Bytes
+`i32.store8` puts one byte into memory, and `i32.load8_u` reads one. Here we build the word `Hi` byte by byte (72 and 105).
+@@ex
+(module
+  (import "console" "write" (func $write (param i32 i32)))
+  (memory 1)
+  (func (export "main")
+    (i32.store8 (i32.const 0) (i32.const 72))
+    (i32.store8 (i32.const 1) (i32.const 105))
+    (call $write (i32.const 0) (i32.const 2))))
+@@task
+Build `OK` (79 and 75) in memory and write it.
+@@sol
+(module
+  (import "console" "write" (func $write (param i32 i32)))
+  (memory 1)
+  (func (export "main")
+    (i32.store8 (i32.const 0) (i32.const 79))
+    (i32.store8 (i32.const 1) (i32.const 75))
+    (call $write (i32.const 0) (i32.const 2))))
+
+@@lesson Recursion
+Functions can call themselves. An `if` that gives back a value says `(result i32)`.
+@@ex
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func $fact (param $n i32) (result i32)
+    (if (result i32) (i32.le_s (local.get $n) (i32.const 1))
+      (then (i32.const 1))
+      (else (i32.mul (local.get $n) (call $fact (i32.sub (local.get $n) (i32.const 1)))))))
+
+  (func (export "main")
+    (call $log (call $fact (i32.const 10))))
+)
+@@task
+Make a recursive `$sum` that adds 1 + 2 + ... + n, and log `$sum` of 100.
+@@sol
+(module
+  (import "console" "log" (func $log (param i32)))
+  (func $sum (param $n i32) (result i32)
+    (if (result i32) (i32.eqz (local.get $n))
+      (then (i32.const 0))
+      (else (i32.add (local.get $n) (call $sum (i32.sub (local.get $n) (i32.const 1)))))))
+
+  (func (export "main")
+    (call $log (call $sum (i32.const 100))))
+)
+
+@@lesson Final: stars
+Last one: a loop that writes a `*` (42) into memory over and over, then prints the whole row at once.
+@@ex
+(module
+  (import "console" "write" (func $write (param i32 i32)))
+  (memory 1)
+  (func (export "main")
+    (local $i i32)
+    (block $done
+      (loop $top
+        (br_if $done (i32.ge_s (local.get $i) (i32.const 5)))
+        (i32.store8 (local.get $i) (i32.const 42))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $top)))
+    (call $write (i32.const 0) (local.get $i))))
+@@task
+Write 10 `#` (35) instead.
+@@sol
+(module
+  (import "console" "write" (func $write (param i32 i32)))
+  (memory 1)
+  (func (export "main")
+    (local $i i32)
+    (block $done
+      (loop $top
+        (br_if $done (i32.ge_s (local.get $i) (i32.const 10)))
+        (i32.store8 (local.get $i) (i32.const 35))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $top)))
+    (call $write (i32.const 0) (local.get $i))))
