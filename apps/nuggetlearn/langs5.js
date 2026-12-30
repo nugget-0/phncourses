@@ -92,9 +92,12 @@
     'del sys, types'
   ].join('\n') + '\n';
 
+  // A Python With Cheese: real Python, but every print gets a 🧀 on the end.
+  var CHEESE_PRELUDE = 'import builtins as _cheese_b\n_cheese_print = _cheese_b.print\ndef print(*args, sep=" ", end="\\n", **kw):\n    text = sep.join(str(a) for a in args)\n    _cheese_print((text + " " if text else "") + "🧀", end=end, **kw)\n_cheese_b.print = print\n';
   G.PyFam = {
     mojo: mojoToPython, mojoFix: mojoFix,
     starlarkCheck: starlarkCheck, starlarkPrelude: STARLARK_PRELUDE,
-    microPrelude: MICRO_PRELUDE
+    microPrelude: MICRO_PRELUDE,
+    cheesePrelude: CHEESE_PRELUDE
   };
 })();

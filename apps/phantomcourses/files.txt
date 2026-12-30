@@ -149,3 +149,4 @@ lessons/fsharp.txt
 lessons/wasm.txt
 lessons/arnoldc.txt
 lessons/rockstar.txt
+lessons/cheesepy.txt

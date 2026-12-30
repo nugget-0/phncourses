@@ -380,6 +380,12 @@
       if (resS.err) resS.err = resS.err.replace(/SystemExit: /, '');
       return resS;
     }
+    case 'cheesepy': {
+      await load('langs5.js');
+      var resC = await runPython(G.PyFam.cheesePrelude + code, stdin);
+      resC.err = fixLine(resC.err, G.PyFam.cheesePrelude.split('\n').length - 1);
+      return resC;
+    }
     case 'micropython': {
       await load('langs5.js');
       var pyRes = await runPython(G.PyFam.microPrelude + code, stdin);
