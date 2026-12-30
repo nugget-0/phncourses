@@ -93,6 +93,9 @@ nocheesepy
 false
 fish
 whenever
+j
+k
+ada
 whitespace
 esp32
 puzzles

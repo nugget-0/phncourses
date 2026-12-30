@@ -1,0 +1,457 @@
+@@course
+id: ada
+name: Ada
+lang: ada
+icon: 🛩️
+color: #1565C0
+blurb: The super-strict language that flies planes, trains and rockets.
+about: **Ada** (1980) was made for the US military and named after **Ada Lovelace**, the first programmer. It's used where bugs could kill people: planes (like Boeing 777 controls), trains, satellites and air traffic control. Ada is famous for being **strict**: it won't let you mix an Integer with a Float, and it checks every number is in range while the program runs. That catches bugs before they cause disasters. A program is a `procedure Main is ... begin ... end Main;`. Variables are declared before `begin`, like `X : Integer := 5;`. `:=` assigns and `=` compares. `Put_Line` prints a String, and `X'Image` turns a number into text (with a space in front for positive numbers). Words are case-insensitive, and `--` starts a comment.
+
+@@unit Safe beginnings
+@@review
+What does := do in Ada?
+* Assigns a value
+- Compares two values
+- Makes a comment
+
+What happens if you add an Integer and a Float?
+* A compile error: Ada won't mix them
+- It works automatically
+- It rounds them
+
+Who is Ada named after?
+* Ada Lovelace, the first programmer
+- A rocket
+- A city
+
+@@lesson Hello, Ada
+Every program is a procedure. `with Ada.Text_IO; use Ada.Text_IO;` brings in printing, and `Put_Line` prints a line.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+begin
+   Put_Line ("Hello, Ada!");
+end Main;
+@@task
+Print `Cleared for takeoff`.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+begin
+   Put_Line ("Cleared for takeoff");
+end Main;
+
+@@lesson Variables
+Declare variables **before** `begin`: `Name : Type := value;`. To print a number, turn it into text with `'Image`.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Speed : Integer := 250;
+begin
+   Put_Line ("Speed:" & Speed'Image);
+end Main;
+@@task
+Make `Altitude : Integer := 30000;` and print `Altitude: 30000`.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Altitude : Integer := 30000;
+begin
+   Put_Line ("Altitude:" & Altitude'Image);
+end Main;
+
+@@lesson Maths
+`+ - * /` work as normal. `/` with Integers drops the remainder, `mod` gives the remainder and `**` is power.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+begin
+   Put_Line (Integer'Image (17 / 5));
+   Put_Line (Integer'Image (17 mod 5));
+   Put_Line (Integer'Image (2 ** 10));
+end Main;
+@@task
+Print 365 * 24 (the hours in a year).
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+begin
+   Put_Line (Integer'Image (365 * 24));
+end Main;
+
+@@lesson Strong types
+Ada **won't** let you mix Integer and Float. Try `I + F` and you'll get an error! Convert first with `Float (I)` or `Integer (F)` (which rounds).
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   I : Integer := 3;
+   F : Float := 1.5;
+begin
+   Put_Line (Float'Image (Float (I) + F));
+   Put_Line (Integer'Image (I + Integer (F)));
+end Main;
+@@task
+With `Distance : Integer := 100;` and `Time : Float := 8.0;`, print the speed `Float (Distance) / Time` using `Float'Image`.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Distance : Integer := 100;
+   Time : Float := 8.0;
+begin
+   Put_Line (Float'Image (Float (Distance) / Time));
+end Main;
+
+@@lesson Constants
+`constant` means the value can never change. Try changing one and Ada refuses!
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Max_Speed : constant Integer := 900;
+begin
+   Put_Line ("Max:" & Max_Speed'Image);
+end Main;
+@@task
+Make a constant `Seats` of 180 and print `Seats left:` followed by Seats - 42.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Seats : constant Integer := 180;
+begin
+   Put_Line ("Seats left:" & Integer'Image (Seats - 42));
+end Main;
+
+@@unit Control
+@@review
+How does an if end in Ada?
+* end if;
+- }
+- fi
+
+What does "when others =>" do in a case?
+* Handles every value not listed
+- Nothing
+- Ends the program
+
+How do you loop from 1 to 10?
+* for I in 1 .. 10 loop
+- for (i=1;i<=10;i++)
+- repeat 10
+
+@@lesson If
+`if ... then ... elsif ... else ... end if;`. `=` compares and `/=` means "not equal".
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Fuel : Integer := 35;
+begin
+   if Fuel < 20 then
+      Put_Line ("Low fuel!");
+   elsif Fuel < 50 then
+      Put_Line ("Half tank");
+   else
+      Put_Line ("Full enough");
+   end if;
+end Main;
+@@task
+With `Temp : Integer := -5;`, print `Freezing` if Temp is below 0, otherwise `OK`.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Temp : Integer := -5;
+begin
+   if Temp < 0 then
+      Put_Line ("Freezing");
+   else
+      Put_Line ("OK");
+   end if;
+end Main;
+
+@@lesson For loops
+`for I in 1 .. 5 loop ... end loop;`. Add `reverse` to count down. You can't change I inside the loop, Ada won't let you.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+begin
+   for I in reverse 1 .. 5 loop
+      Put (I'Image);
+   end loop;
+   New_Line;
+   Put_Line ("Liftoff!");
+end Main;
+@@task
+Print the 7 times table, from 7 to 70, each on its own line.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+begin
+   for I in 1 .. 10 loop
+      Put_Line (Integer'Image (I * 7));
+   end loop;
+end Main;
+
+@@lesson Loops with exit
+`loop ... end loop;` loops forever, until `exit when` a condition is true. There's also `while ... loop`.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   N : Integer := 1;
+begin
+   loop
+      N := N * 2;
+      exit when N > 100;
+   end loop;
+   Put_Line (N'Image);
+end Main;
+@@task
+Start with `N : Integer := 1;` and keep multiplying by 3 until it's over 1000. Print N.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   N : Integer := 1;
+begin
+   loop
+      N := N * 3;
+      exit when N > 1000;
+   end loop;
+   Put_Line (N'Image);
+end Main;
+
+@@lesson Case
+`case` picks one branch. Ada makes you cover **every** value, so `when others` is usually needed.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Gate : Integer := 4;
+begin
+   case Gate is
+      when 1 | 2 => Put_Line ("North");
+      when 3 .. 6 => Put_Line ("South");
+      when others => Put_Line ("Unknown gate");
+   end case;
+end Main;
+@@task
+With `Score : Integer := 72;`, print `A` for 90 to 100, `B` for 70 to 89, otherwise `C`.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Score : Integer := 72;
+begin
+   case Score is
+      when 90 .. 100 => Put_Line ("A");
+      when 70 .. 89 => Put_Line ("B");
+      when others => Put_Line ("C");
+   end case;
+end Main;
+
+@@lesson Input
+`Get_Line` reads a line of text, and `Integer'Value` turns it into a number.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   Name : String := Get_Line;
+begin
+   Put_Line ("Hello, " & Name & "!");
+end Main;
+@@stdin
+Ava
+@@task
+Read a number and print it doubled.
+@@stdin
+21
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   N : Integer := Integer'Value (Get_Line);
+begin
+   Put_Line (Integer'Image (N * 2));
+end Main;
+
+@@unit Safety systems
+@@review
+What is a subtype like "range 1 .. 10" for?
+* It stops a variable from going outside 1 to 10
+- Making decimals
+- Comments
+
+What is Constraint_Error?
+* The exception Ada raises when a value breaks a rule, like going out of range
+- A typo
+- A warning
+
+What does "type Color is (Red, Green);" make?
+* An enumeration (a list of named values)
+- An array
+- A record
+
+@@lesson Range checks
+A **subtype** with a range is Ada's safety net. Going out of range raises `Constraint_Error` instead of silently going wrong. `exception` catches it.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   subtype Level_Type is Integer range 1 .. 10;
+   Level : Level_Type := 5;
+begin
+   Level := 11;
+   Put_Line ("Never printed");
+exception
+   when Constraint_Error =>
+      Put_Line ("Blocked: level must be 1 to 10");
+end Main;
+@@task
+Make `subtype Percent is Integer range 0 .. 100;` and `P : Percent := 90;`, then try `P := P + 20;`. Catch the error and print `Too much!`.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   subtype Percent is Integer range 0 .. 100;
+   P : Percent := 90;
+begin
+   P := P + 20;
+exception
+   when Constraint_Error =>
+      Put_Line ("Too much!");
+end Main;
+
+@@lesson Functions
+Functions go in the declarations (before `begin`) and `return` a value. Parameters have types too.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   function Square (N : Integer) return Integer is
+   begin
+      return N * N;
+   end Square;
+begin
+   Put_Line (Integer'Image (Square (12)));
+end Main;
+@@task
+Write `function Max3 (A, B, C : Integer) return Integer` and print `Max3 (4, 9, 2)`.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   function Max3 (A, B, C : Integer) return Integer is
+      M : Integer := A;
+   begin
+      if B > M then
+         M := B;
+      end if;
+      if C > M then
+         M := C;
+      end if;
+      return M;
+   end Max3;
+begin
+   Put_Line (Integer'Image (Max3 (4, 9, 2)));
+end Main;
+
+@@lesson Enums and arrays
+An enumeration names its values. An array has a fixed size, and `A'Range` loops over it safely.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   type Day is (Mon, Tue, Wed);
+   type Tanks is array (1 .. 3) of Integer;
+   Fuel : Tanks := (40, 25, 35);
+   Total : Integer := 0;
+begin
+   for D in Day loop
+      Put_Line (Day'Image (D));
+   end loop;
+   for I in Fuel'Range loop
+      Total := Total + Fuel (I);
+   end loop;
+   Put_Line ("Total fuel:" & Total'Image);
+end Main;
+@@task
+Make an array of 5 Integers `(3, 8, 1, 9, 4)` and print the biggest one.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   type Nums is array (1 .. 5) of Integer;
+   A : Nums := (3, 8, 1, 9, 4);
+   Best : Integer := Integer'First;
+begin
+   for I in A'Range loop
+      if A (I) > Best then
+         Best := A (I);
+      end if;
+   end loop;
+   Put_Line (Best'Image);
+end Main;
+
+@@lesson Final: flight record
+A **record** groups values together. Put it all together: a record, a procedure with `in out`, and a safety check.
+@@ex
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   subtype Height is Integer range 0 .. 40000;
+   type Flight is record
+      Code : String (1 .. 5);
+      Alt : Height;
+   end record;
+   F : Flight := (Code => "PH101", Alt => 30000);
+   procedure Climb (X : in out Flight; By : Integer) is
+   begin
+      X.Alt := X.Alt + By;
+   end Climb;
+   function To_String (X : Flight) return String is
+   begin
+      return X.Code & " at" & X.Alt'Image;
+   end To_String;
+begin
+   Climb (F, 5000);
+   Put_Line (To_String (F));
+end Main;
+@@task
+Using the example, climb by 15000 instead. Catch the `Constraint_Error` (it would go over 40000) and print `Altitude limit!`.
+@@sol
+with Ada.Text_IO; use Ada.Text_IO;
+
+procedure Main is
+   subtype Height is Integer range 0 .. 40000;
+   type Flight is record
+      Code : String (1 .. 5);
+      Alt : Height;
+   end record;
+   F : Flight := (Code => "PH101", Alt => 30000);
+   procedure Climb (X : in out Flight; By : Integer) is
+   begin
+      X.Alt := X.Alt + By;
+   end Climb;
+   function To_String (X : Flight) return String is
+   begin
+      return X.Code & " at" & X.Alt'Image;
+   end To_String;
+begin
+   Climb (F, 15000);
+   Put_Line (To_String (F));
+exception
+   when Constraint_Error =>
+      Put_Line ("Altitude limit!");
+end Main;

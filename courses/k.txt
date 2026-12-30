@@ -1,0 +1,216 @@
+@@course
+id: k
+name: K
+lang: k
+icon: 🅺
+color: #00897B
+blurb: The tiny, super-fast array language that banks use for huge amounts of data.
+about: **K** (1993) was made by Arthur Whitney, who worked with the inventor of APL. Its descendant q/kdb+ is used by banks to crunch billions of numbers fast. K is famous for being **tiny and dense**: whole programs fit on one line. Like J, it works **right to left**. `!10` makes `0 1 2 ... 9`, `+/` adds a list, `#` counts and `|` reverses. Assignment is `:` (so `a:5`), and `{x*2}` is a function where `x` is the argument (and `y` the second one). `f'list` runs f on each item, and `$[cond;a;b]` is if/else. Each line's answer is shown automatically. A `/` after a space starts a comment. Our extras: `input` is the Input text, `lines` is its lines, and `num` turns text into numbers. (This course uses ngn/k-style K.)
+
+@@unit Lists
+@@review
+What does !5 give?
+* 0 1 2 3 4
+- 5 4 3 2 1
+- 120
+
+How do you assign in K?
+* a:5
+- a=5
+- a:=5
+
+Which way does K work?
+* Right to left
+- Left to right
+- Inside out
+
+@@lesson Hello, K
+Each line shows its answer. A string shows up with quotes. To print plain text, use `` `0: ``.
+@@ex
+"Hello, K!"
+`0:"Hello, K!"
+@@task
+Print `tiny and fast` without quotes.
+@@sol
+`0:"tiny and fast"
+
+@@lesson Right to left
+No "times before plus" here: `2*3+4` is 2 × 7.
+@@ex
+2*3+4
+(2*3)+4
+@@task
+Work out 100 minus (5 times 3), written as `100-5*3`.
+@@sol
+100-5*3
+
+@@lesson Whole lists
+Maths works on whole lists at once.
+@@ex
+1 2 3*10
+1 2 3+4 5 6
+@@task
+Add 100 to every number in `1 2 3`.
+@@sol
+1 2 3+100
+
+@@lesson Til
+`!n` makes the numbers from 0 to n-1.
+@@ex
+!10
+1+!5
+@@task
+Show the numbers 1 to 10.
+@@sol
+1+!10
+
+@@lesson Over
+`/` (over) puts a verb between all the items: `+/` adds them up.
+@@ex
++/1 2 3 4
+*/1+!5
+@@task
+Add up the numbers from 1 to 100.
+@@sol
++/1+!100
+
+@@unit Verbs everywhere
+@@review
+What does # do with one side?
+* Counts the items
+- Takes
+- Comments
+
+What does {x*x} make?
+* A function that squares
+- A list
+- A dictionary
+
+What does f' do?
+* Runs f on each item
+- Runs f once
+- Quotes f
+
+@@lesson Names
+`:` assigns. Assigning shows nothing.
+@@ex
+a:5
+b:a*2
+a+b
+@@task
+Store `3 5 9` in `n` and show their total.
+@@sol
+n:3 5 9
++/n
+
+@@lesson Count and reverse
+`#` counts, `|` reverses, and `*` (with one side) gives the first item.
+@@ex
+#4 7 2
+|"hello"
+*9 8 7
+@@task
+Show how many letters are in `"phantom"`, then show it reversed.
+@@sol
+#"phantom"
+|"phantom"
+
+@@lesson Functions
+`{x*x}` is a function, and `x` is its argument. Call it with `f 7` or `f[7]`. Use `x` and `y` for two arguments.
+@@ex
+sq:{x*x}
+sq 7
+add:{x+y}
+add[3;4]
+@@task
+Make `half:{x%2}` and show `half 9`.
+@@sol
+half:{x%2}
+half 9
+
+@@lesson Each
+`f'` runs f on each item of a list.
+@@ex
+{x*x}'1 2 3 4
+{#x}'("hi";"there")
+@@task
+Show the cube of each number in `1 2 3 4` (x*x*x).
+@@sol
+{x*x*x}'1 2 3 4
+
+@@lesson Input
+`input` is the Input as text, and `num` turns it into numbers.
+@@ex
+2*num input
+@@stdin
+21
+@@task
+Read a number and show it squared.
+@@stdin
+12
+@@sol
+{x*x}num input
+
+@@unit Dense code
+@@review
+What does &1 0 1 give?
+* 0 2 (where the 1s are)
+- 1 1
+- 2
+
+What is $[c;a;b]?
+* If c then a, otherwise b
+- A dollar amount
+- A list
+
+What does x@<x do?
+* Sorts x
+- Reverses x
+- Counts x
+
+@@lesson Where
+`&` gives the positions of the 1s, and `@` picks items from a list. Together they filter!
+@@ex
+&0 1 1 0 1
+x:3 8 6 1
+x@&x>5
+@@task
+From `2 9 4 7 6`, keep the numbers bigger than 5.
+@@sol
+x:2 9 4 7 6
+x@&x>5
+
+@@lesson Sorting
+`<x` gives the order that sorts x (the grade), so `x@<x` is x sorted. `>` sorts biggest first.
+@@ex
+x:5 1 4 2
+<x
+x@<x
+@@task
+Sort `7 3 9 1` from biggest to smallest.
+@@sol
+x:7 3 9 1
+x@>x
+
+@@lesson If
+`$[cond;then;else]` chooses. You can also chain more conditions.
+@@ex
+sign:{$[x>0;"pos";x<0;"neg";"zero"]}
+sign'5 -2 0
+@@task
+Make `big:{$[x>10;"big";"small"]}` and use it on each of `3 50 12`.
+@@sol
+big:{$[x>10;"big";"small"]}
+big'3 50 12
+
+@@lesson Final: one-liners
+K programmers love one-liners. Here's a recursive factorial and a list of squares, each on one line.
+@@ex
+fact:{$[x<2;1;x*fact x-1]}
+fact 10
+{x*x}'1+!5
+@@task
+Write a recursive `fib` and show the first 10 Fibonacci numbers (`fib'!10`).
+@@sol
+fib:{$[x<2;x;fib[x-1]+fib x-2]}
+fib'!10

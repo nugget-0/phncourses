@@ -7,6 +7,8 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+ada.js
+jk.js
 esolangs3.js
 memes.js
 wat.js
@@ -155,3 +157,6 @@ lessons/nocheesepy.txt
 lessons/false.txt
 lessons/fish.txt
 lessons/whenever.txt
+lessons/j.txt
+lessons/k.txt
+lessons/ada.txt

@@ -344,6 +344,9 @@
     case 'false': await load('esolangs3.js'); return G.False.run(code, stdin);
     case 'fish': await load('esolangs3.js'); return G.Fish.run(code, stdin);
     case 'whenever': await load('esolangs3.js'); return G.Whenever.run(code, stdin);
+    case 'j': await load('jk.js'); return G.JLang.run(code, stdin);
+    case 'k': await load('jk.js'); return G.KLang.run(code, stdin);
+    case 'ada': await load('ada.js'); return G.Ada.run(code, stdin);
     case 'rockstar': await load('memes.js'); return G.Rockstar.run(code, stdin);
     case 'haskell': await load('haskell.js'); return G.Haskell.run(code, stdin);
     case 'scheme': await load('scheme.js'); return G.Scheme.run(code, stdin);

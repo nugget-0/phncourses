@@ -1,0 +1,209 @@
+@@course
+id: j
+name: J
+lang: j
+icon: 🅹
+color: #5C6BC0
+blurb: APL's cousin, written with normal keyboard symbols. Whole lists in one go.
+about: **J** (1990) was made by Ken Iverson, the inventor of APL, together with Roger Hui. It does the same array magic as APL, but with plain ASCII symbols like `+/`, `i.` and `#`. Each line is worked out **right to left**, and the answer is printed straight away. `i. 5` makes `0 1 2 3 4`, and `+/` adds up a list. Maths works on whole lists at once: `1 2 3 * 10` gives `10 20 30`. Negative numbers use an underscore (`_5`), and `%` divides! Words are called **nouns** (data), **verbs** (functions) and **adverbs** (they change verbs). `=:` assigns. A group of verbs in brackets is a **train**: `(+/ % #)` is "sum divided by count", the famous average. `{{ y * 2 }}` makes your own verb, and `echo` prints. `NB.` starts a comment. Our extras: `stdin` is the Input, and `num` turns text into numbers.
+
+@@unit Nouns and verbs
+@@review
+What does i. 4 give?
+* 0 1 2 3
+- 1 2 3 4
+- 4
+
+How do you write negative 3 in J?
+* _3
+- -3
+- neg 3
+
+What does % do with two numbers?
+* Divides
+- Percent
+- Remainder
+
+@@lesson Hello, J
+Text goes in single quotes. Any line that isn't an assignment prints its answer.
+@@ex
+'Hello, J!'
+@@task
+Print `arrays rule`.
+@@sol
+'arrays rule'
+
+@@lesson Right to left
+J works **right to left**, with no "times before plus". `2 * 3 + 4` is 2 × 7.
+@@ex
+2 * 3 + 4
+(2 * 3) + 4
+@@task
+Print 10 minus (2 times 3), written as `10 - 2 * 3`.
+@@sol
+10 - 2 * 3
+
+@@lesson Whole lists
+Maths works on a whole list at once.
+@@ex
+1 2 3 * 10
+1 2 3 + 4 5 6
+@@task
+Double every number in `5 10 15`.
+@@sol
+5 10 15 * 2
+
+@@lesson Counting
+`i. n` makes the numbers from 0 up to n-1.
+@@ex
+i. 10
+1 + i. 5
+@@task
+Print the numbers 1 to 8.
+@@sol
+1 + i. 8
+
+@@lesson Divide and negative
+`%` divides, and `_` makes a number negative. `-` on its own (with one side) flips the sign.
+@@ex
+10 % 4
+_5 + 2
+- 1 2 3
+@@task
+Print 7 divided by 2.
+@@sol
+7 % 2
+
+@@unit Adverbs and names
+@@review
+What does +/ do?
+* Adds up all the numbers in a list
+- Divides
+- Makes a list
+
+What does =: do?
+* Assigns (stores a value in a name)
+- Compares
+- Prints
+
+What does # give for a list?
+* How many items it has
+- The first item
+- The sum
+
+@@lesson Insert
+`/` puts a verb between every item. `+/ 1 2 3` means 1 + 2 + 3.
+@@ex
++/ 1 2 3 4
+*/ 1 2 3 4
+@@task
+Add up all the numbers from 1 to 100.
+@@sol
++/ 1 + i. 100
+
+@@lesson Names
+`=:` stores a value in a name.
+@@ex
+price =: 4 7 2
+price * 2
+@@task
+Store `3 5 9` in `nums` and print their total.
+@@sol
+nums =: 3 5 9
++/ nums
+
+@@lesson Counting items
+`#` gives how many items there are, and `|.` reverses a list.
+@@ex
+# 4 7 2 9
+|. 1 2 3
+@@task
+Print how many letters are in `'phantom'`, then print it backwards.
+@@sol
+# 'phantom'
+|. 'phantom'
+
+@@lesson Comparing
+`<`, `>` and `=` give 1 (yes) or 0 (no) for every item.
+@@ex
+3 > 1 5 2
+1 2 3 = 3 2 3
+@@task
+Check which of `4 8 15 16 23 42` are bigger than 10.
+@@sol
+4 8 15 16 23 42 > 10
+
+@@lesson Input
+`stdin` is the Input. `num` turns it into a number.
+@@ex
+2 * num stdin
+@@stdin
+21
+@@task
+Read a number and print its square (`*:` squares).
+@@stdin
+12
+@@sol
+*: num stdin
+
+@@unit Trains and verbs
+@@review
+What is (+/ % #)?
+* A train: sum divided by count (the average)
+- A list
+- A comment
+
+What does /:~ do?
+* Sorts a list
+- Divides
+- Reverses
+
+How do you make your own verb?
+* {{ y * 2 }} (y is the right side)
+- def f():
+- function f
+
+@@lesson Sorting and picking
+`/:~` sorts. `{.` takes the first ones, and `{` picks by position (it starts at 0).
+@@ex
+/:~ 5 1 4 2
+3 {. 9 8 7 6
+1 { 10 20 30
+@@task
+Sort `7 3 9 1` and print the first 2 items of the sorted list.
+@@sol
+2 {. /:~ 7 3 9 1
+
+@@lesson Filtering
+`x # y` copies items: 1 keeps one, 0 drops it. Combine it with a comparison to filter!
+@@ex
+1 0 1 # 10 20 30
+(5 < 3 8 6 1) # 3 8 6 1
+@@task
+Keep only the numbers bigger than 5 from `2 9 4 7 6`.
+@@sol
+(5 < 2 9 4 7 6) # 2 9 4 7 6
+
+@@lesson Trains
+Three verbs in brackets make a **fork**: `(f g h) y` means `(f y) g (h y)`. The most famous one is the average.
+@@ex
+avg =: +/ % #
+avg 2 4 6 8
+@@task
+Make `range =: >./ - <./` (biggest minus smallest) and use it on `3 9 1 7`.
+@@sol
+range =: >./ - <./
+range 3 9 1 7
+
+@@lesson Final: your own verb
+`{{ ... }}` makes a verb: `y` is the right side and `x` is the left side.
+@@ex
+double =: {{ 2 * y }}
+double 1 2 3
+hyp =: {{ %: (*: x) + *: y }}
+3 hyp 4
+@@task
+Make a verb `sq` that squares and adds 1, then use it on `i. 5`.
+@@sol
+sq =: {{ 1 + *: y }}
+sq i. 5
