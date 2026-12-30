@@ -1,0 +1,205 @@
+@@course
+id: fish
+name: ><>
+lang: fish
+icon: 🐟
+color: #0288D1
+blurb: Fish! The program swims around a 2D tank, eating instructions.
+about: **><>** (pronounced "fish", 2009) is like Befunge: the code is a **2D grid**, and the pointer swims around it like a fish, starting at the top-left going right. Arrows `> < ^ v` change direction, and mirrors `/ \ | _` bounce it around. Swimming off an edge brings it back on the other side. It's a **stack** language: `0`–`9` and `a`–`f` push numbers (a is 10, f is 15), `"text"` pushes characters, `+ - * , %` do maths (`,` divides), `n` prints a number and `o` prints a character. `:` copies the top, `~` drops it, `$` swaps, `r` reverses the stack and `l` pushes its length. `?` skips the next cell if the top is 0, `!` always skips it, and `;` ends the program. Errors say "something smells fishy...".
+
+@@unit In the tank
+@@review
+What does a push in ><>?
+* 10 (it's hexadecimal)
+- The letter a
+- Nothing
+
+What does ; do?
+* Ends the program
+- Separates lines
+- Prints a semicolon
+
+Which way does the fish start swimming?
+* Right, from the top-left
+- Down
+- Left
+
+@@lesson Hello, fish
+`"text"` pushes each character. The last one ends up on top, so write it backwards. `o` prints a character, and `;` ends.
+@@ex
+"olleh"ooooo;
+@@task
+Print `fish`.
+@@sol
+"hsif"oooo;
+
+@@lesson Reverse
+`r` reverses the whole stack, so you can write text the normal way round.
+@@ex
+"hello"rooooo;
+@@task
+Print `swim` written normally, using `r`.
+@@sol
+"swim"roooo;
+
+@@lesson Numbers
+`0`–`9` push numbers, and so do `a`–`f` (10 to 15). `n` prints a number.
+@@ex
+34+n;
+@@task
+Print 15 × 10 using `f` and `a`.
+@@sol
+fa*n;
+
+@@lesson Directions
+Arrows change where the fish swims. This one goes down, then right along the second row.
+@@ex
+v
+>"ih"oo;
+@@task
+Start with `v` and print `ok` on the second row.
+@@sol
+v
+>"ko"oo;
+
+@@lesson Mirrors
+`/` and `\` bounce the fish 90 degrees. Swimming right into `\` sends it down.
+@@ex
+\
+>"!yaw"oooo;
+@@task
+Use `\` to send the fish down, then print `hi` on the row below.
+@@sol
+\
+>"ih"oo;
+
+@@unit Stack tricks
+@@review
+What does : do?
+* Copies the top of the stack
+- Ends a line
+- Divides
+
+What does ?! do together?
+* If the top is 0, skip the !, otherwise skip the next cell
+- Asks a question
+- Nothing
+
+What does l push?
+* How many things are on the stack
+- The letter l
+- A new line
+
+@@lesson Copy and drop
+`:` copies the top, `~` drops it, `$` swaps the top two.
+@@ex
+5:*n;
+@@task
+Push 7 and print 7 × 7 using `:`.
+@@sol
+7:*n;
+
+@@lesson Dividing
+`,` divides (it can give decimals) and `%` gives the remainder.
+@@ex
+92,n;
+@@task
+Print the remainder of 17 divided by 5 (17 is `ad*`... or just `98+`).
+@@sol
+98+5%n;
+
+@@lesson Length
+`l` pushes how many things are on the stack.
+@@ex
+"abc"ln;
+@@task
+Push the text `ocean` and print how long it is.
+@@sol
+"ocean"ln;
+
+@@lesson Comparing
+`=` pushes 1 if the top two are equal, `)` if the first is greater, `(` if it's smaller.
+@@ex
+53)n;
+@@task
+Print whether 2 is smaller than 9 (it should print 1).
+@@sol
+29(n;
+
+@@lesson Input
+`i` reads one character from the Input (-1 at the end).
+@@ex
+io;
+@@stdin
+Q
+@@task
+Read two characters and print them in reverse order.
+@@stdin
+ab
+@@sol
+iioo;
+
+@@unit Swimming in loops
+@@review
+How does a ><> loop work?
+* The fish swims round in a circle using arrows
+- With the word loop
+- It can't loop
+
+What does ?!; do?
+* Ends the program if the top of the stack is 0
+- Asks to end
+- Prints ?!;
+
+What does "something smells fishy..." mean?
+* An error happened
+- The fish is hungry
+- Success
+
+@@lesson A loop
+The fish swims in a loop: right along the top, down at `v`, left along the bottom, and up at `^`. `?!;` ends the program when the top is 0.
+@@ex
+5>:n1-:?!;ao v
+ ^           <
+@@task
+Count down from 9 to 1, one number per line.
+@@sol
+9>:n1-:?!;ao v
+ ^           <
+
+@@lesson Echo
+Read characters until the Input runs out (`i` gives -1, and `1+` makes that 0).
+@@ex
+i:1+?!;o
+@@stdin
+fishy
+@@task
+Echo the Input `blub blub`.
+@@stdin
+blub blub
+@@sol
+i:1+?!;o
+
+@@lesson Shouting
+Lowercase letters are 32 more than capitals. `48*` pushes 32, so take it away to shout.
+@@ex
+i:1+?!;48*-o
+@@stdin
+abc
+@@task
+Read characters and print each one 1 higher (so `HAL` becomes `IBM`).
+@@stdin
+HAL
+@@sol
+i:1+?!;1+o
+
+@@lesson Final: big tank
+The fish can swim through a whole drawing. This prints a word, then counts 3, 2, 1 in a loop.
+@@ex
+"yrrah"ooooo3>:n1-:?!;ao v
+             ^           <
+@@task
+Print `go` and then count down 3, 2, 1 the same way.
+@@sol
+"og"oo3>:n1-:?!;ao v
+       ^           <

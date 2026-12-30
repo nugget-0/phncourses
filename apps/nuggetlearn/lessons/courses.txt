@@ -90,6 +90,9 @@ arnoldc
 rockstar
 cheesepy
 nocheesepy
+false
+fish
+whenever
 whitespace
 esp32
 puzzles

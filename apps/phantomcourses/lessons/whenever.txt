@@ -1,0 +1,222 @@
+@@course
+id: whenever
+name: Whenever
+lang: whenever
+icon: 🎲
+color: #7E57C2
+blurb: Your lines run in a random order, whenever they feel like it.
+about: **Whenever** (2004) is a language with **no order**: every line goes into a to-do list, and the computer picks lines **at random** until the list is empty. Every line starts with its number and ends with `;`. `print(...)` prints. `defer (cond) ...` means "not yet": the line stays on the list until the condition is false. In a condition, a bare line number like `(1)` means "line 1 is still waiting". `N(3)` is how many copies of line 3 are on the list, `3#2` adds 2 more copies of line 3, and `-3` removes one. `again (cond) ...` runs the line but keeps it on the list while the condition is true. There are **no variables**: the to-do list itself is the memory! (Our version uses a fixed random seed, so the same program always gives the same answer.)
+
+@@unit Random order
+@@review
+In what order do Whenever lines run?
+* Random order
+- Top to bottom
+- Bottom to top
+
+What does defer (1) mean?
+* Don't run yet, while line 1 is still waiting
+- Run line 1 now
+- Delete line 1
+
+How does a Whenever program end?
+* When the to-do list is empty
+- With an end keyword
+- It never ends
+
+@@lesson Hello, Whenever
+Each line has a number and ends with `;`. With only one line, the order doesn't matter.
+@@ex
+1 print("Hello, Whenever!");
+@@task
+Print `whenever I feel like it`.
+@@sol
+1 print("whenever I feel like it");
+
+@@lesson Random order
+With several lines, they run in a **random** order! Run this and look: it's not A, B, C.
+@@ex
+1 print("A");
+2 print("B");
+3 print("C");
+@@task
+Add a fourth line that prints `D`. (Whatever order comes out is fine, it's Whenever.)
+@@sol
+1 print("A");
+2 print("B");
+3 print("C");
+4 print("D");
+
+@@lesson Defer
+`defer (1)` means "wait while line 1 hasn't run yet". That's how you force an order.
+@@ex
+1 print("Hello");
+2 defer (1) print("World");
+@@task
+Print `first`, then `second`, then `third`, in that order.
+@@sol
+1 print("first");
+2 defer (1) print("second");
+3 defer (1 || 2) print("third");
+
+@@lesson Maths
+Expressions work inside print: `+ - * /` for numbers, and `+` joins text.
+@@ex
+1 print(6 * 7);
+2 defer (1) print("The answer is " + 42);
+@@task
+Print 123 + 456.
+@@sol
+1 print(123 + 456);
+
+@@lesson Copies
+`2#3` adds 3 more copies of line 2 to the to-do list, so it runs 4 times in total.
+@@ex
+1 2#3;
+2 print("echo");
+@@task
+Make a line that prints `ha` run 5 times in total.
+@@sol
+1 2#4;
+2 print("ha");
+
+@@unit The to-do list
+@@review
+What is N(2)?
+* How many copies of line 2 are on the to-do list
+- The number 2
+- Line 2's text
+
+What does -2 do as a statement?
+* Removes one copy of line 2 from the list
+- Prints -2
+- Subtracts 2
+
+Where does Whenever keep its data?
+* In the to-do list itself (how many copies of each line)
+- In variables
+- In a file
+
+@@lesson Counting copies
+`N(2)` is how many copies of line 2 are waiting. Here line 2 has 3 copies at the start.
+@@ex
+1 2#2, print(N(2));
+2 defer (1) print("x");
+@@task
+Give line 2 five copies in total and print `N(2)` before any of them run.
+@@sol
+1 2#4, print(N(2));
+2 defer (1) print("x");
+
+@@lesson Removing lines
+`-3` takes line 3 off the to-do list, so it never runs.
+@@ex
+1 -3, print("line 3 is gone");
+2 defer (1) print("still here");
+3 defer (1) print("you won't see this");
+@@task
+Print `kept`, but remove a line that would print `removed`.
+@@sol
+1 -2, print("kept");
+2 defer (1) print("removed");
+
+@@lesson Again
+`again (cond) ...` runs the line but keeps it on the list while the condition is true. It's a loop!
+@@ex
+1 again (N(2) < 3) 2#1;
+2 defer (1) print("pop");
+@@task
+Use `again` to make line 2 print `beep` 4 times.
+@@sol
+1 again (N(2) < 4) 2#1;
+2 defer (1) print("beep");
+
+@@lesson Reading input
+`read()` reads a line from the Input.
+@@ex
+1 print("Hi " + read());
+@@stdin
+Ava
+@@task
+Read a number and print it doubled.
+@@stdin
+21
+@@sol
+1 print(read() * 2);
+
+@@lesson Characters
+`U(65)` turns a number into a character (65 is A).
+@@ex
+1 print(U(72) + U(105));
+@@task
+Print `OK` with `U`.
+@@sol
+1 print(U(79) + U(75));
+
+@@unit Chaos control
+@@review
+How do you make something run last?
+* defer it until all the other lines have run
+- Put it at the bottom
+- You can't
+
+Can Whenever loop?
+* Yes, with again or by adding copies of lines
+- No
+- Only twice
+
+Why does Whenever have no variables?
+* The to-do list (copies of lines) is the memory
+- It forgot them
+- Variables are random
+
+@@lesson Last of all
+`defer (1 || 2)` waits until both line 1 and line 2 are done.
+@@ex
+1 print("hip");
+2 print("hip");
+3 defer (1 || 2) print("hooray");
+@@task
+Print `ready` and `set` in any order, then `go` last.
+@@sol
+1 print("ready");
+2 print("set");
+3 defer (1 || 2) print("go");
+
+@@lesson Countdown
+The number of copies can be a counter! Line 2 starts with 3 copies, and each time it runs it prints how many are left.
+@@ex
+1 2#2;
+2 defer (1) print(N(2));
+@@task
+Count down from 5 to 1 the same way.
+@@sol
+1 2#4;
+2 defer (1) print(N(2));
+
+@@lesson Order from chaos
+You can chain defers to put every line in order.
+@@ex
+1 print("do");
+2 defer (1) print("re");
+3 defer (1 || 2) print("mi");
+@@task
+Print `1st`, `2nd`, `3rd` and `4th` in order.
+@@sol
+1 print("1st");
+2 defer (1) print("2nd");
+3 defer (1 || 2) print("3rd");
+4 defer (1 || 2 || 3) print("4th");
+
+@@lesson Final: cheering
+The finale: some lines repeat, and one waits until everyone else is done.
+@@ex
+1 print("hip hip hooray");
+2 1#2;
+3 defer (1 || 2) print("thank you!");
+@@task
+Print `encore` 5 times, then `goodnight` last.
+@@sol
+1 print("encore");
+2 1#4;
+3 defer (1 || 2) print("goodnight");

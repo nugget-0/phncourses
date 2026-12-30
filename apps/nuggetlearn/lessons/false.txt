@@ -1,0 +1,207 @@
+@@course
+id: false
+name: FALSE
+lang: false
+icon: 🎯
+color: #455A64
+blurb: A 1993 stack language in a 1 KB compiler. Brainf**k was born from it.
+about: **FALSE** (1993) was made by Wouter van Oortmerssen to have the tiniest possible compiler: just 1024 bytes. It inspired Brainf**k and lots of other esolangs. It's a **stack** language: numbers get pushed, and symbols use them. `.` prints a number, `,` prints a character, and `"text"` prints text. `+ - * /` do maths and `_` makes a number negative. `$` copies the top, `%` drops it, `\` swaps the top two, and `@` rotates the top three. Variables are the letters `a`–`z`: `5a:` stores 5 in a, and `a;` gets it back. Code in `[ ]` is a **lambda**: `!` runs it, `cond[...]?` is an if, and `[cond][body]#` is a while loop. True is -1 and false is 0. `{ }` are comments.
+
+@@unit The stack
+@@review
+What does 2 3+. print?
+* 5
+- 23
+- 2 3 +
+
+What is true in FALSE?
+* -1
+- 1
+- yes
+
+What does $ do?
+* Copies the top of the stack
+- Prints money
+- Swaps two numbers
+
+@@lesson Hello, FALSE
+Text in double quotes is printed straight away.
+@@ex
+"Hello, FALSE!"
+@@task
+Print `tiny but mighty`.
+@@sol
+"tiny but mighty"
+
+@@lesson Numbers
+A number is pushed onto the stack, and `.` pops it and prints it.
+@@ex
+42.
+@@task
+Print `2027`.
+@@sol
+2027.
+
+@@lesson Maths
+`+ - * /` pop two numbers and push the answer. Write the numbers first, then the symbol.
+@@ex
+2 3+.
+" "
+10 4-.
+@@task
+Print 6 × 7.
+@@sol
+6 7*.
+
+@@lesson Stack tricks
+`$` copies the top (dup), `%` throws it away (drop) and `\` swaps the top two.
+@@ex
+5$*.
+" "
+1 2\..
+@@task
+Push 9, copy it, and print 9 × 9.
+@@sol
+9$*.
+
+@@lesson Characters
+`'A` pushes the code of the letter A (65), and `,` prints a number as a character.
+@@ex
+'H,'i,10,
+@@task
+Print `OK` with `'` and `,`.
+@@sol
+'O,'K,
+
+@@unit Variables and lambdas
+@@review
+What does 5a: do?
+* Stores 5 in the variable a
+- Prints 5
+- Makes a lambda
+
+What is [2*] ?
+* A lambda that doubles the top number
+- A list
+- A comment
+
+What does ! do?
+* Runs the lambda on top of the stack
+- Means not
+- Ends the program
+
+@@lesson Variables
+`5a:` stores 5 in `a` (the letters a to z are the variables). `a;` pushes its value back.
+@@ex
+5a:
+a;a;*.
+@@task
+Store 12 in `x` and 30 in `y`, then print x + y.
+@@sol
+12x: 30y:
+x;y;+.
+
+@@lesson Comparing
+`=` pushes -1 (true) if two numbers are equal, otherwise 0. `>` checks greater than.
+@@ex
+3 3=.
+" "
+2 5>.
+@@task
+Print whether 10 is greater than 3.
+@@sol
+10 3>.
+
+@@lesson If
+`cond[ ... ]?` runs the code in brackets only if cond is true.
+@@ex
+7 5>["bigger"]?
+@@task
+Print `equal` if 4 equals 4.
+@@sol
+4 4=["equal"]?
+
+@@lesson Lambdas
+Code in `[ ]` is a lambda (a little function). Store it in a variable and run it with `!`.
+@@ex
+[$*]s:
+7s;!.
+@@task
+Make a lambda `d` that doubles a number (`2*`), and print d of 21.
+@@sol
+[2*]d:
+21d;!.
+
+@@lesson Reading input
+`^` reads one character from the Input (-1 at the end).
+@@ex
+^,^,
+@@stdin
+hi
+@@task
+Read one letter and print the next letter (add 1).
+@@stdin
+a
+@@sol
+^1+,
+
+@@unit Loops
+@@review
+What does [cond][body]# do?
+* Runs body while cond is true
+- Runs once
+- Comments it out
+
+What does _ do?
+* Makes the top number negative
+- Prints a space
+- Drops a number
+
+Why is FALSE famous?
+* Its compiler was only 1024 bytes, and it inspired Brainf**k
+- It was the first language
+- It can only say false
+
+@@lesson While loops
+`[condition][body]#` keeps running the body while the condition leaves true. This counts down from 5.
+@@ex
+5[$0>][$." "1-]#%
+@@task
+Count down from 10 to 1.
+@@sol
+10[$0>][$." "1-]#%
+
+@@lesson Counting up
+Keep the counter in a variable.
+@@ex
+1i:
+[i;4>~][i;." "i;1+i:]#
+@@task
+Print the 3 times table from 3 to 30.
+@@sol
+1i:
+[i;10>~][i;3*." "i;1+i:]#
+
+@@lesson Negatives
+`_` makes a number negative (there's no way to type -5 directly).
+@@ex
+5_.
+" "
+3 10-.
+@@task
+Print -42.
+@@sol
+42_.
+
+@@lesson Final: factorial
+Put it together: multiply 1 × 2 × ... × n with a loop.
+@@ex
+1f: 5n:
+[n;0>][f;n;*f: n;1-n:]#
+f;.
+@@task
+Print the factorial of 10.
+@@sol
+1f: 10n:
+[n;0>][f;n;*f: n;1-n:]#
+f;.
