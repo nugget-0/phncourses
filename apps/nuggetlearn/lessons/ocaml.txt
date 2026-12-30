@@ -1,0 +1,238 @@
+@@course
+id: ocaml
+name: OCaml
+lang: ocaml
+icon: 🐫
+color: #EE6A1A
+blurb: A strict, fast functional language. Pattern matching everywhere.
+about: **OCaml** (1996, from France) is a **functional** language: you build programs out of functions that give back values, instead of changing things step by step. It's **strict about types**: an int is never secretly a float, so floats even get their own maths operators (`+.` `-.` `*.` `/.`). It's used for compilers, finance and tools like the Flow type checker. `let` names a value, `let rec` makes a function that can call itself, and `match` picks apart values with **pattern matching**. Statements in a sequence are separated by `;`, and `let () = ...` runs something at the top level. `(* ... *)` is a comment.
+
+@@unit Values and functions
+@@review
+How do you add two floats in OCaml?
+* With +. (a dot after the plus)
+- With +
+- With add
+
+What does let x = 5 do?
+* Names the value 5 as x
+- Prints 5
+- Makes a loop
+
+Why does OCaml have special float operators?
+* It never mixes ints and floats without you saying so
+- It's a mistake
+- For speed only
+
+@@lesson Hello, OCaml
+`print_endline` prints text and a new line.
+@@ex
+let () = print_endline "Hello, OCaml!"
+@@task
+Print `Camels are cool`.
+@@sol
+let () = print_endline "Camels are cool"
+
+@@lesson Naming values
+`let` gives a value a name. Names can't be changed afterwards: you make a new one instead. `print_int` prints a number.
+@@ex
+let x = 6
+let y = x * 7
+let () = print_int y
+@@task
+Name `width = 8` and `height = 5`, and print the area.
+@@sol
+let width = 8
+let height = 5
+let () = print_int (width * height)
+
+@@lesson Printf
+`Printf.printf` prints with placeholders: `%d` is an int, `%s` a string, `%f` a float (`%.2f` for 2 decimals). `\n` is a new line.
+@@ex
+let name = "Ava"
+let age = 12
+let () = Printf.printf "%s is %d\n" name age
+@@task
+Print `3 cats and 4 dogs` using `%d` twice.
+@@sol
+let () = Printf.printf "%d cats and %d dogs\n" 3 4
+
+@@lesson Ints and floats
+OCaml never mixes ints and floats. Floats have a dot (`2.5`) and their own operators: `+.` `-.` `*.` `/.`. `float_of_int` turns an int into a float.
+@@ex
+let price = 2.5
+let total = price *. 4.0
+let () = Printf.printf "%.2f\n" total
+let () = Printf.printf "%.1f\n" (float_of_int 7 /. 2.0)
+@@task
+Work out the area of a circle with radius 3.0 (3.14 × r × r) and print it with 2 decimals.
+@@sol
+let r = 3.0
+let () = Printf.printf "%.2f\n" (3.14 *. r *. r)
+
+@@lesson Functions
+A function is a `let` with arguments. You call it without brackets: `square 5`.
+@@ex
+let square x = x * x
+let () = print_int (square 9)
+@@task
+Make `add a b` and print `add 20 22`.
+@@sol
+let add a b = a + b
+let () = print_int (add 20 22)
+
+@@unit Decisions and lists
+@@review
+What does let rec mean?
+* The function is allowed to call itself
+- Run it again
+- A record
+
+What is h :: t in a pattern?
+* A list split into its first item h and the rest t
+- h times t
+- A comment
+
+What does List.map do?
+* Makes a new list by doing a function to every item
+- Prints a list
+- Sorts a list
+
+@@lesson If and else
+`if ... then ... else ...` gives back a value, so both branches must have the same type.
+@@ex
+let describe n = if n > 10 then "big" else "small"
+let () = print_endline (describe 42)
+@@task
+Make `sign n` that gives back `"negative"`, `"zero"` or `"positive"`, and print `sign (-5)`.
+@@sol
+let sign n = if n < 0 then "negative" else if n = 0 then "zero" else "positive"
+let () = print_endline (sign (-5))
+
+@@lesson Recursion
+Functional languages loop by having functions call themselves. That needs `let rec`.
+@@ex
+let rec fact n = if n <= 1 then 1 else n * fact (n - 1)
+let () = print_int (fact 6)
+@@task
+Make `let rec sum_to n` that adds 1 + 2 + ... + n, and print `sum_to 100`.
+@@sol
+let rec sum_to n = if n = 0 then 0 else n + sum_to (n - 1)
+let () = print_int (sum_to 100)
+
+@@lesson Lists
+Lists use `;` between items: `[1; 2; 3]`. `::` puts an item on the front, and `@` joins two lists.
+@@ex
+let nums = [2; 3]
+let more = 1 :: nums @ [4]
+let () = List.iter (fun n -> Printf.printf "%d " n) more
+@@task
+Make `[10; 20]`, put 5 on the front, and print each number with a space after it.
+@@sol
+let nums = 5 :: [10; 20]
+let () = List.iter (fun n -> Printf.printf "%d " n) nums
+
+@@lesson Pattern matching
+`match` takes a value apart. A list is either empty `[]` or a first item and the rest: `h :: t`.
+@@ex
+let rec length = function
+  | [] -> 0
+  | _ :: t -> 1 + length t
+let () = print_int (length [5; 6; 7])
+@@task
+Write `let rec sum` that adds up a list with pattern matching, and print `sum [1; 2; 3; 4]`.
+@@sol
+let rec sum = function
+  | [] -> 0
+  | h :: t -> h + sum t
+let () = print_int (sum [1; 2; 3; 4])
+
+@@lesson Map and filter
+`List.map f l` does f to every item, and `List.filter` keeps the items where f is true. `fun x -> ...` is a function with no name.
+@@ex
+let doubled = List.map (fun x -> x * 2) [1; 2; 3]
+let evens = List.filter (fun x -> x mod 2 = 0) [1; 2; 3; 4]
+let () = List.iter (fun x -> Printf.printf "%d " x) (doubled @ evens)
+@@task
+Square every number in `[1; 2; 3; 4; 5]` and print each one followed by a space.
+@@sol
+let () = List.iter (fun x -> Printf.printf "%d " x) (List.map (fun x -> x * x) [1; 2; 3; 4; 5])
+
+@@unit Types of your own
+@@review
+What does |> do?
+* Passes the value on its left into the function on its right
+- Compares two values
+- Makes a list
+
+What is Circle of float?
+* A constructor of your own type that holds a float
+- A function call
+- A comment
+
+What does fold_left do?
+* Combines a whole list into one value, item by item
+- Folds a piece of paper
+- Reverses a list
+
+@@lesson Pipes
+`x |> f` means `f x`. It lets you read a chain of steps from left to right.
+@@ex
+let () = [1; 2; 3; 4]
+  |> List.map (fun x -> x * 10)
+  |> List.filter (fun x -> x > 15)
+  |> List.iter (fun x -> Printf.printf "%d\n" x)
+@@task
+Take `[3; 1; 2]`, sort it with `List.sort compare`, and print each number on its own line with pipes.
+@@sol
+let () = [3; 1; 2]
+  |> List.sort compare
+  |> List.iter (fun x -> Printf.printf "%d\n" x)
+
+@@lesson Folding
+`List.fold_left f start list` combines a list into one value. Here it adds everything up, starting from 0.
+@@ex
+let total = List.fold_left (fun acc x -> acc + x) 0 [5; 10; 15]
+let () = print_int total
+@@task
+Multiply all of `[1; 2; 3; 4; 5]` together with `fold_left` (start from 1).
+@@sol
+let product = List.fold_left (fun acc x -> acc * x) 1 [1; 2; 3; 4; 5]
+let () = print_int product
+
+@@lesson Your own types
+`type` makes your own type with **constructors**. Pattern matching then handles each one.
+@@ex
+type shape = Circle of float | Square of float
+let area s = match s with
+  | Circle r -> 3.14 *. r *. r
+  | Square a -> a *. a
+let () = Printf.printf "%.2f\n" (area (Circle 1.0))
+@@task
+Add a `Rect of float * float` (width and height) to the type, and print the area of `Rect (2.0, 3.0)`.
+@@sol
+type shape = Circle of float | Square of float | Rect of float * float
+let area s = match s with
+  | Circle r -> 3.14 *. r *. r
+  | Square a -> a *. a
+  | Rect (w, h) -> w *. h
+let () = Printf.printf "%.2f\n" (area (Rect (2.0, 3.0)))
+
+@@lesson Final: options
+OCaml has no "null". Instead, `Some x` means there is a value and `None` means there isn't, and `match` forces you to handle both.
+@@ex
+let safe_div a b = if b = 0 then None else Some (a / b)
+let show r = match r with
+  | Some v -> Printf.printf "answer %d\n" v
+  | None -> print_endline "can't divide by zero"
+let () = show (safe_div 10 2); show (safe_div 1 0)
+@@task
+Make `first lst` that gives back `Some` of the first item, or `None` for an empty list, and print the results for `[7; 8]` and `[]` like the example.
+@@sol
+let first lst = match lst with
+  | [] -> None
+  | h :: _ -> Some h
+let show r = match r with
+  | Some v -> Printf.printf "answer %d\n" v
+  | None -> print_endline "empty"
+let () = show (first [7; 8]); show (first [])

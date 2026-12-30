@@ -83,6 +83,8 @@ piet
 mojo
 starlark
 micropython
+ocaml
+fsharp
 whitespace
 esp32
 puzzles
