@@ -1,0 +1,247 @@
+@@course
+id: nocheesepy
+name: Python Without Cheese
+lang: nocheesepy
+icon: 🐍
+color: #3776AB
+blurb: Just Python. Absolutely no cheese.
+about: **Python Without Cheese** is the opposite of A Python With Cheese: it's just **Python**. `print("hi")` prints `hi`, and that's it. No 🧀, ever. Use it to compare with its cheesy cousin, or when you're simply not in the mood for dairy.
+
+@@unit No cheese
+@@review
+What does print("hi") print here?
+* hi
+- hi 🧀
+- cheese hi
+
+What does an empty print() print?
+* An empty line
+- Just 🧀
+- An error
+
+Is this real Python?
+* Yes, just plain Python
+- No, it's made of cheese
+- Only on Fridays
+
+@@lesson Hello, cheese
+Print something. Just the text, no cheese.
+@@ex
+print("Hello, world!")
+@@task
+Print `I like cheese`.
+@@sol
+print("I like cheese")
+
+@@lesson Numbers
+Maths works like normal Python, because it is normal Python.
+@@ex
+print(6 * 7)
+print(10 / 4)
+@@task
+Print 123 + 456.
+@@sol
+print(123 + 456)
+
+@@lesson Variables
+Variables are normal Python.
+@@ex
+cheese_type = "cheddar"
+slices = 3
+print(cheese_type, slices)
+@@task
+Make `mice = 5` and `traps = 2` and print how many mice escape (mice minus traps).
+@@sol
+mice = 5
+traps = 2
+print(mice - traps)
+
+@@lesson Many prints
+Every print starts a new line. Still no cheese.
+@@ex
+print("one")
+print("two")
+print("three")
+@@task
+Print `ready`, `set` and `go` on three lines.
+@@sol
+print("ready")
+print("set")
+print("go")
+
+@@lesson f-strings
+f-strings put values inside text.
+@@ex
+name = "Brie"
+age = 2
+print(f"{name} is {age} weeks old")
+@@task
+Make `cheese = "Gouda"` and print `My favourite is Gouda` with an f-string.
+@@sol
+cheese = "Gouda"
+print(f"My favourite is {cheese}")
+
+@@unit Logic
+@@review
+How many cheeses does a loop that prints 3 times make?
+* 0, there is no cheese here
+- 3
+- 1
+
+What does input() do?
+* Reads a line from the Input
+- Prints cheese
+- Ends the program
+
+What does if do?
+* Runs code only when something is true
+- Adds cheese
+- Repeats code
+
+@@lesson If and else
+Normal Python decisions.
+@@ex
+smell = 9
+if smell > 7:
+    print("Very stinky")
+else:
+    print("Mild")
+@@task
+Make `holes = 12`. Print `Swiss` if it has more than 10 holes, otherwise `Not Swiss`.
+@@sol
+holes = 12
+if holes > 10:
+    print("Swiss")
+else:
+    print("Not Swiss")
+
+@@lesson Loops
+A loop can print lots of lines.
+@@ex
+for i in range(3):
+    print("slice", i + 1)
+@@task
+Print the numbers 1 to 5.
+@@sol
+for i in range(1, 6):
+    print(i)
+
+@@lesson While
+While loops are normal Python too.
+@@ex
+n = 3
+while n > 0:
+    print(n)
+    n -= 1
+print("Say cheese!")
+@@task
+Count down from 5 to 1, then print `Cheese!`.
+@@sol
+n = 5
+while n > 0:
+    print(n)
+    n -= 1
+print("Cheese!")
+
+@@lesson Input
+`input()` reads a line from the Input.
+@@ex
+name = input()
+print("Hello,", name)
+@@stdin
+Ava
+@@task
+Read a number and print it doubled.
+@@stdin
+21
+@@sol
+n = int(input())
+print(n * 2)
+
+@@lesson Printing in one line
+`end=" "` stops print starting a new line.
+@@ex
+print("Hello", end=" ")
+print("there")
+@@task
+Print `A`, then `B` on the same line using `end=" "`.
+@@sol
+print("A", end=" ")
+print("B")
+
+@@unit Functions
+@@review
+What does def do?
+* Makes a function
+- Deletes something
+- Prints
+
+How do you print a list?
+* print(my_list)
+- You can't
+- With list()
+
+How much cheese is in this language?
+* None at all
+- A little
+- Lots
+
+@@lesson Functions
+Functions can print things too.
+@@ex
+def greet(name):
+    print("Welcome,", name)
+
+greet("Cheddar")
+greet("Feta")
+@@task
+Make `def order(cheese)` that prints `One <cheese> please`, and order Gouda and Brie.
+@@sol
+def order(cheese):
+    print("One", cheese, "please")
+
+order("Gouda")
+order("Brie")
+
+@@lesson Lists
+Lists are normal Python. Printing a whole list shows it in square brackets.
+@@ex
+board = ["cheddar", "brie", "gouda"]
+print(board)
+print(len(board))
+@@task
+Make a list of 3 cheeses and print each one with a for loop.
+@@sol
+board = ["cheddar", "brie", "gouda"]
+for c in board:
+    print(c)
+
+@@lesson Return values
+`return` gives a value back without printing it, so nothing shows until you print it.
+@@ex
+def slices(cheeses):
+    return cheeses * 8
+
+total = slices(3)
+print(total)
+@@task
+Make `def area(w, h)` that returns w × h, and print `area(6, 7)`.
+@@sol
+def area(w, h):
+    return w * h
+
+print(area(6, 7))
+
+@@lesson Final: cheese shop
+The final order: a little cheese shop menu with prices.
+@@ex
+menu = {"cheddar": 3, "brie": 5}
+for name, price in menu.items():
+    print(f"{name}: ${price}")
+@@task
+Make a menu with gouda for 4 and feta for 2, print each item, then print the total price.
+@@sol
+menu = {"gouda": 4, "feta": 2}
+for name, price in menu.items():
+    print(f"{name}: ${price}")
+print("Total:", sum(menu.values()))

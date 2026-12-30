@@ -89,6 +89,7 @@ wasm
 arnoldc
 rockstar
 cheesepy
+nocheesepy
 whitespace
 esp32
 puzzles
