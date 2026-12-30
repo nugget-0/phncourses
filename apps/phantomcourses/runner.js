@@ -107,6 +107,8 @@
     return (ln ? 'Line ' + ln + ': ' : '') + lines[lines.length - 1];
   }
 
+  function fixLine(err, off) { return err ? String(err).replace(/^Line (\d+)/, function (m, n) { return 'Line ' + Math.max(1, n - off); }) : err; }
+
   async function runPython(code, stdin) {
     var p = await getPy();
     var out = '';
@@ -356,6 +358,28 @@
       var resL = await runLua(lu.lua, stdin);
       resL.err = G.Luau.fixError(resL.err);
       return resL;
+    }
+    case 'mojo': {
+      await load('langs5.js');
+      var mj = G.PyFam.mojo(code), off = mj.split('\n').length - code.replace(/\r/g, '').split('\n').length - (/^def\s+main\s*\(/m.test(mj) ? 3 : 1);
+      var resM = await runPython(mj, stdin);
+      resM.err = G.PyFam.mojoFix(fixLine(resM.err, off));
+      return resM;
+    }
+    case 'starlark': {
+      await load('langs5.js');
+      var bad = G.PyFam.starlarkCheck(code);
+      if (bad) return { out: '', err: bad };
+      var resS = await runPython(G.PyFam.starlarkPrelude + code, stdin);
+      resS.err = fixLine(resS.err, G.PyFam.starlarkPrelude.split('\n').length - 1);
+      if (resS.err) resS.err = resS.err.replace(/SystemExit: /, '');
+      return resS;
+    }
+    case 'micropython': {
+      await load('langs5.js');
+      var pyRes = await runPython(G.PyFam.microPrelude + code, stdin);
+      pyRes.err = fixLine(pyRes.err, G.PyFam.microPrelude.split('\n').length - 1);
+      return pyRes;
     }
     case 'gdscript': {
       await load('langs4.js');

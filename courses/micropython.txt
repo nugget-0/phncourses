@@ -1,0 +1,334 @@
+@@course
+id: micropython
+name: MicroPython
+lang: micropython
+icon: 🔌
+color: #2B2B2B
+blurb: Python for tiny computers. Blink LEDs and read sensors on a pretend board.
+about: **MicroPython** (2014) is Python shrunk down to run on **microcontrollers**: tiny computers like the ESP32 and Raspberry Pi Pico that blink lights, spin motors and read sensors. `print("hi")` works just like normal Python. The `machine` module talks to the board: `Pin(2, Pin.OUT)` is pin 2 as an output, `.on()` and `.off()` switch it. `time.sleep(0.5)` and `time.sleep_ms(500)` wait. Here it runs on a **pretend board** that prints what happens, like `[pin 2 ON]` and `[wait 500 ms]`.
+
+@@unit Blinky
+@@review
+What is a microcontroller?
+* A tiny computer that controls things like lights and motors
+- A small keyboard
+- A phone app
+
+What does Pin(2, Pin.OUT) make?
+* Pin 2, set up as an output
+- A list of 2 pins
+- A button
+
+What does time.sleep_ms(500) do?
+* Waits half a second
+- Sleeps for 500 seconds
+- Turns the board off
+
+@@lesson Hello, board
+MicroPython is just Python, so `print` works.
+@@ex
+print("Hello from a tiny computer!")
+@@task
+Print `Board ready`.
+@@sol
+print("Board ready")
+
+@@lesson Light an LED
+`from machine import Pin` gets the Pin tool. `Pin(2, Pin.OUT)` sets up pin 2 as an output, and `.on()` switches it on.
+@@ex
+from machine import Pin
+led = Pin(2, Pin.OUT)
+led.on()
+@@task
+Switch on an LED on pin 5.
+@@sol
+from machine import Pin
+led = Pin(5, Pin.OUT)
+led.on()
+
+@@lesson Blink
+`import time` gets the timing tools. On, wait, off: that's a blink.
+@@ex
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+led.on()
+time.sleep_ms(250)
+led.off()
+@@task
+Switch pin 2 on, wait 1000 ms, then switch it off.
+@@sol
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+led.on()
+time.sleep_ms(1000)
+led.off()
+
+@@lesson Blink forever... ish
+Real boards blink with `while True:`, but here we use a `for` loop so it stops.
+@@ex
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+for i in range(3):
+    led.on()
+    time.sleep(0.5)
+    led.off()
+    time.sleep(0.5)
+@@task
+Blink pin 2 twice, with 200 ms waits.
+@@sol
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+for i in range(2):
+    led.on()
+    time.sleep_ms(200)
+    led.off()
+    time.sleep_ms(200)
+
+@@lesson Toggle
+`.toggle()` flips an LED: on becomes off and off becomes on. `.value()` tells you what it is now.
+@@ex
+from machine import Pin
+led = Pin(2, Pin.OUT)
+led.toggle()
+print(led.value())
+led.toggle()
+print(led.value())
+@@task
+Toggle pin 4 three times, then print its value (it should be `1`).
+@@sol
+from machine import Pin
+led = Pin(4, Pin.OUT)
+for i in range(3):
+    led.toggle()
+print(led.value())
+
+@@unit Sensors and brightness
+@@review
+What does PWM do to an LED?
+* Changes how bright it is by flickering very fast
+- Changes its colour
+- Unplugs it
+
+What does ADC read?
+* A sensor's value, as a number
+- Text from a keyboard
+- The time
+
+Why put repeated steps in a function?
+* So you can reuse them, like blink(3)
+- Functions are faster than loops
+- You have to
+
+@@lesson Functions for blinking
+Put the blink in a function so you can reuse it.
+@@ex
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+
+def blink(times):
+    for i in range(times):
+        led.on()
+        time.sleep_ms(100)
+        led.off()
+        time.sleep_ms(100)
+
+blink(2)
+@@task
+Make `blink(times, ms)` that also takes the wait time, and call `blink(1, 300)`.
+@@sol
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+
+def blink(times, ms):
+    for i in range(times):
+        led.on()
+        time.sleep_ms(ms)
+        led.off()
+        time.sleep_ms(ms)
+
+blink(1, 300)
+
+@@lesson Brightness
+`PWM` flickers a pin very fast to make an LED dimmer or brighter. `duty` goes from 0 (off) to 1023 (full).
+@@ex
+from machine import Pin, PWM
+led = PWM(Pin(2))
+led.duty(1023)
+led.duty(512)
+led.duty(0)
+@@task
+Fade pin 2 up in 4 steps: duty 0, 341, 682 and 1023 (use a loop with `range(4)` and `i * 341`).
+@@sol
+from machine import Pin, PWM
+led = PWM(Pin(2))
+for i in range(4):
+    led.duty(i * 341)
+
+@@lesson Reading a sensor
+`ADC` reads a sensor like a light sensor or a dial. On an ESP32, `.read()` gives 0 to 4095. Our pretend sensor always reads 2048.
+@@ex
+from machine import Pin, ADC
+sensor = ADC(Pin(34))
+print(sensor.read())
+@@task
+Read the sensor and print it as a percentage of 4095 (round it with `round`).
+@@sol
+from machine import Pin, ADC
+sensor = ADC(Pin(34))
+print(round(sensor.read() / 4095 * 100))
+
+@@lesson Deciding
+Use `if` to react to a sensor: here an LED switches on when it's dark.
+@@ex
+from machine import Pin, ADC
+light = ADC(Pin(34))
+led = Pin(2, Pin.OUT)
+if light.read() < 3000:
+    led.on()
+    print("Dark, light on")
+else:
+    print("Bright enough")
+@@task
+If the sensor reads more than 1000, switch on pin 5 and print `Too hot!`.
+@@sol
+from machine import Pin, ADC
+sensor = ADC(Pin(34))
+fan = Pin(5, Pin.OUT)
+if sensor.read() > 1000:
+    fan.on()
+    print("Too hot!")
+
+@@lesson Timing
+`time.ticks_ms()` is how many milliseconds have passed, so you can measure how long things take.
+@@ex
+import time
+start = time.ticks_ms()
+time.sleep_ms(300)
+time.sleep_ms(200)
+print(time.ticks_diff(time.ticks_ms(), start), "ms passed")
+@@task
+Wait 3 times for 150 ms in a loop and print how many ms passed.
+@@sol
+import time
+start = time.ticks_ms()
+for i in range(3):
+    time.sleep_ms(150)
+print(time.ticks_diff(time.ticks_ms(), start), "ms passed")
+
+@@unit Projects
+@@review
+How do you control 3 LEDs easily?
+* Put the pins in a list and loop over it
+- Copy the code 3 times only
+- You can only have 1 LED
+
+What is SOS in Morse code?
+* 3 short, 3 long, 3 short
+- 3 long
+- 1 short 1 long
+
+What does MicroPython run on?
+* Microcontrollers like the ESP32 and Pi Pico
+- Only laptops
+- Only phones
+
+@@lesson Traffic light
+Keep several pins in a list.
+@@ex
+from machine import Pin
+import time
+red = Pin(1, Pin.OUT)
+yellow = Pin(2, Pin.OUT)
+green = Pin(3, Pin.OUT)
+for light in [green, yellow, red]:
+    light.on()
+    time.sleep(1)
+    light.off()
+@@task
+Light pins 6, 7 and 8 one after another, 500 ms each (on, wait, off).
+@@sol
+from machine import Pin
+import time
+leds = [Pin(6, Pin.OUT), Pin(7, Pin.OUT), Pin(8, Pin.OUT)]
+for led in leds:
+    led.on()
+    time.sleep_ms(500)
+    led.off()
+
+@@lesson Counting
+A counter that goes up each time round, and stops with `break`.
+@@ex
+import time
+count = 0
+while True:
+    count += 1
+    print("tick", count)
+    time.sleep_ms(100)
+    if count == 3:
+        break
+@@task
+Count to 5 the same way, printing `beep 1` to `beep 5`.
+@@sol
+import time
+count = 0
+while True:
+    count += 1
+    print("beep", count)
+    time.sleep_ms(100)
+    if count == 5:
+        break
+
+@@lesson Binary lights
+4 LEDs can show any number from 0 to 15 in binary. `(n >> i) & 1` is bit i of n.
+@@ex
+from machine import Pin
+leds = [Pin(i, Pin.OUT) for i in range(4)]
+n = 5
+for i in range(4):
+    leds[i].value((n >> i) & 1)
+@@task
+Show the number 10 on the 4 LEDs.
+@@sol
+from machine import Pin
+leds = [Pin(i, Pin.OUT) for i in range(4)]
+n = 10
+for i in range(4):
+    leds[i].value((n >> i) & 1)
+
+@@lesson Final: SOS
+Morse code SOS is 3 short flashes, 3 long and 3 short. Make functions for a dot and a dash.
+@@ex
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+
+def flash(ms):
+    led.on()
+    time.sleep_ms(ms)
+    led.off()
+    time.sleep_ms(100)
+
+for ms in [100, 300]:
+    flash(ms)
+@@task
+Flash SOS: 3 flashes of 100 ms, 3 of 300 ms, then 3 of 100 ms.
+@@sol
+from machine import Pin
+import time
+led = Pin(2, Pin.OUT)
+
+def flash(ms):
+    led.on()
+    time.sleep_ms(ms)
+    led.off()
+    time.sleep_ms(100)
+
+for ms in [100, 300, 100]:
+    for i in range(3):
+        flash(ms)

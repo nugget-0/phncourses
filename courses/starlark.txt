@@ -1,0 +1,246 @@
+@@course
+id: starlark
+name: Starlark
+lang: starlark
+icon: ⭐
+color: #43A047
+blurb: The calm, safe Python used to describe how big projects get built.
+about: **Starlark** (2015, from Google) is a small, safe version of Python used in build systems like **Bazel**, where it describes how huge projects get built. `print("hi")` works and it looks just like Python, but it **leaves things out on purpose** so programs always finish and can't break anything: no `while` loops, no recursion (functions calling themselves), no classes, no `try` and no imports. It has `struct(...)` to group values and `fail("message")` to stop with an error.
+
+@@unit Python, but calmer
+@@review
+Which of these does Starlark NOT have?
+* while loops
+- for loops
+- functions
+
+Where is Starlark used?
+* Build systems like Bazel
+- Making games
+- Phone apps
+
+Why does Starlark leave things out?
+* So programs always finish and stay safe
+- To be harder
+- Because it's unfinished
+
+@@lesson Hello, Starlark
+It looks just like Python.
+@@ex
+print("Hello, Starlark!")
+@@task
+Print `Build all the things`.
+@@sol
+print("Build all the things")
+
+@@lesson Variables
+Variables work like Python. In Starlark, a value at the top level can't be changed after it's set, so make a new name instead.
+@@ex
+name = "app"
+version = 3
+print(name, "version", version)
+@@task
+Make `files = 12` and `tests = 5` and print the total.
+@@sol
+files = 12
+tests = 5
+print(files + tests)
+
+@@lesson Lists
+Lists hold several values. `len` counts them and `+` joins two lists.
+@@ex
+srcs = ["main.c", "util.c"]
+hdrs = ["util.h"]
+all_files = srcs + hdrs
+print(len(all_files), all_files)
+@@task
+Make a list of three file names and print how many there are.
+@@sol
+files = ["a.py", "b.py", "c.py"]
+print(len(files))
+
+@@lesson Dictionaries
+A dict maps keys to values, just like Python.
+@@ex
+sizes = {"small": 1, "big": 10}
+print(sizes["big"])
+print(sizes.keys())
+@@task
+Make a dict with `"name": "game"` and `"tests": 4`, and print the name.
+@@sol
+info = {"name": "game", "tests": 4}
+print(info["name"])
+
+@@lesson Strings
+Strings have handy methods like `.upper()`, `.split()` and `.format()`, and `%` formatting.
+@@ex
+name = "cake"
+print(name.upper())
+print("Hello, {}!".format(name))
+print("%s has %d letters" % (name, len(name)))
+@@task
+Print `build: OK` using `"{}: {}".format(...)`.
+@@sol
+print("{}: {}".format("build", "OK"))
+
+@@unit Loops and functions
+@@review
+How do you repeat something 5 times in Starlark?
+* for i in range(5):
+- while i < 5:
+- repeat 5:
+
+What happens if a function calls itself?
+* Starlark refuses: no recursion allowed
+- It loops forever
+- It works like Python
+
+What is [x * 2 for x in nums]?
+* A list comprehension: a new list with every number doubled
+- A for loop that prints
+- An error
+
+@@lesson For loops
+`for` loops are fine (they always finish), but there's no `while`.
+@@ex
+for name in ["lib", "app", "test"]:
+    print("building", name)
+@@task
+Print `step 1` to `step 4` with a for loop.
+@@sol
+for i in range(1, 5):
+    print("step", i)
+
+@@lesson If and else
+`if`, `elif` and `else` work like Python.
+@@ex
+size = 120
+if size > 100:
+    print("big")
+else:
+    print("small")
+@@task
+Make `errors = 0`. Print `All good` if it's 0, otherwise `Fix it`.
+@@sol
+errors = 0
+if errors == 0:
+    print("All good")
+else:
+    print("Fix it")
+
+@@lesson Functions
+`def` makes functions, with default values and named arguments, like Python.
+@@ex
+def greet(name, punct = "!"):
+    return "Hi " + name + punct
+
+print(greet("Bazel"))
+print(greet("Starlark", punct = "?"))
+@@task
+Make `def area(w, h)` that gives back w × h, and print `area(6, 7)`.
+@@sol
+def area(w, h):
+    return w * h
+
+print(area(6, 7))
+
+@@lesson List comprehensions
+A short way to build a list from another one.
+@@ex
+nums = [1, 2, 3, 4]
+print([n * n for n in nums])
+print([n for n in nums if n % 2 == 0])
+@@task
+Turn `["a.c", "b.c"]` into `["a.o", "b.o"]` with a comprehension and `.replace`.
+@@sol
+srcs = ["a.c", "b.c"]
+print([s.replace(".c", ".o") for s in srcs])
+
+@@lesson No while, no recursion
+Try running this: Starlark refuses the `while` loop. Every loop has to be a `for` over something, so the program is guaranteed to finish.
+@@ex
+n = 3
+while n > 0:
+    print(n)
+@@task
+Count down 3, 2, 1 the Starlark way, with a for loop over `range(3, 0, -1)`.
+@@sol
+for n in range(3, 0, -1):
+    print(n)
+
+@@unit Build files
+@@review
+What does struct(name = "x") make?
+* A value with named fields you read with a dot, like s.name
+- A class
+- A dictionary with brackets
+
+What does fail("message") do?
+* Stops the program with that error message
+- Prints a warning and continues
+- Skips a line
+
+What do build files describe?
+* How to build a project: which files make which programs
+- How fast the computer is
+- Game levels
+
+@@lesson Structs
+`struct(...)` groups values with names. Read them with a dot.
+@@ex
+app = struct(name = "game", srcs = ["main.c"])
+print(app.name)
+print(app)
+@@task
+Make `struct(name = "server", port = 8080)` and print its port.
+@@sol
+s = struct(name = "server", port = 8080)
+print(s.port)
+
+@@lesson Failing loudly
+`fail(...)` stops everything with an error message. Build files use it when something is set up wrong.
+@@ex
+version = 2
+if version < 1:
+    fail("version must be at least 1")
+print("version ok")
+@@task
+Make `name = "app"`. If it's empty, call `fail("name is empty")`, otherwise print `name ok`. (Try changing it to an empty name to see it fail!)
+@@sol
+name = "app"
+if name == "":
+    fail("name is empty")
+print("name ok")
+
+@@lesson Making targets
+Real build files call functions like `cc_binary(name = ..., srcs = ...)` to describe what to build. Here's a pretend one that just prints what it would build.
+@@ex
+def cc_binary(name, srcs):
+    print("build", name, "from", ", ".join(srcs))
+
+cc_binary(name = "hello", srcs = ["hello.c"])
+cc_binary(name = "game", srcs = ["game.c", "draw.c"])
+@@task
+Use the same `cc_binary` to describe a program `tool` made from `tool.c` and `args.c`.
+@@sol
+def cc_binary(name, srcs):
+    print("build", name, "from", ", ".join(srcs))
+
+cc_binary(name = "tool", srcs = ["tool.c", "args.c"])
+
+@@lesson Final: many targets
+Loops can make lots of targets at once.
+@@ex
+def test(name):
+    print("test", name + "_test")
+
+for n in ["math", "text"]:
+    test(n)
+@@task
+Make a test target for each of `"login"`, `"cart"` and `"pay"`.
+@@sol
+def test(name):
+    print("test", name + "_test")
+
+for n in ["login", "cart", "pay"]:
+    test(n)

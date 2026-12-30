@@ -80,6 +80,9 @@ hexagony
 shakespeare
 chef
 piet
+mojo
+starlark
+micropython
 whitespace
 esp32
 puzzles

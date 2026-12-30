@@ -1,0 +1,326 @@
+@@course
+id: mojo
+name: Mojo
+lang: mojo
+icon: 🔥
+color: #FF4F1F
+blurb: Python made fast for AI. Same print("hi"), plus fn, var and types.
+about: **Mojo** (2023) was made by the team behind Swift to be **as easy as Python and as fast as C**, especially for AI. It looks like Python: `print("hi")` works, indentation makes blocks and `#` starts a comment. But it adds `fn` for fast functions with **types** (`fn add(a: Int, b: Int) -> Int:`), `var` to make variables, and `struct` for your own types. A Mojo program starts at `fn main():`. (Our version runs your Mojo on Python, so it's about learning the language, not about speed.)
+
+@@unit First steps
+@@review
+Where does a Mojo program start?
+* fn main():
+- The first line
+- A function called start
+
+What does var do?
+* Makes a new variable
+- Prints a value
+- Ends the program
+
+Which one is a Mojo type for whole numbers?
+* Int
+- Number
+- Whole
+
+@@lesson Hello, Mojo
+A Mojo program starts at `fn main():`. Everything inside it is indented. `print` works just like Python.
+@@ex
+fn main():
+    print("Hello, Mojo!")
+@@task
+Print `Fast like a rocket`.
+@@sol
+fn main():
+    print("Fast like a rocket")
+
+@@lesson Variables
+`var` makes a variable. You can change it later.
+@@ex
+fn main():
+    var score = 10
+    score = score + 5
+    print("Score:", score)
+@@task
+Make a variable `lives` that starts at 3, take 1 away, and print `Lives: 2`.
+@@sol
+fn main():
+    var lives = 3
+    lives = lives - 1
+    print("Lives:", lives)
+
+@@lesson Types
+You can say what **type** a variable is: `Int` for whole numbers, `Float64` for decimals, `String` for text and `Bool` for True/False. Types help Mojo make your code fast.
+@@ex
+fn main():
+    var age: Int = 12
+    var height: Float64 = 1.52
+    var name: String = "Ava"
+    print(name, age, height)
+@@task
+Make `speed: Float64 = 9.5` and `laps: Int = 4`, and print the speed times the laps.
+@@sol
+fn main():
+    var speed: Float64 = 9.5
+    var laps: Int = 4
+    print(speed * laps)
+
+@@lesson Maths
+`+ - * /` work like Python. `//` divides and rounds down, `%` is the remainder and `**` is "to the power of".
+@@ex
+fn main():
+    print(7 + 3, 7 - 3, 7 * 3)
+    print(7 // 2, 7 % 2, 2 ** 10)
+@@task
+Print 17 // 5 and 17 % 5 on one line.
+@@sol
+fn main():
+    print(17 // 5, 17 % 5)
+
+@@lesson If and else
+`if`, `elif` and `else` work just like Python.
+@@ex
+fn main():
+    var temp = 31
+    if temp > 30:
+        print("Hot!")
+    elif temp > 20:
+        print("Nice")
+    else:
+        print("Cold")
+@@task
+Make `score = 75`. Print `Pass` if it's 50 or more, otherwise `Try again`.
+@@sol
+fn main():
+    var score = 75
+    if score >= 50:
+        print("Pass")
+    else:
+        print("Try again")
+
+@@unit Functions and loops
+@@review
+How do you write a fast Mojo function that takes an Int?
+* fn double(x: Int) -> Int:
+- function double(x)
+- def double(Int x)
+
+What does -> Int mean?
+* The function gives back an Int
+- It prints an Int
+- It points at an Int
+
+How do you loop 5 times?
+* for i in range(5):
+- loop 5:
+- repeat(5)
+
+@@lesson For loops
+`for i in range(n):` loops n times, with i going 0, 1, 2 ...
+@@ex
+fn main():
+    for i in range(3):
+        print("Round", i + 1)
+@@task
+Print the numbers 1 to 5, one per line.
+@@sol
+fn main():
+    for i in range(1, 6):
+        print(i)
+
+@@lesson While loops
+`while` keeps going while something is true.
+@@ex
+fn main():
+    var n = 3
+    while n > 0:
+        print(n)
+        n -= 1
+    print("Go!")
+@@task
+Start at 1 and keep doubling while it's under 100, printing each number.
+@@sol
+fn main():
+    var n = 1
+    while n < 100:
+        print(n)
+        n *= 2
+
+@@lesson Your own functions
+`fn` makes a function. With `fn`, you say the type of every argument and what it gives back with `->`.
+@@ex
+fn greet(name: String):
+    print("Hi,", name)
+
+fn main():
+    greet("Mojo")
+    greet("Python")
+@@task
+Make `fn shout(word: String)` that prints the word followed by `!!!`, and call it with `hey`.
+@@sol
+fn shout(word: String):
+    print(word + "!!!")
+
+fn main():
+    shout("hey")
+
+@@lesson Giving back values
+`-> Int` says the function gives back an Int, and `return` gives it back.
+@@ex
+fn square(x: Int) -> Int:
+    return x * x
+
+fn main():
+    print(square(9))
+@@task
+Make `fn add(a: Int, b: Int) -> Int` and print `add(20, 22)`.
+@@sol
+fn add(a: Int, b: Int) -> Int:
+    return a + b
+
+fn main():
+    print(add(20, 22))
+
+@@lesson Lists
+`List[Int]()` makes an empty list of Ints. `.append` adds to it, `len` counts it, and `[i]` gets an item.
+@@ex
+fn main():
+    var nums = List[Int]()
+    nums.append(4)
+    nums.append(7)
+    print(len(nums), nums[0] + nums[1])
+@@task
+Make a `List[Int]`, append 1 to 5 with a loop, then print the total.
+@@sol
+fn main():
+    var nums = List[Int]()
+    for i in range(1, 6):
+        nums.append(i)
+    var total = 0
+    for i in range(len(nums)):
+        total += nums[i]
+    print(total)
+
+@@unit Structs
+@@review
+What is a struct?
+* Your own type, holding values and functions together
+- A kind of loop
+- A list
+
+What does __init__ do in a struct?
+* Sets up a new one when you make it
+- Deletes it
+- Prints it
+
+What does self mean inside a struct's fn?
+* The struct the function is working on
+- The whole program
+- The main function
+
+@@lesson Text
+Strings can be joined with `+`, and `len` counts their letters. `str(x)` turns a number into text.
+@@ex
+fn main():
+    var name: String = "Mojo"
+    print("I love " + name)
+    print(len(name))
+    print("Version " + str(25))
+@@task
+Make `word = "rocket"` and print `rocket has 6 letters` using `len` and `str`.
+@@sol
+fn main():
+    var word: String = "rocket"
+    print(word + " has " + str(len(word)) + " letters")
+
+@@lesson Your own types
+A `struct` is your own type. List its fields with `var`, and set them in `__init__`. `out self` means "the new one being made".
+@@ex
+struct Point:
+    var x: Int
+    var y: Int
+
+    fn __init__(out self, x: Int, y: Int):
+        self.x = x
+        self.y = y
+
+fn main():
+    var p = Point(3, 4)
+    print(p.x, p.y)
+@@task
+Make a `struct Pet` with `name: String` and `age: Int`, make one, and print its name and age.
+@@sol
+struct Pet:
+    var name: String
+    var age: Int
+
+    fn __init__(out self, name: String, age: Int):
+        self.name = name
+        self.age = age
+
+fn main():
+    var p = Pet("Penguin", 3)
+    print(p.name, p.age)
+
+@@lesson Methods
+Functions inside a struct are **methods**. They use `self` to get at the fields.
+@@ex
+struct Rect:
+    var w: Int
+    var h: Int
+
+    fn __init__(out self, w: Int, h: Int):
+        self.w = w
+        self.h = h
+
+    fn area(self) -> Int:
+        return self.w * self.h
+
+fn main():
+    var r = Rect(5, 3)
+    print(r.area())
+@@task
+Add a method `perimeter` to `Rect` that gives back 2 × (w + h), and print it for a 5 by 3 rectangle.
+@@sol
+struct Rect:
+    var w: Int
+    var h: Int
+
+    fn __init__(out self, w: Int, h: Int):
+        self.w = w
+        self.h = h
+
+    fn perimeter(self) -> Int:
+        return 2 * (self.w + self.h)
+
+fn main():
+    var r = Rect(5, 3)
+    print(r.perimeter())
+
+@@lesson Final: FizzBuzz
+The classic test! Count from 1 to 15. For multiples of 3 say Fizz, for multiples of 5 say Buzz, and for both say FizzBuzz.
+@@ex
+fn main():
+    for i in range(1, 16):
+        if i % 15 == 0:
+            print("FizzBuzz")
+        elif i % 3 == 0:
+            print("Fizz")
+        elif i % 5 == 0:
+            print("Buzz")
+        else:
+            print(i)
+@@task
+Do the same with 4 and 6 instead: `Fizz` for multiples of 4, `Buzz` for multiples of 6, `FizzBuzz` for multiples of 12, from 1 to 12.
+@@sol
+fn main():
+    for i in range(1, 13):
+        if i % 12 == 0:
+            print("FizzBuzz")
+        elif i % 4 == 0:
+            print("Fizz")
+        elif i % 6 == 0:
+            print("Buzz")
+        else:
+            print(i)

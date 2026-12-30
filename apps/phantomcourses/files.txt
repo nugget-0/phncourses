@@ -7,6 +7,7 @@ whitespace.js
 langs.js
 langs2.js
 scratch.js
+langs5.js
 piet.js
 plays.js
 hexagony.js
@@ -137,3 +138,6 @@ lessons/hexagony.txt
 lessons/shakespeare.txt
 lessons/chef.txt
 lessons/piet.txt
+lessons/mojo.txt
+lessons/starlark.txt
+lessons/micropython.txt
