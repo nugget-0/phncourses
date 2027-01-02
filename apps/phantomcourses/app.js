@@ -798,7 +798,7 @@ function autocomplete(wrap, ta, lang) {
   const charW = () => {
     if (cw) return cw;
     const s = document.createElement('span');
-    s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font-family:var(--mono);font-size:14px';
+    s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font-family:var(--mono);font-size:var(--fs,14px)';
     s.textContent = 'x'.repeat(40);
     wrap.append(s);
     cw = s.getBoundingClientRect().width / 40 || 8.4;
@@ -820,7 +820,7 @@ function autocomplete(wrap, ta, lang) {
     const before = ta.value.slice(0, ta.selectionStart);
     const lines = before.split('\n');
     const lh = parseFloat(getComputedStyle(ta).lineHeight) || 21;
-    const left = 12 + lines[lines.length - 1].length * charW() - ta.scrollLeft;
+    const left = ta.offsetLeft + 12 + lines[lines.length - 1].length * charW() - ta.scrollLeft;
     box.style.top = (12 + lines.length * lh + 2) + 'px';
     const maxL = wrap.clientWidth - box.offsetWidth - 4;
     box.style.left = Math.max(4, Math.min(left, maxL)) + 'px';
@@ -900,10 +900,27 @@ function autocomplete(wrap, ta, lang) {
     if (e.key === 'Escape') { e.preventDefault(); hide(); return true; }
     return false;
   };
-  return { update, hide, key, reposition: () => { if (!box.hidden) place(); } };
+  return { update, hide, key, charW, reposition: () => { if (!box.hidden) place(); } };
 }
 
-function editor(lang, value, onChange) {
+/* Playground settings (⚙️ in the Playground) */
+const PSET_DEF = { stick: true, undo: true, lines: true, errline: true, pairs: true, find: true, share: true, examples: true, cursor: false, size: 14 };
+const pset = k => P.pset && P.pset[k] != null ? P.pset[k] : PSET_DEF[k];
+// Undo history for each playground file, kept while the app is open.
+const HIST = {};
+function histFor(key, v) {
+  const h = HIST[key];
+  if (!h) return (HIST[key] = { u: [], r: [], cur: { v, p: 0 }, t: 0 });
+  if (h.cur.v !== v) { h.u.push(h.cur); h.r = []; h.cur = { v, p: 0 }; h.t = 0; }
+  return h;
+}
+const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`' };
+// Languages where a lone bracket or quote is normal, so closing them automatically would get in the way.
+const NO_PAIRS = new Set('ws bf malbolge inferno pixel grawlix ook befunge unlambda apl intercal hexagony shakespeare chef piet arnoldc rockstar fish j k lol emoji regex sed'.split(' '));
+const ONE_QUOTE = new Set('js ts bm three html python mojo starlark micropython cheesepy nocheesepy gdscript php ruby perl lua luau bash pwsh dart groovy r sql'.split(' '));
+const BACKTICK = new Set(['js', 'ts', 'bm', 'three']);
+const PY_LIKE = new Set(['python', 'mojo', 'starlark', 'micropython', 'cheesepy', 'nocheesepy', 'gdscript']);
+function editor(lang, value, onChange, opts) {
   if (lang === 'scratch' && window.Scratch) return Scratch.editor(value, onChange);
   const el = document.createElement('div');
   el.className = 'ed' + (lang === 'ws' ? ' ws' : '');
@@ -915,12 +932,125 @@ function editor(lang, value, onChange) {
   ta.setAttribute('autocomplete', 'off');
   ta.value = value || '';
   el.append(pre, ta);
+  const play = !!(opts && opts.play);
+  let gut = null, gutN = 0, band = null, mk = null, mkAt = null;
+  if (play) {
+    el.style.setProperty('--fs', pset('size') + 'px');
+    if (pset('lines')) {
+      gut = document.createElement('div');
+      gut.className = 'gut';
+      el.classList.add('num');
+      el.append(gut);
+    }
+  }
   const ac = autocomplete(el, ta, lang);
-  const paint = () => { pre.innerHTML = highlight(ta.value, lang) + '\n '; };
+  // Line numbers
+  const numbers = () => {
+    if (!gut || !el.isConnected) return;
+    const n = ta.value.split('\n').length;
+    if (n === gutN) return;
+    gutN = n;
+    gut.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+    el.style.setProperty('--gw', Math.ceil(Math.max(2, String(n).length) * ac.charW() + 16) + 'px');
+  };
+  const paint = () => { pre.innerHTML = highlight(ta.value, lang) + '\n '; numbers(); };
+  // Where a character sits inside the editor, in pixels
+  const at = pos => {
+    const ls = ta.value.slice(0, pos).split('\n'), lh = parseFloat(getComputedStyle(ta).lineHeight) || 21;
+    return { top: 12 + (ls.length - 1) * lh, left: ta.offsetLeft + 12 + ls[ls.length - 1].length * ac.charW() - ta.scrollLeft, lh, cw: ac.charW() };
+  };
+  const errLine = n => {
+    if (band) { band.remove(); band = null; }
+    if (!n || n > ta.value.split('\n').length) return;
+    const lh = parseFloat(getComputedStyle(ta).lineHeight) || 21;
+    band = document.createElement('div');
+    band.className = 'errband';
+    band.style.cssText = 'top:' + (12 + (n - 1) * lh) + 'px;height:' + lh + 'px';
+    el.append(band);
+  };
+  const placeMark = () => {
+    if (!mk) return;
+    const a = at(mkAt[0]);
+    mk.style.cssText = 'top:' + a.top + 'px;left:' + a.left + 'px;height:' + a.lh + 'px;width:' + Math.max(4, mkAt[1] * a.cw) + 'px';
+  };
+  // The box around the current Find result
+  const mark = (pos, len) => {
+    if (mk) { mk.remove(); mk = null; }
+    if (pos < 0) return;
+    mkAt = [pos, len];
+    mk = document.createElement('div');
+    mk.className = 'fmark';
+    el.append(mk);
+    const a = at(pos), x = a.left - ta.offsetLeft;
+    if (x < 0 || x + len * a.cw > ta.clientWidth - 12) { ta.scrollLeft = Math.max(0, ta.scrollLeft + x - ta.clientWidth / 3); sync(); }
+    placeMark();
+    mk.scrollIntoView({ block: 'nearest' });
+  };
   const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.max(150, ta.scrollHeight + 2) + 'px'; };
   const sync = () => { pre.scrollLeft = ta.scrollLeft; pre.scrollTop = ta.scrollTop; };
   let t;
-  ta.addEventListener('input', () => {
+  // Undo and redo (the playground only)
+  const H = play ? histFor(opts.hist, ta.value) : null;
+  const told = () => { if (opts && opts.onHist) opts.onHist(H.u.length, H.r.length); };
+  const apply = s => {
+    ta.value = s.v;
+    ta.setSelectionRange(s.p, s.p);
+    autoN = 0;
+    paint(); fit(); sync(); ac.hide(); errLine(0); mark(-1);
+    clearTimeout(t); t = null;
+    onChange && onChange(s.v);
+    told();
+  };
+  const undo = () => { if (H && H.u.length) { H.r.push(H.cur); H.cur = H.u.pop(); H.t = 0; apply(H.cur); } };
+  const redo = () => { if (H && H.r.length) { H.u.push(H.cur); H.cur = H.r.pop(); H.t = 0; apply(H.cur); } };
+  const edit = (v, p) => {
+    if (v === ta.value) return;
+    H.u.push(H.cur); H.r = []; H.cur = { v, p: p || 0 }; H.t = 0;
+    apply(H.cur);
+  };
+  const record = () => {
+    const v = ta.value, now = Date.now();
+    if (v === H.cur.v) return;
+    // Quick typing counts as one step
+    if (now - H.t > 700 || Math.abs(v.length - H.cur.v.length) > 2 || !H.u.length) { H.u.push(H.cur); if (H.u.length > 300) H.u.shift(); }
+    H.r = [];
+    H.cur = { v, p: ta.selectionStart };
+    H.t = now;
+    told();
+  };
+  // Closes brackets and quotes, types over ones it closed, and deletes empty pairs together
+  let autoN = 0;
+  const pairUp = e => {
+    if (!pset('pairs') || NO_PAIRS.has(lang) || e.isComposing) return;
+    const p = ta.selectionStart, v = ta.value, was = H.cur.v, put = (s, a, b) => { ta.setRangeText(s, a, b, 'preserve'); ta.setSelectionRange(p, p); };
+    if (p !== ta.selectionEnd) return;
+    if (e.inputType === 'deleteContentBackward') {
+      if (autoN > 0 && was.length === v.length + 1 && PAIRS[was[p]] && v[p] === PAIRS[was[p]]) { put('', p, p + 1); autoN--; }
+      return;
+    }
+    const d = e.data;
+    if (!d || d.length !== 1 || v[p - 1] !== d || v.length !== was.length + 1) return;
+    if (autoN > 0 && v[p] === d && /[)\]}"'`]/.test(d)) { put('', p, p + 1); autoN--; return; }
+    const close = PAIRS[d];
+    if (!close) return;
+    if (close === d) {
+      if ((d === "'" && !ONE_QUOTE.has(lang)) || (d === '`' && !BACKTICK.has(lang)) || (d === '"' && (lang === 'logo' || lang === 'latex' || lang === 'vb'))) return;
+      if (/[\w"'`\\]/.test(v[p - 2] || '')) return;
+    }
+    if (v[p] && !/[\s)\]},;:]/.test(v[p])) return;
+    put(close, p, p);
+    autoN++;
+  };
+  if (play) {
+    ['click', 'blur'].forEach(n => ta.addEventListener(n, () => { autoN = 0; }));
+    ta.addEventListener('scroll', placeMark);
+    ta.addEventListener('beforeinput', e => {
+      if (e.inputType === 'historyUndo') { e.preventDefault(); undo(); }
+      else if (e.inputType === 'historyRedo') { e.preventDefault(); redo(); }
+    });
+  }
+  ta.addEventListener('input', e => {
+    if (play) { pairUp(e); record(); errLine(0); mark(-1); if (opts.onType) opts.onType(); }
     paint(); fit(); sync();
     ac.update();
     clearTimeout(t);
@@ -936,15 +1066,22 @@ function editor(lang, value, onChange) {
     if (ac.key(e)) return;
     if (e.key === 'Tab') { e.preventDefault(); insertText(ta, lang === 'ws' ? 'T' : lang === 'make' ? '\t' : '  '); }
     else if (lang === 'ws') return;
-    else if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) {
+    else if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       const before = ta.value.slice(0, ta.selectionStart);
       const line = before.slice(before.lastIndexOf('\n') + 1);
       let ind = line.match(/^[ \t]*/)[0];
       const opens = /[{([]\s*$/.test(line) ||
-        (lang === 'python' && /:\s*(#.*)?$/.test(line)) ||
-        (lang === 'lua' && /(\bthen|\bdo|\bfunction\b.*\)|\brepeat|\belse)\s*$/.test(line)) ||
+        (PY_LIKE.has(lang) && /:\s*(#.*)?$/.test(line)) ||
+        ((lang === 'lua' || lang === 'luau') && /(\bthen|\bdo|\bfunction\b.*\)|\brepeat|\belse)\s*$/.test(line)) ||
         ((lang === 'ps' || lang === 'psg') && /^\s*(if|else|repeat|for each|count|make|try|catch)\b/.test(line) && !/\bend\s*$/.test(line));
+      // Enter between { and }: the closing bracket goes on its own line
+      if (play && ta.selectionStart === ta.selectionEnd && /[{([]\s*$/.test(line) && /[)\]}]/.test(ta.value[ta.selectionStart] || '')) {
+        insertText(ta, '\n' + ind + '  \n' + ind);
+        const p = ta.selectionStart - ind.length - 1;
+        ta.setSelectionRange(p, p);
+        return;
+      }
       if (opens) ind += '  ';
       insertText(ta, '\n' + ind);
     }
@@ -953,7 +1090,8 @@ function editor(lang, value, onChange) {
   return {
     el, ta,
     get: () => ta.value,
-    set: v => { ta.value = v; paint(); fit(); sync(); ac.hide(); onChange && onChange(v); },
+    at, errLine, mark, undo, redo, edit, hist: told,
+    set: v => { if (play) return edit(v, 0); ta.value = v; paint(); fit(); sync(); ac.hide(); onChange && onChange(v); },
     flush,
     refresh: () => { paint(); fit(); }
   };
@@ -1350,6 +1488,8 @@ function preview(box, lang, code, l) {
   box.innerHTML = '';
   const f = document.createElement('iframe');
   f.className = 'preview';
+  // Code from a share link was written by someone else: keep it away from this page's saved progress and account.
+  if (l && l.sandbox) f.setAttribute('sandbox', 'allow-scripts allow-modals allow-pointer-lock');
   if (lang === 'psg' || lang === 'three' || lang === 'logo' || lang === 'latex' || lang === 'glsl' || lang === 'pixel' || lang === 'piet') f.style.height = '62vh';
   box.append(f);
   return new Promise(res => {
@@ -3081,14 +3221,14 @@ const STARTER = {
   "json": "{\n  \"name\": \"Phantom Client\",\n  \"level\": 5,\n  \"games\": [\"Brickfist\", \"PhantomVM\"],\n  \"online\": true\n}\n",
   "yaml": "name: Phantom Client\nlevel: 5\ngames:\n  - Brickfist\n  - PhantomVM\nonline: true\n",
   "md": "# Phantom Client's Games\n\nI make **browser games** and *apps*.\n\n## Favourites\n\n- Brickfist\n- PhantomVM\n\n[My site](https://example.com)\n",
-  "php": "<?php\n$name = \"Nugget\";\necho \"Hello, $name!\\n\";\n\nfor ($i = 1; $i <= 3; $i++) {\n    echo \"Round $i\\n\";\n}\n",
-  "ruby": "name = \"Nugget\"\nputs \"Hello, #{name}!\"\n\n3.times do |i|\n  puts \"Round #{i + 1}\"\nend\n",
-  "r": "name <- \"Nugget\"\ncat(\"Hello,\", name, \"\\n\")\n\nscores <- c(40, 75, 60)\nprint(mean(scores))\n",
+  "php": "<?php\n$name = \"Phantom Client\";\necho \"Hello, $name!\\n\";\n\nfor ($i = 1; $i <= 3; $i++) {\n    echo \"Round $i\\n\";\n}\n",
+  "ruby": "name = \"Phantom Client\"\nputs \"Hello, #{name}!\"\n\n3.times do |i|\n  puts \"Round #{i + 1}\"\nend\n",
+  "r": "name <- \"Phantom Client\"\ncat(\"Hello,\", name, \"\\n\")\n\nscores <- c(40, 75, 60)\nprint(mean(scores))\n",
   "bf": "Prints Hi\n++++++++[>+++++++++<-]>.  H is 72\n+++++++++++++++++++++++++++++++++.  i is 105\n",
-  "lol": "HAI 1.2\nI HAS A name ITZ \"Nugget\"\nVISIBLE \"HAI \" name \"!\"\nIM IN YR loop UPPIN YR i TIL BOTH SAEM i AN 3\n  VISIBLE \"ROUND \" SUM OF i AN 1\nIM OUTTA YR loop\nKTHXBYE\n",
-  "emoji": "\ud83c\udfc1 \ud83c\udf47\n  \ud83d\udd24Nugget\ud83d\udd24 \u27a1\ufe0f name\n  \ud83d\ude00 \ud83d\udd24Hello, \ud83e\uddf2name\ud83e\uddf2!\ud83d\udd24\u2757\ufe0f\n  \ud83d\udd02 i \ud83c\udd95\u23e9 1 4\u2757\ufe0f \ud83c\udf47\n    \ud83d\ude00 \ud83d\udd24Round \ud83e\uddf2i\ud83e\uddf2\ud83d\udd24\u2757\ufe0f\n  \ud83c\udf49\n\ud83c\udf49\n",
-  "asm": "%include \"io.inc\"\n\nsection .data\nname db \"Nugget\", 0\n\nsection .text\nglobal main\nmain:\n    PRINT_STRING \"Hello, \"\n    PRINT_STRING name\n    NEWLINE\n    mov ecx, 3\n.again:\n    PRINT_DEC 4, ecx\n    NEWLINE\n    loop .again\n    xor eax, eax\n    ret\n",
-  "basic": "name$ = \"Nugget\"\nPRINT \"Hello, \"; name$; \"!\"\nFOR i = 1 TO 3\n    PRINT \"Round\"; i\nNEXT i\n",
+  "lol": "HAI 1.2\nI HAS A name ITZ \"Phantom Client\"\nVISIBLE \"HAI \" name \"!\"\nIM IN YR loop UPPIN YR i TIL BOTH SAEM i AN 3\n  VISIBLE \"ROUND \" SUM OF i AN 1\nIM OUTTA YR loop\nKTHXBYE\n",
+  "emoji": "\ud83c\udfc1 \ud83c\udf47\n  \ud83d\udd24Phantom Client\ud83d\udd24 \u27a1\ufe0f name\n  \ud83d\ude00 \ud83d\udd24Hello, \ud83e\uddf2name\ud83e\uddf2!\ud83d\udd24\u2757\ufe0f\n  \ud83d\udd02 i \ud83c\udd95\u23e9 1 4\u2757\ufe0f \ud83c\udf47\n    \ud83d\ude00 \ud83d\udd24Round \ud83e\uddf2i\ud83e\uddf2\ud83d\udd24\u2757\ufe0f\n  \ud83c\udf49\n\ud83c\udf49\n",
+  "asm": "%include \"io.inc\"\n\nsection .data\nname db \"Phantom Client\", 0\n\nsection .text\nglobal main\nmain:\n    PRINT_STRING \"Hello, \"\n    PRINT_STRING name\n    NEWLINE\n    mov ecx, 3\n.again:\n    PRINT_DEC 4, ecx\n    NEWLINE\n    loop .again\n    xor eax, eax\n    ret\n",
+  "basic": "name$ = \"Phantom Client\"\nPRINT \"Hello, \"; name$; \"!\"\nFOR i = 1 TO 3\n    PRINT \"Round\"; i\nNEXT i\n",
   "pascal": "program Hello;\nvar\n  name: string;\n  i: integer;\nbegin\n  name := 'Phantom Client';\n  writeln('Hello, ', name, '!');\n  for i := 1 to 3 do\n    writeln('Round ', i);\nend.\n",
   "cobol": "IDENTIFICATION DIVISION.\nPROGRAM-ID. HELLO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 WS-Phantom Client PIC X(10) VALUE \"Phantom Client\".\n01 WS-I    PIC 9.\nPROCEDURE DIVISION.\n    DISPLAY \"Hello, \" FUNCTION TRIM(WS-Phantom Client) \"!\"\n    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3\n        DISPLAY \"Round \" WS-I\n    END-PERFORM\n    STOP RUN.\n",
   "fortran": "program hello\n  implicit none\n  character(len=10) :: name\n  integer :: i\n  name = 'Phantom Client'\n  print *, 'Hello, ', trim(name), '!'\n  do i = 1, 3\n    print '(A, I0)', 'Round ', i\n  end do\nend program hello\n",
@@ -3138,34 +3278,153 @@ const STARTER = {
   "rockstar": "Say \"Hello, Phantom Client\"\nMy heart is a lovely day\nShout my heart\n",
   "cheesepy": "print(\"Hello, Phantom Client!\")\n",
   "nocheesepy": "print(\"Hello, Phantom Client!\")\n",
-  "false": "\"Hello, Nugget!\"\n",
+  "false": "\"Hello, Phantom Client!\"\n",
   "fish": "\"Hello, fish!\"roooooooooooo;\n",
-  "whenever": "1 print(\"Hello, Nugget!\");\n",
-  "j": "'Hello, Nugget!'\n",
-  "k": "`0:\"Hello, Nugget!\"\n",
-  "ada": "with Ada.Text_IO; use Ada.Text_IO;\n\nprocedure Main is\nbegin\n   Put_Line (\"Hello, Nugget!\");\nend Main;\n",
+  "whenever": "1 print(\"Hello, Phantom Client!\");\n",
+  "j": "'Hello, Phantom Client!'\n",
+  "k": "`0:\"Hello, Phantom Client!\"\n",
+  "ada": "with Ada.Text_IO; use Ada.Text_IO;\n\nprocedure Main is\nbegin\n   Put_Line (\"Hello, Phantom Client!\");\nend Main;\n",
   scratch: 'whenflag\nsay "Hello!" \nrepeat 4\n  move 50\n  turnr 90\nend\n',
   lua: 'local name = "Phantom Client"\nprint(name)\n',
   c: '#include <stdio.h>\n\nint main() {\n  printf("Hello from C!\\n");\n  return 0;\n}\n',
   cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello from C++!" << endl;\n  return 0;\n}\n',
   esp32: 'const int LED = 2;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED, OUTPUT);\n  Serial.println("Hello from the ESP32!");\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(500);\n  digitalWrite(LED, LOW);\n  delay(500);\n}\n'
 };
+const playName = lang => (PLAY.find(x => x[0] === lang) || [lang, lang])[1];
+// Puts code in a language's Scratch space. The old code stays in the undo history (blocks have no undo, so they're kept as a file).
+function setScratch(lang, code) {
+  if (window.__edFlush) window.__edFlush();
+  const key = 'play:' + lang, old = P.code[key] != null ? P.code[key] : STARTER[lang];
+  if (lang === 'scratch' && old !== STARTER[lang] && old !== code)
+    P.files.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: 'Old scratch', lang, code: old, at: Date.now() });
+  histFor(key, old);
+  P.playFile[lang] = null;
+  P.code[key] = code;
+  save();
+}
+// Buttons that replace code ask for a second tap first.
+function sure(btn, text, need, fn) {
+  if (!need || btn.dataset.sure) { fn(); return; }
+  const was = btn.textContent;
+  btn.dataset.sure = '1';
+  btn.textContent = text;
+  setTimeout(() => { delete btn.dataset.sure; btn.textContent = was; }, 2500);
+}
+
+/* Share links: the code is packed into the link itself, nothing is uploaded */
+const SHARE_BASE = 'https://phantomcourses.vercel.app/';
+const pipe = (bytes, tr) => new Response(new Blob([bytes]).stream().pipeThrough(tr)).arrayBuffer().then(b => new Uint8Array(b));
+async function shareLink(lang, code) {
+  let bytes = new TextEncoder().encode(code), kind = 'p';
+  try { bytes = await pipe(bytes, new CompressionStream('deflate-raw')); kind = 'z'; } catch (e) {}
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return SHARE_BASE + '#play=' + lang + '.' + kind + '.' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function openShared(text) {
+  try {
+    const [lang, kind, data] = text.split('.');
+    if (!PLAY.some(x => x[0] === lang)) throw new Error('unknown language');
+    let bytes = Uint8Array.from(atob(data.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+    if (kind === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+    const code = new TextDecoder().decode(bytes);
+    let f = P.files.find(x => x.shared && x.lang === lang && x.code === code);
+    if (!f) {
+      f = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: 'Shared ' + playName(lang), lang, code, at: Date.now(), shared: true };
+      P.files.unshift(f);
+    }
+    P.playFile[lang] = f.id;
+    save();
+    go(playground, lang);
+    toast('🔗 Shared code opened');
+  } catch (e) { toast('That share link is broken'); }
+}
+
+const PSET_ROWS = [
+  ['stick', '▶ Run stays on screen', 'The Run bar follows you when you scroll'],
+  ['cursor', '🖥️ Console at your cursor', 'Run opens the output right where you\'re typing. Keep typing, press Esc or tap ✕ to close it'],
+  ['lines', '🔢 Line numbers', ''],
+  ['errline', '🔴 Highlight the error line', 'When the error says which line it\'s on'],
+  ['undo', '↶ Undo and redo buttons', ''],
+  ['pairs', '{ } Auto-close brackets and quotes', ''],
+  ['find', '🔍 Find and replace', 'Ctrl+F on a keyboard'],
+  ['examples', '📚 Examples button', ''],
+  ['share', '🔗 Share button', 'Makes a link that opens your code'],
+  ['keys', '⌨️ Quick keys', 'The row of symbols under the editor']
+];
+function playSettings() {
+  const on = k => k === 'keys' ? !P.hideKeys : !!pset(k);
+  let h = topbar('Playground settings');
+  h += '<div class="card"><div class="row" style="margin:0"><b class="grow">🔠 Text size</b><button id="szm">A−</button><b id="szn" style="min-width:26px;text-align:center">' + pset('size') + '</b><button id="szp">A+</button></div>' +
+    '<pre class="code" id="szx" style="margin-bottom:0;font-size:' + pset('size') + 'px">say "Phantom Client"</pre></div>';
+  h += '<div class="card" style="padding:4px 14px">' + PSET_ROWS.map(([k, n, d]) => '<div class="setrow"><div class="grow"><b>' + esc(n) + '</b>' + (d ? '<div class="mut small">' + esc(d) + '</div>' : '') +
+    '</div><button class="tgl' + (on(k) ? ' on' : '') + '" role="switch" aria-checked="' + on(k) + '" aria-label="' + esc(n) + '" data-k="' + k + '"><i></i></button></div>').join('') + '</div>';
+  h += '<button class="wide" id="psreset" style="text-align:center">Back to default settings</button>';
+  app.innerHTML = h;
+  wireTop();
+  const put = (k, v) => { P.pset = Object.assign({}, P.pset, { [k]: v }); save(); };
+  $$('.tgl').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, v = !on(k);
+    if (k === 'keys') { P.hideKeys = !v; save(); } else put(k, v);
+    b.classList.toggle('on', v);
+    b.setAttribute('aria-checked', v);
+  });
+  const size = d => {
+    const n = Math.max(10, Math.min(24, pset('size') + d));
+    put('size', n);
+    $('#szn').textContent = n;
+    $('#szx').style.fontSize = n + 'px';
+  };
+  $('#szm').onclick = () => size(-1);
+  $('#szp').onclick = () => size(1);
+  $('#psreset').onclick = () => { P.pset = {}; P.hideKeys = false; save(); swap(playSettings); };
+}
+
+// Every example from this language's lessons
+function playExamples(lang) {
+  const list = [{ t: 'Starter code', from: 'Playground', code: STARTER[lang] }];
+  COURSES.filter(c => !c.hidden).forEach(c => c.all.forEach(l => {
+    if (l.ex && (l.lang || c.lang) === lang) list.push({ t: l.t, from: c.name, code: l.ex + '\n', stdin: l.stdin });
+  }));
+  let h = topbar(playName(lang) + ' examples', '<span class="mut small">' + list.length + '</span>');
+  h += '<input id="exq" type="search" class="fname" placeholder="🔍 Search examples...">';
+  h += list.map((x, i) => '<div class="card exrow" data-i="' + i + '" style="cursor:pointer"><b>' + esc(x.t) + '</b> <span class="mut small">· ' + esc(x.from || '') + '</span>' +
+    '<pre class="code" style="margin-bottom:0;max-height:110px;overflow:hidden">' + highlight(x.code.split('\n').slice(0, 5).join('\n'), lang) + '</pre></div>').join('');
+  app.innerHTML = h;
+  wireTop();
+  $('#exq').oninput = e => {
+    const q = e.target.value.toLowerCase().trim();
+    $$('.exrow').forEach(r => { const x = list[+r.dataset.i]; r.style.display = (x.t + ' ' + x.from + ' ' + x.code).toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
+  };
+  $$('.exrow').forEach(r => r.onclick = () => {
+    const x = list[+r.dataset.i];
+    setScratch(lang, x.code);
+    if (x.stdin != null) { P.code['in:play:' + lang] = x.stdin; save(); }
+    if (stack.length > 1) stack[stack.length - 2] = [playground, [lang]];
+    window.nuggetBack();
+    toast(lang === 'scratch' ? '📚 Example opened' : '📚 Opened. Undo brings your old code back');
+  });
+}
+
 function playground(lang) {
   if (!STARTER[lang]) lang = 'js';
   P.playLang = lang;
+  P.playRecent = [lang].concat((P.playRecent || []).filter(x => x !== lang)).slice(0, 6);
   save();
   const sqlCourse = courseById('sql');
   const file = P.files.find(f => f.id === P.playFile[lang] && f.lang === lang) || null;
-  let h = topbar('Playground', '<button id="files">📁 Files</button>');
-  const curName = (PLAY.find(x => x[0] === lang) || [lang, lang])[1];
-  h += '<div class="row" style="margin:6px 0;align-items:center"><span class="grow"></span>' +
-    (['sql', 'cpp', 'c', 'esp32'].indexOf(lang) >= 0 ? '<button id="notetog" class="small" style="padding:4px 10px">' + (P.hideNotes ? 'ℹ️ Show info' : 'ℹ️ Hide info') + '</button>' : '') +
-    '<button id="langtog" class="small" style="padding:4px 10px">' + (P.hideLangs ? '🔽 Show languages' : '🔼 Hide languages') + '</button></div>';
-  h += '<div id="langbox"' + (P.hideLangs ? ' style="display:none"' : '') + '><input id="lsearch" type="search" placeholder="🔍 Search ' + PLAY.length + ' languages..." value="' + esc(window.__lq || '') + '" ' +
-    'style="width:100%;box-sizing:border-box;padding:9px 12px;margin:0 0 8px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.08);color:inherit;font-size:15px">' +
-    '<div class="chips">' + PLAY.map(([k, n]) => '<button class="chip' + (k === lang ? ' on' : '') + '" data-l="' + k + '" data-q="' + esc((n + ' ' + k).toLowerCase()) + '">' + n + '</button>').join('') +
-    '</div><div id="lnone" class="mut small" style="display:none;padding:4px 2px 8px">No languages match.</div></div>';
-  h += '<div class="row filebar"><span class="grow">📄 ' + (file ? '<b>' + esc(file.name) + '</b>' : '<span class="mut">Scratch</span>') +
+  let h = topbar('Playground', '<button id="files">📁 Files</button><button id="pset" aria-label="Playground settings" style="padding:8px 12px;font-size:14px">⚙️</button>');
+  const pins = P.playPins || [], chip = k => '<button class="chip' + (k === lang ? ' on' : '') + '" data-l="' + k + '">' + esc(playName(k)) + '</button>';
+  const recent = P.playRecent.filter(k => k !== lang && pins.indexOf(k) < 0).slice(0, 5);
+  h += '<div class="row" style="margin:6px 0"><button id="langbtn" class="grow" style="text-align:left" aria-expanded="false">🌐 <b>' + esc(playName(lang)) + '</b> <span class="mut">▾ change</span></button>' +
+    '<button id="pin" aria-label="Pin this language">' + (pins.indexOf(lang) >= 0 ? '📌 Pinned' : '📌 Pin') + '</button>' +
+    (['sql', 'cpp', 'c', 'esp32'].indexOf(lang) >= 0 ? '<button id="notetog">' + (P.hideNotes ? 'ℹ️ Show info' : 'ℹ️ Hide info') + '</button>' : '') + '</div>';
+  h += '<div id="langbox" class="card" style="display:none;margin:6px 0"><input id="lsearch" type="search" class="fname" placeholder="🔍 Search ' + PLAY.length + ' languages...">' +
+    '<div id="lquick">' + (pins.length ? '<div class="lbl" style="margin-top:10px">Pinned</div><div class="chips wrap">' + pins.map(chip).join('') + '</div>' : '') +
+    (recent.length ? '<div class="lbl" style="margin-top:10px">Recent</div><div class="chips wrap">' + recent.map(chip).join('') + '</div>' : '') + '<div class="lbl" style="margin-top:10px">All</div></div>' +
+    '<div class="chips wrap" id="lall">' + PLAY.map(([k, n]) => '<button class="chip' + (k === lang ? ' on' : '') + '" data-l="' + k + '" data-q="' + esc((n + ' ' + k).toLowerCase()) + '">' + esc(n) + '</button>').join('') +
+    '</div><div id="lnone" class="mut small" style="display:none;padding:8px 2px">No languages match.</div></div>';
+  h += '<div class="row filebar"><span class="grow">📄 ' + (file ? '<b>' + esc(file.name) + '</b>' : '<span class="mut">Scratch</span>') + (file && file.shared ? ' <span class="tag">🔗 shared</span>' : '') +
     ' <span class="mut small" id="savedot">· ✓ autosaved</span></span><button id="saveas">💾 ' + (file ? 'Save copy' : 'Save as') +
     '</button><button id="newf">＋ New</button></div>';
   h += '<div class="row" id="namerow" style="display:none"><input id="fname" class="fname grow" maxlength="40" placeholder="File name, e.g. my game"><button class="btn-y" id="dosave">Save</button></div>';
@@ -3178,28 +3437,48 @@ function playground(lang) {
   h += '</div>';
   h += '<div id="ed"></div><div id="sym" class="symbar"></div>';
   if (!WEB[lang]) h += '<details class="input"><summary>Input (what your program reads)</summary><textarea id="stdin" rows="3" placeholder="One value per line"></textarea></details>';
-  h += '<div class="row"><button class="btn-y" id="run">▶ Run</button><button id="aiPlay">👻 Review</button><button id="copy">📋 Copy</button><button id="reset">↺ Starter code</button></div><div id="ai"></div><div id="out"></div>';
+  const text = lang !== 'scratch';
+  h += '<div class="runbar' + (pset('stick') ? ' stick' : '') + '"><div class="row" style="margin:0;flex-wrap:nowrap"><button class="btn-y grow" id="run">▶ Run</button>' +
+    (text && pset('undo') ? '<button id="undo" aria-label="Undo">↶</button><button id="redo" aria-label="Redo">↷</button>' : '') +
+    (text && pset('find') ? '<button id="findb" aria-label="Find and replace">🔍</button>' : '') + '</div>';
+  if (text && pset('find')) h += '<div id="findbar" style="display:none"><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="fq" class="fname" placeholder="Find" autocapitalize="off" autocomplete="off"><span id="fn" class="mut small" style="flex:none"></span>' +
+    '<button id="fprev" aria-label="Previous">▲</button><button id="fnext" aria-label="Next">▼</button></div>' +
+    '<div class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="fr" class="fname" placeholder="Replace with" autocapitalize="off" autocomplete="off"><button id="frep">Replace</button><button id="fall">All</button></div></div>';
+  h += '</div>';
+  h += '<div class="row"><button id="aiPlay">👻 Review</button><button id="copy">📋 Copy</button>' + (pset('share') ? '<button id="share">🔗 Share</button>' : '') +
+    (pset('examples') ? '<button id="examples">📚 Examples</button>' : '') + '<button id="reset">↺ Starter code</button></div><div id="ai"></div><div id="out"></div>';
   app.innerHTML = h;
   wireTop();
   $$('.chip').forEach(b => b.onclick = () => swap(playground, b.dataset.l));
-  const lfilter = q => {
-    window.__lq = q;
-    const words = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
-    let n = 0;
-    $$('.chip[data-q]').forEach(c => { const ok = words.every(w => c.dataset.q.indexOf(w) >= 0); c.style.display = ok ? '' : 'none'; if (ok) n++; });
-    $('#lnone').style.display = words.length && !n ? '' : 'none';
+  $('#langbtn').onclick = () => {
+    const box = $('#langbox'), open = box.style.display === 'none';
+    box.style.display = open ? '' : 'none';
+    $('#langbtn').setAttribute('aria-expanded', open);
+    if (open && matchMedia('(pointer:fine)').matches) $('#lsearch').focus();
   };
-  $('#lsearch').oninput = e => lfilter(e.target.value);
-  if (window.__lq) lfilter(window.__lq);
+  $('#pin').onclick = () => {
+    const had = pins.indexOf(lang) >= 0;
+    P.playPins = had ? pins.filter(x => x !== lang) : pins.concat(lang);
+    save();
+    toast(had ? 'Unpinned' : '📌 Pinned to the top of the language list');
+    swap(playground, lang);
+  };
+  $('#lsearch').oninput = e => {
+    const words = e.target.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let n = 0;
+    $$('#lall .chip').forEach(c => { const ok = words.every(w => c.dataset.q.indexOf(w) >= 0); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+    $('#lquick').style.display = words.length ? 'none' : '';
+    $('#lnone').style.display = n ? 'none' : '';
+  };
+  $('#lsearch').onkeydown = e => {
+    if (e.key !== 'Enter' || !e.target.value.trim()) return;
+    const first = $$('#lall .chip').find(c => c.style.display !== 'none');
+    if (first) first.click();
+  };
   if ($('#notetog')) $('#notetog').onclick = () => {
     P.hideNotes = !P.hideNotes; save();
     $('#pnotes').style.display = P.hideNotes ? 'none' : '';
     $('#notetog').textContent = P.hideNotes ? 'ℹ️ Show info' : 'ℹ️ Hide info';
-  };
-  $('#langtog').onclick = () => {
-    P.hideLangs = !P.hideLangs; save();
-    $('#langbox').style.display = P.hideLangs ? 'none' : '';
-    $('#langtog').textContent = P.hideLangs ? '🔽 Show languages' : '🔼 Hide languages';
   };
   const key = 'play:' + lang;
   const start = file ? file.code : (P.code[key] != null ? P.code[key] : STARTER[lang]);
@@ -3211,6 +3490,10 @@ function playground(lang) {
     else P.code[key] = v;
     save();
     savedot();
+  }, {
+    play: true, hist: file ? file.id : key,
+    onHist: (u, r) => { if ($('#undo')) { $('#undo').disabled = !u; $('#redo').disabled = !r; } },
+    onType: () => closeCon(true)
   });
   if ($('#stdin')) {
     const ikey = 'in:' + (file ? file.id : key);
@@ -3221,28 +3504,153 @@ function playground(lang) {
   }
   $('#ed').append(ed.el);
   ed.refresh();
+  if (ed.hist) ed.hist();
   symbar($('#sym'), ed, lang);
   const c = { lang, setup: lang === 'sql' && sqlCourse ? sqlCourse.setup : '' };
-  $('#run').onclick = async () => {
-    if (ed.flush) ed.flush();
-    $('#run').disabled = true;
-    const bmc = courseById('bookmarklets');
-    await runAndShow(c, ed.get(), $('#stdin') ? $('#stdin').value : '', $('#out'), lang === 'bm' && bmc ? { html: bmc.html } : null);
-    $('#run').disabled = false;
+  // The console that opens at the cursor
+  let con = null;
+  function closeCon(keep) {
+    if (!con) return;
+    const body = $('.ccbody', con), out = $('#out');
+    // Typing closes it, but the output moves below the editor so it isn't lost
+    if (keep && !WEB[lang] && out) { out.innerHTML = ''; while (body.firstChild) out.append(body.firstChild); }
+    con.remove();
+    con = null;
+  }
+  const openCon = () => {
+    con = document.createElement('div');
+    con.className = 'curcon';
+    con.innerHTML = '<div class="row" style="margin:0"><b class="grow small mut">▶ Output</b><button class="ccx" aria-label="Close output">✕</button></div><div class="ccbody"></div>';
+    ed.el.append(con);
+    const a = ed.at(ed.ta.selectionStart);
+    con.style.top = (a.top + a.lh + 4) + 'px';
+    con.style.left = Math.max(4, Math.min(a.left, ed.el.clientWidth - con.offsetWidth - 4)) + 'px';
+    $('.ccx', con).onclick = () => { closeCon(true); ed.ta.focus({ preventScroll: true }); };
+    return $('.ccbody', con);
   };
-  $('#reset').onclick = () => ed.set(STARTER[lang]);
+  const shared = !!(file && file.shared);
+  // Shared code only runs in the separate runner, never inside this page.
+  const blocked = async () => {
+    if (!shared || WEB[lang] || NORUN[lang]) return false;
+    try { await Runner.ensure(); } catch (e) {}
+    return Runner.mode !== 'worker';
+  };
+  let running = false;
+  const run = async () => {
+    if (running) return;
+    running = true;
+    if (ed.flush) ed.flush();
+    const rb = $('#run'), code = ed.get(), bmc = courseById('bookmarklets');
+    rb.disabled = true;
+    closeCon(false);
+    if (ed.errLine) ed.errLine(0);
+    let box = $('#out');
+    if (ed.ta && pset('cursor')) { box.innerHTML = ''; box = openCon(); }
+    try {
+      if (await blocked()) { box.innerHTML = '<div class="out"><span class="e">This browser can\'t run shared code safely.</span></div>'; return; }
+      const l = lang === 'bm' && bmc ? { html: bmc.html } : {};
+      if (shared) l.sandbox = true;
+      const r = await runAndShow(c, code, $('#stdin') ? $('#stdin').value : '', box, l);
+      if (!box.isConnected) return;
+      (con || box).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (!ed.errLine || !pset('errline')) return;
+      const point = (err, n) => { const m = /\bline (\d+)/i.exec(err || ''); n = m ? +m[1] : n; if (n && ed.get() === code && ed.el.isConnected) ed.errLine(n); };
+      if (r && r.err) point(r.err, lang === 'js' ? r.line : 0);
+      else if (lang === 'html' || lang === 'three') setTimeout(() => { try { point($('iframe', box).contentWindow.__err); } catch (e) {} }, 500);
+    } finally { rb.disabled = false; running = false; }
+  };
+  $('#run').onclick = run;
+  const keep = e => e.preventDefault(); // tapping these doesn't take the cursor out of the editor
+  if (pset('cursor')) $('#run').addEventListener('mousedown', keep);
+  if ($('#undo')) {
+    $('#undo').onclick = () => ed.undo();
+    $('#redo').onclick = () => ed.redo();
+    $('#undo').addEventListener('mousedown', keep);
+    $('#redo').addEventListener('mousedown', keep);
+  }
+  // Find and replace
+  let hits = [], hi = 0, findOpen = null;
+  if ($('#findbar')) {
+    const fq = $('#fq'), fr = $('#fr');
+    const hit = step => {
+      const q = fq.value.toLowerCase(), v = ed.get().toLowerCase();
+      hits = [];
+      if (q) for (let i = v.indexOf(q); i >= 0; i = v.indexOf(q, i + q.length)) hits.push(i);
+      $('#fn').textContent = q ? (hits.length ? '' : '0') : '';
+      if (!hits.length) { ed.mark(-1); return; }
+      hi = (Math.min(hi, hits.length - 1) + step + hits.length) % hits.length;
+      $('#fn').textContent = (hi + 1) + '/' + hits.length;
+      ed.mark(hits[hi], q.length);
+    };
+    findOpen = open => {
+      $('#findbar').style.display = open ? '' : 'none';
+      if (!open) { ed.mark(-1); return; }
+      const sel = ed.ta.value.slice(ed.ta.selectionStart, ed.ta.selectionEnd);
+      if (sel && sel.indexOf('\n') < 0) fq.value = sel;
+      fq.focus();
+      fq.select();
+      hi = 0;
+      hit(0);
+    };
+    $('#findb').onclick = () => findOpen($('#findbar').style.display === 'none');
+    fq.oninput = () => { hi = 0; hit(0); };
+    $('#fnext').onclick = () => hit(1);
+    $('#fprev').onclick = () => hit(-1);
+    fq.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); hit(e.shiftKey ? -1 : 1); } };
+    $('#findbar').onkeydown = e => { if (e.key === 'Escape') { findOpen(false); ed.ta.focus(); } };
+    $('#frep').onclick = () => {
+      hit(0);
+      if (!hits.length) return;
+      const v = ed.get(), p = hits[hi], n = fq.value.length;
+      ed.edit(v.slice(0, p) + fr.value + v.slice(p + n), p + fr.value.length);
+      // Carry on from after the text just put in
+      const q = fq.value.toLowerCase();
+      if (fr.value.toLowerCase().indexOf(q) >= 0) hi += fr.value.toLowerCase().split(q).length - 1;
+      hit(0);
+    };
+    $('#fall').onclick = () => {
+      hit(0);
+      const n = hits.length;
+      if (!n) return;
+      const v = ed.get();
+      let out = '', last = 0;
+      hits.forEach(p => { out += v.slice(last, p) + fr.value; last = p + fq.value.length; });
+      ed.edit(out + v.slice(last), 0);
+      hit(0);
+      toast('Replaced ' + n);
+    };
+  }
+  if (ed.ta) ed.el.addEventListener('keydown', e => {
+    if (e.target !== ed.ta) return;
+    const k = e.key.toLowerCase(), cmd = (e.ctrlKey || e.metaKey) && !e.altKey;
+    let did = true;
+    if (cmd && k === 'enter') run();
+    else if (cmd && k === 'z') e.shiftKey ? ed.redo() : ed.undo();
+    else if (cmd && k === 'y') ed.redo();
+    else if (cmd && k === 'f' && findOpen) findOpen(true);
+    else if (k === 'escape' && con) closeCon(true);
+    else did = false;
+    if (did) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  $('#pset').onclick = () => go(playSettings);
+  if ($('#examples')) $('#examples').onclick = () => go(playExamples, lang);
+  if ($('#share')) $('#share').onclick = async () => {
+    const url = await shareLink(lang, ed.get());
+    copyText(url, url.length > 8000 ? '🔗 Link copied (it\'s very long, some chat apps may cut it)' : '🔗 Link copied!');
+  };
+  $('#reset').onclick = () => sure($('#reset'), 'Tap again to replace your code', ed.get() !== STARTER[lang], () => ed.set(STARTER[lang]));
   $('#copy').onclick = () => lang === 'bm' ? copyText(toBookmarklet(ed.get()), '🔖 Bookmarklet copied!') : copyText(ed.get(), 'Code copied');
   $('#files').onclick = () => go(filesView);
   $('#aiPlay').onclick = async () => {
     const info = { lang, code: ed.get(), out: '' };
-    if (!WEB[lang] && !NORUN[lang] && lang !== 'scratch') {
+    if (!WEB[lang] && !NORUN[lang] && lang !== 'scratch' && !(await blocked())) {
       $('#ai').innerHTML = '<div class="msg ai"><b>👻 PhantomAI is running your code…</b></div>';
       try { const r = await Runner.run({ lang, code: info.code, stdin: $('#stdin') ? $('#stdin').value : '', setup: c.setup || '' }); info.ran = true; info.out = r.out || ''; info.err = r.err || ''; }
-      catch (e) { info.out = ($('#out .out') || {}).innerText || ''; }
-    } else info.out = ($('#out .out') || {}).innerText || '';
+      catch (e) { info.out = ($('.curcon .out') || $('#out .out') || {}).innerText || ''; }
+    } else info.out = ($('.curcon .out') || $('#out .out') || {}).innerText || '';
     PhantomAI.show($('#ai'), 'play', info);
   };
-  $('#newf').onclick = () => { P.playFile[lang] = null; P.code[key] = STARTER[lang]; save(); swap(playground, lang); };
+  $('#newf').onclick = () => sure($('#newf'), 'Tap again: clears Scratch', P.code[key] != null && P.code[key] !== STARTER[lang], () => { setScratch(lang, STARTER[lang]); swap(playground, lang); });
   $('#saveas').onclick = () => {
     const row = $('#namerow');
     row.style.display = '';
@@ -3253,6 +3661,7 @@ function playground(lang) {
   const doSave = () => {
     const name = $('#fname').value.trim() || 'Untitled';
     const f = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, lang, code: ed.get(), at: Date.now() };
+    if (shared) f.shared = true;
     P.files.unshift(f);
     P.playFile[lang] = f.id;
     save();
@@ -3268,6 +3677,7 @@ function filesView() {
   const files = P.files.slice().sort((a, b) => b.at - a.at);
   let h = topbar('My files', '<span class="mut small">' + files.length + '</span>');
   if (!files.length) h += '<div class="card mut">No saved files yet. In the Playground, tap <b>💾 Save as</b> to keep your code here.</div>';
+  else h += '<input id="fsearch" type="search" class="fname" placeholder="🔍 Search names, languages or code..."><div id="fnone" class="card mut" style="display:none">No files match.</div>';
   files.forEach(f => {
     h += '<div class="card frow" data-id="' + esc(f.id) + '"><div class="row" style="margin:0"><span class="tag">' + esc(langName(f.lang)) + '</span>' +
       '<span class="grow fn"><b>' + esc(f.name) + '</b><div class="mut small">' + new Date(f.at).toLocaleString() + ' · ' + f.code.split('\n').length + ' lines</div></span></div>' +
@@ -3275,6 +3685,17 @@ function filesView() {
   });
   app.innerHTML = h;
   wireTop();
+  if ($('#fsearch')) $('#fsearch').oninput = e => {
+    const q = e.target.value.toLowerCase().trim();
+    let n = 0;
+    $$('.frow').forEach(card => {
+      const f = P.files.find(x => x.id === card.dataset.id);
+      const ok = !!f && (f.name + ' ' + langName(f.lang) + ' ' + f.code).toLowerCase().indexOf(q) >= 0;
+      card.style.display = ok ? '' : 'none';
+      if (ok) n++;
+    });
+    $('#fnone').style.display = n ? 'none' : '';
+  };
   $$('.frow').forEach(card => {
     const f = P.files.find(x => x.id === card.dataset.id);
     $('.op', card).onclick = () => {
@@ -3313,6 +3734,13 @@ function filesView() {
   catch (e) { app.innerHTML = '<div class="loading">Couldn\'t load the lessons: ' + esc(e.message) + '</div>'; return; }
   stack.push([home, []]);
   show();
+  // A playground share link (…/#play=js.z.xxxx)
+  if (/^#play=/.test(location.hash)) {
+    const link = location.hash.slice(6);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    openShared(link);
+  }
+  if (IS_WEB) addEventListener('hashchange', () => { if (/^#play=/.test(location.hash)) location.reload(); });
   // Start the code runner early so the first Run is quick.
   setTimeout(() => Runner.ensure().catch(() => {}), 300);
   Cloud.sync();

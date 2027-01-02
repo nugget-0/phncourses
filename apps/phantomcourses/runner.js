@@ -59,7 +59,14 @@
     var lines = stdin ? stdin.split('\n') : [];
     var write = function () { out += Array.prototype.map.call(arguments, function (x) { return fmt(x); }).join(' ') + '\n'; };
     var con = { log: write, info: write, warn: write, error: write, debug: write, table: write };
-    var onErr = function (e) { if (!err) err = errText(e); };
+    // errLine: the line in the user's code (3 wrapper lines come first), for the playground's error highlight
+    var errLine = 0;
+    var onErr = function (e) {
+      if (err) return;
+      err = errText(e);
+      var m = /<anonymous>:(\d+):\d+/.exec(e && e.stack || '');
+      if (m) errLine = Math.max(0, m[1] - 3);
+    };
     var timers = new Map();
     var _st = G.setTimeout.bind(G), _ct = G.clearTimeout.bind(G), _si = G.setInterval.bind(G), _ci = G.clearInterval.bind(G);
     var sT = function (f, ms) {
@@ -88,7 +95,7 @@
       while (timers.size && Date.now() - t0 < 4000) await new Promise(function (r) { _st(r, 20); });
       timers.forEach(function (kind, id) { (kind === 'i' ? _ci : _ct)(id); });
     } catch (e) { onErr(e); }
-    return { out: out, err: err };
+    return { out: out, err: err, line: errLine };
   }
 
   /* ---------- Python (Pyodide) ---------- */
@@ -440,7 +447,7 @@
     G.onmessage = async function (e) {
       var job = e.data, r;
       try { r = await run(job); } catch (x) { r = { out: '', err: errText(x) }; }
-      post({ id: job.id, out: r.out, err: r.err, rows: r.rows || null, frames: r.frames || null });
+      post({ id: job.id, out: r.out, err: r.err, rows: r.rows || null, frames: r.frames || null, line: r.line || 0 });
     };
     post({ type: 'alive' });
   }
