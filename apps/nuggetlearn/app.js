@@ -3142,7 +3142,9 @@ function playground(lang) {
   const start = file ? file.code : (P.code[key] != null ? P.code[key] : STARTER[lang]);
   const savedot = () => { const d = $('#savedot'); if (!d) return; d.textContent = '· ✓ saved'; clearTimeout(d._t); d._t = setTimeout(() => { d.textContent = '· ✓ autosaved'; }, 1200); };
   const ed = editor(lang, start, v => {
-    if (file) { file.code = v; file.at = Date.now(); }
+    // Look the file up again each time: a cloud sync swaps P.files for fresh copies, and edits made to the old copy were never saved.
+    const f = file && (P.files.find(x => x.id === file.id) || file);
+    if (f) { f.code = v; f.at = Date.now(); }
     else P.code[key] = v;
     save();
     savedot();
