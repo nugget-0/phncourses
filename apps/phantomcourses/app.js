@@ -904,7 +904,7 @@ function autocomplete(wrap, ta, lang) {
 }
 
 /* Playground settings (⚙️ in the Playground) */
-const PSET_DEF = { stick: true, undo: true, lines: true, errline: true, pairs: true, find: true, share: true, examples: true, cursor: false, size: 14 };
+const PSET_DEF = { stick: true, undo: true, lines: true, errline: true, pairs: true, find: true, sql: true, share: true, examples: true, cursor: false, size: 14 };
 const pset = k => P.pset && P.pset[k] != null ? P.pset[k] : PSET_DEF[k];
 // Undo history for each playground file, kept while the app is open.
 const HIST = {};
@@ -3311,6 +3311,191 @@ function sure(btn, text, need, fn) {
   setTimeout(() => { delete btn.dataset.sure; btn.textContent = was; }, 2500);
 }
 
+/* SQL editing: every line of the code is a row with two columns, line (its number) and text.
+   UPDATE code SET 'a' = 'b' WHERE ... · UPDATE code SET text = UPPER(text) WHERE ... · REPLACE 'a' WITH 'b' WHERE ...
+   DELETE WHERE ... · INSERT 'x' AFTER 3 · SELECT WHERE ...  (several commands can be joined with ;) */
+function sqlTokens(src) {
+  const rx = /\s+|'((?:''|\\.|[^'\\])*)'|"((?:""|\\.|[^"\\])*)"|‘([^’]*)’|“([^”]*)”|\/((?:\\.|[^\/\\\n])+)\/([gimsu]*)|(\d+)|([A-Za-z_]\w*)|(\|\||<=|>=|<>|!=|[=<>(),;*])/y;
+  const out = [];
+  const plain = (t, q) => t.split(q + q).join(q).replace(/\\([nt\\'"])/g, (m, ch) => ch === 'n' ? '\n' : ch === 't' ? '\t' : ch);
+  while (rx.lastIndex < src.length) {
+    const from = rx.lastIndex, m = rx.exec(src);
+    if (!m) {
+      if (/['"‘“]/.test(src[from])) throw new Error('A quote is never closed');
+      throw new Error('I don\'t get this part: ' + src.slice(from, from + 12));
+    }
+    if (m[1] != null) out.push({ k: 's', v: plain(m[1], "'") });
+    else if (m[2] != null) out.push({ k: 's', v: plain(m[2], '"') });
+    else if (m[3] != null || m[4] != null) out.push({ k: 's', v: plain(m[3] != null ? m[3] : m[4], '\u0000') });
+    else if (m[5] != null) {
+      let re;
+      try { re = new RegExp(m[5], m[6].indexOf('g') < 0 ? m[6] + 'g' : m[6]); } catch (e) { throw new Error('That /pattern/ isn\'t valid'); }
+      out.push({ k: 'r', v: re });
+    } else if (m[7] != null) out.push({ k: 'n', v: +m[7] });
+    else if (m[8] != null) out.push({ k: 'w', v: m[8].toLowerCase() });
+    else if (m[9] != null) out.push({ k: 'o', v: m[9] });
+  }
+  return out;
+}
+function sqlEdit(code, src) {
+  const T = sqlTokens(src);
+  let i = 0, doc = code, hits = [], verb = '';
+  const at = (k, v) => !!T[i] && T[i].k === k && (v == null || (Array.isArray(v) ? v.indexOf(T[i].v) >= 0 : T[i].v === v));
+  const eat = (k, v) => at(k, v) ? T[i++] : null;
+  const need = (k, v, what) => { const t = eat(k, v); if (!t) throw new Error('Expected ' + what + (T[i] ? '' : ' at the end')); return t; };
+  const LINE = ['line', 'row', 'n'], TEXT = ['text', 'code', 'content'], TABLE = ['code', 'lines', 'file'];
+  const swapIn = (t, a, b) => a instanceof RegExp ? t.replace(a, b) : t.split(a).join(b);
+  const has = (t, a) => a instanceof RegExp ? t.search(a) >= 0 : t.indexOf(a) >= 0;
+  const finder = () => {
+    const t = eat('s') || eat('r');
+    if (!t) throw new Error('Expected some \'text\' in quotes' + (T[i] ? '' : ' at the end'));
+    if (t.v === '') throw new Error('The text to find is empty');
+    return t.v;
+  };
+  // % is anything, _ is any one character
+  const like = pat => {
+    const re = new RegExp('^' + pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '[\\s\\S]*').replace(/_/g, '[\\s\\S]') + '$', 'i');
+    return t => re.test(t) || re.test(t.trim());
+  };
+  const cond = () => { let a = both(); while (eat('w', 'or')) { const x = a, y = both(); a = r => x(r) || y(r); } return a; };
+  const both = () => { let a = one(); while (eat('w', 'and')) { const x = a, y = one(); a = r => x(r) && y(r); } return a; };
+  const one = () => {
+    if (eat('w', 'not')) { const x = one(); return r => !x(r); }
+    if (eat('o', '(')) { const x = cond(); need('o', ')', 'a )'); return x; }
+    if (at('s') || at('r')) { const v = finder(); return r => has(r.text, v); }
+    if (eat('w', 'empty')) return r => !r.text.trim();
+    if (eat('w', LINE)) {
+      const not = !!eat('w', 'not');
+      let f;
+      if (eat('w', 'between')) {
+        const a = need('n', null, 'a line number').v; need('w', 'and', 'AND'); const b = need('n', null, 'a line number').v;
+        f = r => r.line >= Math.min(a, b) && r.line <= Math.max(a, b);
+      } else if (eat('w', 'in')) {
+        need('o', '(', 'a ('); const list = [need('n', null, 'a line number').v];
+        while (eat('o', ',')) list.push(need('n', null, 'a line number').v);
+        need('o', ')', 'a )');
+        f = r => list.indexOf(r.line) >= 0;
+      } else {
+        const op = need('o', ['=', '!=', '<>', '<', '>', '<=', '>='], '=, <, >, BETWEEN or IN after line').v, n = need('n', null, 'a line number').v;
+        f = r => op === '=' ? r.line === n : op === '<' ? r.line < n : op === '>' ? r.line > n : op === '<=' ? r.line <= n : op === '>=' ? r.line >= n : r.line !== n;
+      }
+      return not ? r => !f(r) : f;
+    }
+    if (eat('w', TEXT)) {
+      const not = !!eat('w', 'not');
+      let f;
+      if (eat('w', 'like')) { const m = like(need('s', null, 'some \'text\' after LIKE').v); f = r => m(r.text); }
+      else if (eat('w', ['contains', 'has', 'matches'])) { const v = finder(); f = r => has(r.text, v); }
+      else {
+        const op = need('o', ['=', '!=', '<>'], '=, LIKE or CONTAINS after text').v, v = need('s', null, 'some \'text\'').v;
+        f = r => (r.text === v || r.text.trim() === v) === (op === '=');
+      }
+      return not ? r => !f(r) : f;
+    }
+    throw new Error('After WHERE, use line, text or empty');
+  };
+  const where = () => eat('w', 'where') ? cond() : null;
+  const limit = () => eat('w', 'limit') ? need('n', null, 'a number after LIMIT').v : Infinity;
+  // What a line becomes: 'text', text, line, UPPER(..), LOWER(..), TRIM(..), REPLACE(.., 'a', 'b'), joined with ||
+  const expr = () => { let a = term(); while (eat('o', '||')) { const x = a, y = term(); a = r => x(r) + y(r); } return a; };
+  const term = () => {
+    const str = eat('s');
+    if (str) return () => str.v;
+    if (eat('w', TEXT)) return r => r.text;
+    if (eat('w', LINE)) return r => String(r.line);
+    const fn = eat('w', ['upper', 'lower', 'trim', 'replace']);
+    if (!fn) throw new Error('Expected \'text\', text, UPPER(text) or REPLACE(text, \'a\', \'b\')');
+    need('o', '(', 'a (');
+    const x = expr();
+    let f = r => x(r).trim();
+    if (fn.v === 'upper') f = r => x(r).toUpperCase();
+    else if (fn.v === 'lower') f = r => x(r).toLowerCase();
+    else if (fn.v === 'replace') { need('o', ',', 'a comma'); const a = finder(); need('o', ',', 'a comma'); const b = need('s', null, 'the new \'text\'').v; f = r => swapIn(x(r), a, b); }
+    need('o', ')', 'a )');
+    return f;
+  };
+  // Runs fn on each matching line; null deletes the line
+  const each = (w, max, fn) => {
+    const out = [];
+    let n = 0;
+    hits = [];
+    doc.split('\n').forEach((text, ix) => {
+      const r = { line: ix + 1, text };
+      if (n >= max || (w && !w(r))) { out.push(text); return; }
+      const now = fn(r);
+      if (now === text && verb !== 'select') { out.push(text); return; }
+      n++;
+      hits.push({ line: r.line, was: text, now });
+      if (now != null) out.push(now);
+    });
+    doc = out.join('\n');
+  };
+  if (!T.length) return null;
+  while (i < T.length) {
+    if (eat('o', ';')) continue;
+    verb = (eat('w', ['update', 'replace', 'delete', 'insert', 'select']) || {}).v;
+    if (!verb) throw new Error('Start with UPDATE, REPLACE, DELETE, INSERT or SELECT');
+    if (verb === 'update') {
+      eat('w', TABLE);
+      need('w', 'set', 'SET');
+      const sets = [];
+      do {
+        if (at('s') || at('r')) { const a = finder(); need('o', '=', '='); const b = expr(); sets.push(r => swapIn(r.text, a, b(r))); }
+        else { need('w', TEXT, 'text or some \'text\' after SET'); need('o', '=', '='); sets.push(expr()); }
+      } while (eat('o', ','));
+      const w = where();
+      each(w, limit(), r => sets.reduce((t, f) => f({ line: r.line, text: t }), r.text));
+    } else if (verb === 'replace') {
+      const a = finder();
+      if (!eat('w', ['with', 'to', 'by'])) need('o', [',', '='], 'WITH');
+      const b = need('s', null, 'the new \'text\'').v, w = where(), max = limit();
+      if (typeof a === 'string' && a.indexOf('\n') >= 0) {
+        if (w || max !== Infinity) throw new Error('Text that covers several lines can\'t use WHERE or LIMIT');
+        hits = [];
+        for (let p = doc.indexOf(a); p >= 0; p = doc.indexOf(a, p + a.length)) hits.push({ line: doc.slice(0, p).split('\n').length, was: a, now: b });
+        doc = swapIn(doc, a, b);
+      } else each(w, max, r => swapIn(r.text, a, b));
+    } else if (verb === 'delete') {
+      if (eat('w', 'from')) need('w', TABLE, 'code after FROM');
+      const w = where();
+      if (!w) throw new Error('Say which lines: DELETE WHERE line = 3');
+      each(w, limit(), () => null);
+    } else if (verb === 'insert') {
+      if (eat('w', 'into')) need('w', TABLE, 'code after INTO');
+      eat('w', 'values');
+      const par = eat('o', '('), add = [need('s', null, 'the new \'text\'').v];
+      while (eat('o', ',')) add.push(need('s', null, 'the new \'text\'').v);
+      if (par) need('o', ')', 'a )');
+      const ls = doc.split('\n');
+      let pos = ls.length;
+      // A blank last line stays last
+      if (pos && ls[pos - 1] === '') pos--;
+      const how = eat('w', ['at', 'before', 'after', 'start', 'end']);
+      if (how && how.v === 'start') pos = 0;
+      else if (how && how.v !== 'end') { const n = need('n', null, 'a line number').v; pos = Math.max(0, Math.min(ls.length, how.v === 'after' ? n : n - 1)); }
+      ls.splice(pos, 0, ...add);
+      doc = ls.join('\n');
+      hits = add.map((t, k) => ({ line: pos + k + 1, was: null, now: t }));
+    } else {
+      eat('o', '*') || eat('w', TEXT);
+      if (eat('w', 'from')) need('w', TABLE, 'code after FROM');
+      const w = where();
+      each(w, limit(), r => r.text);
+    }
+    if (i < T.length) need('o', ';', verb === 'delete' || verb === 'select' || verb === 'update' ? 'WHERE or the end of the command' : 'the end of the command');
+  }
+  return { code: doc, hits, verb };
+}
+const SQL_TRY = [
+  ['Replace', "UPDATE code SET 'old' = 'new'"],
+  ['Replace in some lines', "UPDATE code SET 'old' = 'new' WHERE line BETWEEN 1 AND 5"],
+  ['Change a line', "UPDATE code SET text = 'new line' WHERE line = 1"],
+  ['Delete lines', "DELETE WHERE text LIKE '%old%'"],
+  ['Delete blank lines', 'DELETE WHERE empty'],
+  ['Insert', "INSERT 'new line' AFTER 1"],
+  ['Show lines', "SELECT * FROM code WHERE text LIKE '%word%'"]
+];
+
 /* Share links: the code is packed into the link itself, nothing is uploaded */
 const SHARE_BASE = 'https://phantomcourses.vercel.app/';
 const pipe = (bytes, tr) => new Response(new Blob([bytes]).stream().pipeThrough(tr)).arrayBuffer().then(b => new Uint8Array(b));
@@ -3348,6 +3533,7 @@ const PSET_ROWS = [
   ['undo', '↶ Undo and redo buttons', ''],
   ['pairs', '{ } Auto-close brackets and quotes', ''],
   ['find', '🔍 Find and replace', 'Ctrl+F on a keyboard'],
+  ['sql', '🗃️ SQL editing', 'Change your code with commands like UPDATE code SET \'cat\' = \'dog\''],
   ['examples', '📚 Examples button', ''],
   ['share', '🔗 Share button', 'Makes a link that opens your code'],
   ['keys', '⌨️ Quick keys', 'The row of symbols under the editor']
@@ -3440,10 +3626,13 @@ function playground(lang) {
   const text = lang !== 'scratch';
   h += '<div class="runbar' + (pset('stick') ? ' stick' : '') + '"><div class="row" style="margin:0;flex-wrap:nowrap"><button class="btn-y grow" id="run">▶ Run</button>' +
     (text && pset('undo') ? '<button id="undo" aria-label="Undo">↶</button><button id="redo" aria-label="Redo">↷</button>' : '') +
-    (text && pset('find') ? '<button id="findb" aria-label="Find and replace">🔍</button>' : '') + '</div>';
+    (text && pset('find') ? '<button id="findb" aria-label="Find and replace">🔍</button>' : '') +
+    (text && pset('sql') ? '<button id="sqlb" aria-label="SQL editing">🗃️</button>' : '') + '</div>';
   if (text && pset('find')) h += '<div id="findbar" style="display:none"><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="fq" class="fname" placeholder="Find" autocapitalize="off" autocomplete="off"><span id="fn" class="mut small" style="flex:none"></span>' +
     '<button id="fprev" aria-label="Previous">▲</button><button id="fnext" aria-label="Next">▼</button></div>' +
     '<div class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="fr" class="fname" placeholder="Replace with" autocapitalize="off" autocomplete="off"><button id="frep">Replace</button><button id="fall">All</button></div></div>';
+  if (text && pset('sql')) h += '<div id="sqlbar" style="display:none"><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="sq" class="fname" style="font-family:var(--mono);font-size:14px" placeholder="UPDATE code SET \'cat\' = \'dog\'" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"><button id="sgo" class="btn-y">Go</button></div>' +
+    '<div class="chips" style="margin-top:6px">' + SQL_TRY.map((x, i) => '<button class="sqt small" data-i="' + i + '" style="padding:6px 10px">' + x[0] + '</button>').join('') + '</div><div id="sres"></div></div>';
   h += '</div>';
   h += '<div class="row"><button id="aiPlay">👻 Review</button><button id="copy">📋 Copy</button>' + (pset('share') ? '<button id="share">🔗 Share</button>' : '') +
     (pset('examples') ? '<button id="examples">📚 Examples</button>' : '') + '<button id="reset">↺ Starter code</button></div><div id="ai"></div><div id="out"></div>';
@@ -3569,7 +3758,7 @@ function playground(lang) {
     $('#redo').addEventListener('mousedown', keep);
   }
   // Find and replace
-  let hits = [], hi = 0, findOpen = null;
+  let hits = [], hi = 0, findOpen = null, sqlOpen = null;
   if ($('#findbar')) {
     const fq = $('#fq'), fr = $('#fr');
     const hit = step => {
@@ -3583,6 +3772,7 @@ function playground(lang) {
       ed.mark(hits[hi], q.length);
     };
     findOpen = open => {
+      if (open && sqlOpen) sqlOpen(false);
       $('#findbar').style.display = open ? '' : 'none';
       if (!open) { ed.mark(-1); return; }
       const sel = ed.ta.value.slice(ed.ta.selectionStart, ed.ta.selectionEnd);
@@ -3619,6 +3809,67 @@ function playground(lang) {
       hit(0);
       toast('Replaced ' + n);
     };
+  }
+  // SQL editing
+  if ($('#sqlbar')) {
+    const sq = $('#sq'), res = $('#sres');
+    let timer;
+    const note = (t, bad) => { res.innerHTML = '<div class="small" style="margin-top:6px;color:' + (bad ? 'var(--bad)' : 'var(--mut)') + '">' + esc(t) + '</div>'; };
+    const count = n => n + (n === 1 ? ' line' : ' lines');
+    // Works out what the command would do and lists it; nothing changes until Go
+    const look = () => {
+      clearTimeout(timer);
+      ed.mark(-1);
+      let r;
+      try { r = sqlEdit(ed.get(), sq.value); } catch (e) { note(e.message, true); return null; }
+      if (!r) { res.innerHTML = ''; return null; }
+      if (!r.hits.length && r.code === ed.get()) { note('No lines match', true); return r; }
+      const word = { select: 'Found ', delete: 'Will delete ', insert: 'Will add ' }[r.verb] || 'Will change ';
+      const row = (sign, col, t) => '<div style="color:' + col + ';white-space:pre;overflow:hidden;text-overflow:ellipsis">' + sign + esc(t) + '</div>';
+      note(word + count(r.hits.length) + (/;\s*\S/.test(sq.value) ? ' (last command)' : ''));
+      const box = document.createElement('div');
+      box.className = 'sqlist';
+      box.innerHTML = r.hits.slice(0, 60).map(x => '<div class="sqrow" data-n="' + x.line + '"><span class="mut">' + x.line + '</span><div class="grow">' +
+        (r.verb === 'select' ? row('', 'inherit', x.was) : (x.was != null ? row('− ', 'var(--bad)', x.was) : '') + (x.now != null ? row('+ ', 'var(--ok)', x.now) : '')) + '</div></div>').join('') +
+        (r.hits.length > 60 ? '<div class="mut small">…and ' + (r.hits.length - 60) + ' more</div>' : '');
+      res.append(box);
+      // Tap a row to jump to that line
+      $$('.sqrow', box).forEach(d => d.onclick = () => {
+        const ls = ed.get().split('\n'), n = Math.min(+d.dataset.n, ls.length);
+        ed.mark(ls.slice(0, n - 1).join('\n').length + (n > 1 ? 1 : 0), ls[n - 1].length);
+      });
+      return r;
+    };
+    const goSql = () => {
+      const r = look();
+      if (!r) return;
+      P.sqlLast = sq.value;
+      save();
+      if (r.code === ed.get()) return;
+      ed.edit(r.code, 0);
+      note('✓ ' + ({ delete: 'Deleted ', insert: 'Added ' }[r.verb] || 'Changed ') + count(r.hits.length) + '. Undo puts it back.');
+    };
+    sqlOpen = open => {
+      if (open && findOpen) findOpen(false);
+      $('#sqlbar').style.display = open ? '' : 'none';
+      if (!open) { clearTimeout(timer); ed.mark(-1); return; }
+      if (!sq.value && P.sqlLast) sq.value = P.sqlLast;
+      sq.focus();
+      look();
+    };
+    $('#sqlb').onclick = () => sqlOpen($('#sqlbar').style.display === 'none');
+    sq.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { if (sq.isConnected) look(); }, 200); };
+    sq.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); goSql(); } };
+    $('#sqlbar').onkeydown = e => { if (e.key === 'Escape') { sqlOpen(false); ed.ta.focus(); } };
+    $('#sgo').onclick = goSql;
+    $$('.sqt').forEach(b => b.onclick = () => {
+      sq.value = SQL_TRY[+b.dataset.i][1];
+      sq.focus();
+      // Select the first bit to fill in
+      const m = /old|new line|word/.exec(sq.value);
+      if (m) sq.setSelectionRange(m.index, m.index + m[0].length);
+      look();
+    });
   }
   if (ed.ta) ed.el.addEventListener('keydown', e => {
     if (e.target !== ed.ta) return;
